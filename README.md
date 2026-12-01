@@ -60,6 +60,7 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   thesis), off the interface thread, each time anything on Configuration > Parameters or
   Actuation changes. It reproduces Table 2.3's free-free natural frequencies within 0.1 %,
   Table 2.1's simply supported ones within 0.3 %, and Figure 2.8's levels off resonance.
+  Moving the mouse along it shows a cursor with the frequency and value at that point.
 - Sensing under both structures, and Plate > Actuation, have no content yet, and each says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
@@ -241,6 +242,7 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/beam/beamActuationView.py` | Beam > Actuation |
 | | `src/activeControlBeamPlate/ui/beam/beamResponseBox.py` | Its Mean Square Velocity group: the graph, P and Q |
 | | `src/activeControlBeamPlate/ui/widgets/logChartView.py` | A line graph on a log scale, in the window's colours (QtCharts) |
+| | `src/activeControlBeamPlate/ui/widgets/chartCursor.py` | Its cursor: a line, a dot on the curve and a label with the values |
 | | `src/activeControlBeamPlate/ui/beam/beamMaterialsBox.py` | The Materials group of Beam > Parameters |
 | | `src/activeControlBeamPlate/ui/beam/beamSupportsBox.py` | The End Supports group of Beam > Parameters |
 | | `src/activeControlBeamPlate/ui/widgets/scientificSpinBox.py` | A number box that reads and writes `1e12`, stepping by tens |

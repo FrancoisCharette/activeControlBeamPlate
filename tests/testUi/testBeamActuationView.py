@@ -205,3 +205,9 @@ def testClosingAViewWhileItWorksDoesNotBreakAnything(qtbot) -> None:
 
     worker.wait(10_000)
     qtbot.waitUntil(lambda: worker not in beamResponseBox.runningWorkers, timeout=5000)
+
+
+def testTheCursorReadsInTheGraphsOwnUnits() -> None:
+    from activeControlBeamPlate.ui.beam.beamResponseBox import responseReadout
+
+    assert responseReadout(1711.0, 5.821e-6) == "1711 Hz\n⟨ẇ²⟩ = 5.821e-06 (m/s)²"

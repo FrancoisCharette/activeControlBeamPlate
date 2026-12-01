@@ -158,6 +158,12 @@ the band.
 The curve is for the voltage above it. With the default 1 V it reads as the thesis's figures
 do, per volt squared.
 
+Move the mouse over the graph to read it: a dashed line and a dot follow the pointer along the
+curve, with a label giving the frequency and the mean square velocity at that point - the
+nearest frequency worked out, so with a 1 Hz step it moves in steps of 1 Hz. The label moves to
+the other side of the dot near the edges, and the cursor goes when the pointer leaves the
+graph.
+
 It comes from the model of chapter 2 (A.C.P.A.): the beam's axial and transverse movement are
 each written as a sum of polynomials (equations 2.26 and 2.27), and equation 2.29 is solved for
 them at every frequency. **Axial Terms, P** and **Transverse Terms, Q** set how many

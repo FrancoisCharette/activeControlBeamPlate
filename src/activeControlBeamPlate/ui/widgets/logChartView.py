@@ -9,19 +9,25 @@ The colours come from the application's palette, not the widget's, and follow
 the application's paletteChanged, as the tabs do (tabStyling): a widget deep
 inside styled tab controls is not always handed the new palette, and the
 graph was left drawing a dark theme's grid on a light page.
+
+Moving the mouse over the plot shows a cursor (ChartCursor) on the point of
+the curve nearest the pointer along x, labelled with its values by
+`readout`; it goes when the pointer leaves the plot.
 """
 
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 import numpy as np
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QLogValueAxis, QValueAxis
-from PySide6.QtCore import QEvent, QMargins, Qt
-from PySide6.QtGui import QColor, QPainter, QPalette, QPen
+from PySide6.QtCore import QEvent, QMargins, QPointF, Qt
+from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPalette, QPen
 from PySide6.QtWidgets import QApplication, QWidget
 
 from activeControlBeamPlate.ui.tabTheme import accentFor
+from activeControlBeamPlate.ui.widgets.chartCursor import ChartCursor
 from activeControlBeamPlate.ui.widgets.tabStyling import blend
 
 # The most decades the vertical axis spans below the curve's highest point.
@@ -36,8 +42,18 @@ def niceStep(rough: float) -> float:
     return next(step * power for step in (1, 2, 2.5, 5, 10) if step * power >= rough)
 
 
+def plainReadout(x: float, y: float) -> str:
+    return f"x = {x:g}\ny = {y:.3e}"
+
+
 class LogChartView(QChartView):
-    def __init__(self, xTitle: str, yTitle: str, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        xTitle: str,
+        yTitle: str,
+        readout: Callable[[float, float], str] = plainReadout,
+        parent: QWidget | None = None,
+    ) -> None:
         chart = QChart()
         chart.legend().hide()
         chart.setBackgroundVisible(False)
@@ -62,6 +78,12 @@ class LogChartView(QChartView):
         chart.addAxis(self.yAxis, Qt.AlignmentFlag.AlignLeft)
         self.series.attachAxis(self.xAxis)
         self.series.attachAxis(self.yAxis)
+        # The curve as drawn, for the cursor to find points on.
+        self.xValues = np.empty(0)
+        self.yValues = np.empty(0)
+        self.readout = readout
+        self.cursor = ChartCursor(chart, self.series)
+        self.viewport().setMouseTracking(True)
         self.applyPalette()
         application = QApplication.instance()
         if application is not None:
@@ -78,6 +100,8 @@ class LogChartView(QChartView):
         floor = positive.min() if positive.size else 1e-30
         y = np.where(y > 0, y, floor)
         self.series.replaceNp(x, y)
+        self.xValues, self.yValues = x, y
+        self.cursor.hide()  # it marked a point of the curve just replaced
         start, end = float(x[0]), float(x[-1]) if x[-1] > x[0] else float(x[0]) + 1.0
         self.xAxis.setRange(start, end)
         # Ticks on round numbers - 0, 400, 800 - whatever the band starts at.
@@ -93,18 +117,56 @@ class LogChartView(QChartView):
 
     def clear(self) -> None:
         self.series.clear()
+        self.xValues = self.yValues = np.empty(0)
+        self.cursor.hide()
 
     def pointCount(self) -> int:
         return self.series.count()
+
+    # ---------------------------------------------------------- cursor ----
+
+    def moveCursorTo(self, position: QPointF) -> bool:
+        """Show the cursor at the curve's point nearest `position` (in the view) along x.
+
+        Returns whether it is shown: not off the plot, and not with no curve.
+        """
+        if self.xValues.size == 0:
+            self.cursor.hide()
+            return False
+        chart = self.chart()
+        inChart = chart.mapFromScene(self.mapToScene(position.toPoint()))
+        if not chart.plotArea().contains(inChart):
+            self.cursor.hide()
+            return False
+        wanted = chart.mapToValue(inChart, self.series).x()
+        index = int(np.searchsorted(self.xValues, wanted))
+        index = min(max(index, 1), self.xValues.size - 1) if self.xValues.size > 1 else 0
+        if index > 0 and abs(self.xValues[index - 1] - wanted) <= abs(self.xValues[index] - wanted):
+            index -= 1
+        x, y = float(self.xValues[index]), float(self.yValues[index])
+        self.cursor.showAt(x, y, self.readout(x, y))
+        return True
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        self.moveCursorTo(event.position())
+        super().mouseMoveEvent(event)
+
+    def leaveEvent(self, event: QEvent) -> None:
+        self.cursor.hide()
+        super().leaveEvent(event)
+
+    # ---------------------------------------------------------- colours ----
 
     def applyPalette(self, *_args: object) -> None:
         application = QApplication.instance()
         palette = application.palette() if application is not None else self.palette()
         page = palette.color(QPalette.ColorRole.Window)
         ink = palette.color(QPalette.ColorRole.WindowText)
-        pen = QPen(QColor(accentFor(page)))
+        accent = QColor(accentFor(page))
+        pen = QPen(accent)
         pen.setWidthF(1.6)
         self.series.setPen(pen)
+        self.cursor.setColours(ink, page, accent)
         grid = blend(page, ink, 0.18)
         for axis in (self.xAxis, self.yAxis):
             axis.setLabelsColor(ink)

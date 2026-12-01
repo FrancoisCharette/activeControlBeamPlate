@@ -13,6 +13,9 @@ exist.
 
 The number of polynomial terms, P and Q, sits here because it only matters to
 this curve; it is kept with the rest of the actuation.
+
+Moving the mouse along the curve shows a cursor with the frequency and the
+mean square velocity at that point (LogChartView).
 """
 
 from __future__ import annotations
@@ -40,6 +43,13 @@ caption = (
     "as Figure 2.8 of the thesis shows it for the free-free beam of Table 2.2. At 1 V it "
     "reads as the thesis's (m²/s²)/V²."
 )
+
+
+def responseReadout(frequency: float, velocity: float) -> str:
+    """The cursor's label: where on the curve it is, in the graph's own units."""
+    return f"{frequency:g} Hz\n⟨ẇ²⟩ = {velocity:.3e} (m/s)²"
+
+
 termsTip = (
     "The polynomials (2x/L)^p of eqs. 2.26-2.27: P for the axial displacement, Q for the "
     "transverse. About twice as many as there are modes in the band; the thesis used 6 and 18."
@@ -69,7 +79,7 @@ class BeamResponseBox(QGroupBox):
         termsRow.addStretch()
         layout.addLayout(termsRow)
 
-        self.chart = LogChartView("Frequency (Hz)", "⟨ẇ²⟩ ((m/s)²)")
+        self.chart = LogChartView("Frequency (Hz)", "⟨ẇ²⟩ ((m/s)²)", readout=responseReadout)
         layout.addWidget(self.chart, 1)
         captionLabel = QLabel(caption)
         captionLabel.setWordWrap(True)
