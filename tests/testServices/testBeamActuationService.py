@@ -101,3 +101,20 @@ def testAnUnknownSavedExcitationFallsBackToAsymmetric() -> None:
 
     assert actuation.excitation is Excitation.asymmetric
     assert actuation.voltageAmplitude == 5.0
+
+
+def testThePolynomialTermsStayWhereEquation229KeepsItsDigits() -> None:
+    assert problemsWith(replace(BeamActuation(), transverseTerms=30), table22) == [
+        "The number of transverse terms must be from 2 to 24."
+    ]
+    assert problemsWith(replace(BeamActuation(), axialTerms=0), table22) == [
+        "The number of axial terms must be from 1 to 12."
+    ]
+
+
+def testTheTermsComeBackAsSaved() -> None:
+    beamActuationService.saveActuation(replace(BeamActuation(), axialTerms=4, transverseTerms=20))
+
+    actuation = beamActuationService.loadActuation()
+
+    assert (actuation.axialTerms, actuation.transverseTerms) == (4, 20)

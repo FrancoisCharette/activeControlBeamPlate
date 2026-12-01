@@ -20,6 +20,10 @@ settingsGroup = "beam/actuation"
 numberFields = (
     "voltageAmplitude", "voltagePhase", "frequencyStart", "frequencyEnd", "frequencyStep"
 )
+termFields = ("axialTerms", "transverseTerms")
+# The polynomials are powers of 2x/L, as in the thesis. Past these they grow so
+# alike that eq. 2.29 loses digits; the thesis's 6 and 18 sit well inside.
+termLimits = {"axialTerms": (1, 12), "transverseTerms": (2, 24)}
 # A band of more frequencies than this is almost certainly a mistyped step.
 maximumFrequencies = 1_000_000
 
@@ -48,6 +52,10 @@ def problemsWith(actuation: BeamActuation, geometry: BeamGeometry) -> list[str]:
             f"The band holds {frequencyCount(actuation):,} frequencies; use a larger step "
             f"(at most {maximumFrequencies:,})."
         )
+    for field, name in (("axialTerms", "axial"), ("transverseTerms", "transverse")):
+        low, high = termLimits[field]
+        if not low <= getattr(actuation, field) <= high:
+            problems.append(f"The number of {name} terms must be from {low} to {high}.")
     if actuation.excitation.isSymmetric and overlapsSensor(geometry):
         problems.append(
             "A symmetric excitation puts a second actuator on the lower surface, facing the "
@@ -86,12 +94,21 @@ def loadActuation() -> BeamActuation:
             actuation = replace(actuation, **{field: float(value)})
         except (TypeError, ValueError):
             logger.warning("Ignoring unreadable saved %s: %r", field, value)
+    for field in termFields:
+        value = settings.value(f"{settingsGroup}/{field}")
+        if value is None:
+            continue
+        try:
+            actuation = replace(actuation, **{field: int(float(value))})
+        except (TypeError, ValueError):
+            logger.warning("Ignoring unreadable saved %s: %r", field, value)
     return actuation
 
 
 def saveActuation(actuation: BeamActuation) -> None:
     values: dict[str, object] = {f"{settingsGroup}/excitation": actuation.excitation.name}
-    values.update(
-        {f"{settingsGroup}/{field}": getattr(actuation, field) for field in numberFields}
-    )
+    values.update({
+        f"{settingsGroup}/{field}": getattr(actuation, field)
+        for field in numberFields + termFields
+    })
     settingsService.writeValues(values)

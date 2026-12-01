@@ -53,6 +53,13 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   **Frequency Band** the response is worked out over, 1 to 3200 Hz in 1 Hz steps by default,
   the band of chapter 2's figures. It flags a symmetric excitation whose lower actuator would
   sit on the sensor - which Table 2.2's, covering the whole lower surface, always does.
+- At the bottom of **Beam > Actuation**, the beam's **transverse mean square velocity** over
+  the band, on a log scale as Figure 2.8 draws it. It is the A.C.P.A. model of chapter 2:
+  eq. 2.29 assembled from the energies of section 2.2.5 and solved at every frequency with
+  the polynomials (2x/L)<sup>p</sup> of eqs. 2.26-2.27 (P = 6, Q = 18 by default, as the
+  thesis), off the interface thread, each time anything on Configuration > Parameters or
+  Actuation changes. It reproduces Table 2.3's free-free natural frequencies within 0.1 %,
+  Table 2.1's simply supported ones within 0.3 %, and Figure 2.8's levels off resonance.
 - Sensing under both structures, and Plate > Actuation, have no content yet, and each says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
@@ -139,7 +146,7 @@ MainWindow
     │   ├── BeamConfigurationView  Parameters | Schematic
     │   │   ├── BeamSchematicView  Figure 2.1
     │   │   └── BeamParametersView the dimensions of Figure 2.1
-    │   ├── BeamActuationView      excitation, voltage, frequency band
+    │   ├── BeamActuationView      excitation, voltage, frequency band, mean square velocity
     │   └── BeamSensingView        empty for now
     └── PlateView                  Configuration | Actuation | Sensing
         ├── PlateConfigurationView Parameters | Schematic
@@ -232,6 +239,8 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/widgets/fullWidthTabWidget.py` | The highlighted tab control every level uses |
 | | `src/activeControlBeamPlate/ui/widgets/tabStyling.py`, `ui/tabTheme.py` | How the open tab is marked, and the accent colours |
 | | `src/activeControlBeamPlate/ui/beam/beamActuationView.py` | Beam > Actuation |
+| | `src/activeControlBeamPlate/ui/beam/beamResponseBox.py` | Its Mean Square Velocity group: the graph, P and Q |
+| | `src/activeControlBeamPlate/ui/widgets/logChartView.py` | A line graph on a log scale, in the window's colours (QtCharts) |
 | | `src/activeControlBeamPlate/ui/beam/beamMaterialsBox.py` | The Materials group of Beam > Parameters |
 | | `src/activeControlBeamPlate/ui/beam/beamSupportsBox.py` | The End Supports group of Beam > Parameters |
 | | `src/activeControlBeamPlate/ui/widgets/scientificSpinBox.py` | A number box that reads and writes `1e12`, stepping by tens |
@@ -252,6 +261,9 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/services/beamEndConditions.py` | The recommended end springs for Free / Pinned / Roller / Clamped, and loss-factor damping; why 10<sup>6</sup> is in its docstring |
 | | `src/activeControlBeamPlate/models/beamActuation.py` | `BeamActuation` and `Excitation`: how the beam is driven |
 | | `src/activeControlBeamPlate/services/beamActuationService.py` | Checks the actuation (band, voltage, a symmetric actuator on the sensor), and saves and loads it |
+| | `src/activeControlBeamPlate/services/acpaModel.py` | The A.C.P.A. model: eq. 2.29 assembled and solved with polynomials; the derivation is in its docstring |
+| | `src/activeControlBeamPlate/services/beamResponseService.py` | The mean square velocity over the band, from the tabs' values |
+| | `src/activeControlBeamPlate/services/beamResponseWorker.py` | Runs it off the interface thread |
 | | `src/activeControlBeamPlate/services/beamMaterialsService.py` | Checks the beam materials, and saves and loads them |
 | | `src/activeControlBeamPlate/services/beamSupportsService.py` | Checks the end springs, and saves and loads them |
 | | `src/activeControlBeamPlate/models/plateConfiguration.py` | `PlateConfiguration`: the plate, its two actuators and its edge springs, defaulting to Table 5.1 |

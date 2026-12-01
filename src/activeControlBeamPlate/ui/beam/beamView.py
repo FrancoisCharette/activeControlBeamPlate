@@ -25,7 +25,12 @@ class BeamView(TabbedView):
         self.addPage("Actuation", self.actuationView)
         self.addPage("Sensing", self.sensingView)
         # Actuation checks a symmetric excitation's lower actuator against the
-        # sensor, so it follows the dimensions typed on Configuration > Parameters.
+        # sensor, and works out the response of the beam as Configuration >
+        # Parameters describes it, so it follows that tab as it is typed.
         parameters = self.configurationView.parametersView
         self.actuationView.setGeometry(parameters.geometry())
+        self.actuationView.setMaterials(parameters.materials())
+        self.actuationView.setSupports(parameters.supports())
         parameters.geometryChanged.connect(self.actuationView.setGeometry)
+        parameters.materialsChanged.connect(self.actuationView.setMaterials)
+        parameters.supportsChanged.connect(self.actuationView.setSupports)

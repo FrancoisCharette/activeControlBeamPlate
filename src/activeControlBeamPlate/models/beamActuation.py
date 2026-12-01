@@ -9,12 +9,14 @@ are driven 180° apart, pure extension when they are driven in phase.
 
 The voltage is the upper element's: an amplitude in volts and a phase in
 degrees. The frequency band is the range of ω/2π the response is worked out
-over, in Hz.
+over, in Hz. The response is eq. 2.29 solved with P polynomials for the axial
+displacement and Q for the transverse one (eqs. 2.26-2.27).
 
 The defaults: asymmetric, as Table 2.2's beam was driven; 1 V at 0°, the
 voltage of the thesis's simulations (section 4.4); and 1 to 3200 Hz in 1 Hz
 steps - chapter 2's figures run to 3200 Hz, and a free-free beam has no
-static response at 0 Hz to compute.
+static response at 0 Hz to compute; and P = 6, Q = 18, the terms chapter 2
+used for its results (section 2.2.6).
 """
 
 from __future__ import annotations
@@ -52,3 +54,5 @@ class BeamActuation:
     frequencyStart: float = 1.0  # Hz
     frequencyEnd: float = 3200.0  # Hz
     frequencyStep: float = 1.0  # Hz
+    axialTerms: int = 6  # P
+    transverseTerms: int = 18  # Q

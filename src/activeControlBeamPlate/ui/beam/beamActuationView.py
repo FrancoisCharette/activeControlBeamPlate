@@ -3,12 +3,15 @@
 Three groups: the Excitation - asymmetric with the one actuator, or symmetric
 with a second, identical one facing it on the lower surface, driven for pure
 bending or pure extension; the Applied Voltage on the upper actuator; and the
-Frequency Band the response is worked out over.
+Frequency Band the response is worked out over. At the bottom, the response
+itself: the beam's mean square velocity over the band (BeamResponseBox, as
+Figure 2.8).
 
 The actuator itself - its length, thickness, position and material - is on
-Configuration > Parameters. That tab's dimensions are followed here
-(`setGeometry`), because a symmetric excitation's lower element has to find
-room beside the sensor.
+Configuration > Parameters. That tab's values are followed here
+(`setGeometry`, `setMaterials`, `setSupports`): a symmetric excitation's lower
+element has to find room beside the sensor, and the response is of the beam
+as that tab describes it.
 
 Every change is kept at once (beamActuationService), and a line under the
 inputs says what is wrong while the values cannot be used.
@@ -20,6 +23,7 @@ from dataclasses import replace
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
+    QAbstractSpinBox,
     QButtonGroup,
     QDoubleSpinBox,
     QFormLayout,
@@ -36,7 +40,16 @@ from PySide6.QtWidgets import (
 
 from activeControlBeamPlate.models.beamActuation import BeamActuation, Excitation
 from activeControlBeamPlate.models.beamGeometry import BeamGeometry
-from activeControlBeamPlate.services import beamActuationService, beamGeometryService
+from activeControlBeamPlate.models.beamMaterials import BeamMaterials
+from activeControlBeamPlate.models.beamSupports import BeamSupports
+from activeControlBeamPlate.services import (
+    beamActuationService,
+    beamGeometryService,
+    beamMaterialsService,
+    beamSupportsService,
+)
+from activeControlBeamPlate.services.beamResponseService import BeamInputs
+from activeControlBeamPlate.ui.beam.beamResponseBox import BeamResponseBox
 from activeControlBeamPlate.ui.widgets.reportingView import ReportingView
 
 problemColour = "#d64545"
@@ -79,7 +92,9 @@ class BeamActuationView(ReportingView):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.beamGeometry: BeamGeometry = beamGeometryService.loadGeometry()
-        self.inputs: dict[str, QDoubleSpinBox] = {}
+        self.beamMaterials: BeamMaterials = beamMaterialsService.loadMaterials()
+        self.beamSupports: BeamSupports = beamSupportsService.loadSupports()
+        self.inputs: dict[str, QAbstractSpinBox] = {}
         self.excitationButtons: dict[Excitation, QRadioButton] = {}
 
         content = QWidget()
@@ -92,7 +107,9 @@ class BeamActuationView(ReportingView):
         self.problemLabel.setStyleSheet(f"color: {problemColour};")
         layout.addWidget(self.problemLabel)
         layout.addLayout(self.buildButtonRow())
-        layout.addStretch()
+        self.responseBox = BeamResponseBox()
+        self.inputs.update(self.responseBox.termInputs)
+        layout.addWidget(self.responseBox, 1)
 
         scrollArea = QScrollArea()
         scrollArea.setWidgetResizable(True)
@@ -151,8 +168,8 @@ class BeamActuationView(ReportingView):
     def buildButtonRow(self) -> QHBoxLayout:
         self.restoreButton = QPushButton("Restore Default Values")
         self.restoreButton.setToolTip(
-            "Asymmetric, 1 V at 0°, 1 to 3200 Hz in steps of 1 Hz: the thesis's simulations "
-            "and the band of chapter 2's figures"
+            "Asymmetric, 1 V at 0°, 1 to 3200 Hz in steps of 1 Hz, P = 6 and Q = 18: the "
+            "thesis's simulations, the band of chapter 2's figures and its polynomial terms"
         )
         self.restoreButton.clicked.connect(self.onRestoreClicked)
         row = QHBoxLayout()
@@ -185,6 +202,16 @@ class BeamActuationView(ReportingView):
         self.beamGeometry = geometry
         self.showState(self.actuation())
 
+    def setMaterials(self, materials: BeamMaterials) -> None:
+        """The materials changed on the Parameters tab."""
+        self.beamMaterials = materials
+        self.showState(self.actuation())
+
+    def setSupports(self, supports: BeamSupports) -> None:
+        """The end springs changed on the Parameters tab."""
+        self.beamSupports = supports
+        self.showState(self.actuation())
+
     def showState(self, actuation: BeamActuation) -> None:
         count = beamActuationService.frequencyCount(actuation)
         self.countLabel.setText(
@@ -194,6 +221,16 @@ class BeamActuationView(ReportingView):
         problems = beamActuationService.problemsWith(actuation, self.beamGeometry)
         self.problemLabel.setText("\n".join(problems))
         self.problemLabel.setVisible(bool(problems))
+        # The response is of the whole beam, so the Parameters tab's problems stop it too.
+        beamProblems = (
+            beamGeometryService.problemsWith(self.beamGeometry)
+            + beamMaterialsService.problemsWith(self.beamMaterials)
+            + beamSupportsService.problemsWith(self.beamSupports)
+        )
+        self.responseBox.request(
+            BeamInputs(self.beamGeometry, self.beamMaterials, self.beamSupports, actuation),
+            problems + beamProblems,
+        )
 
     def onEdited(self, *_args: object) -> None:
         self.applyActuation(self.actuation())

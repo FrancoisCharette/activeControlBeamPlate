@@ -145,6 +145,34 @@ sensor covers the whole lower surface, so with it only the asymmetric excitation
 or move the sensor on the Parameters tab to make room. **Restore Default Values** puts the
 starting values back. As everywhere, what you choose is kept for the next time.
 
+### The mean square velocity
+
+At the bottom of **Beam > Actuation**, the graph shows how hard the beam vibrates across the
+frequency band: its transverse mean square velocity ⟨ẇ²⟩, the average over the beam and over
+time of the square of its up-and-down velocity (equation 2.30), on a logarithmic scale like
+Figure 2.8 of the thesis. It is worked out for everything on Configuration > Parameters and on
+this tab, and again a moment after any of it changes; the window stays usable meanwhile. The
+line under the graph says how long that took and lists the beam's natural frequencies inside
+the band.
+
+The curve is for the voltage above it. With the default 1 V it reads as the thesis's figures
+do, per volt squared.
+
+It comes from the model of chapter 2 (A.C.P.A.): the beam's axial and transverse movement are
+each written as a sum of polynomials (equations 2.26 and 2.27), and equation 2.29 is solved for
+them at every frequency. **Axial Terms, P** and **Transverse Terms, Q** set how many
+polynomials are used - about twice as many as there are modes in the band; the thesis used 6
+and 18, and so does the app to start with.
+
+For the beam of Table 2.2 held by nothing (free-free), the graph matches the thesis: its peaks
+fall at the natural frequencies of Table 2.3 (within 0.1 %), and between the peaks its levels
+are those of Figure 2.8. How high the peaks rise depends on the damping - the imaginary part of
+the beam's Young's modulus on the Parameters tab. With Table 2.2's (0.5 %) they are lower than
+in Figure 2.8, whose curve looks as if it was drawn with lighter damping, about 0.1 %.
+
+Nothing is drawn while a value on this tab or on the Parameters tab has a problem: the curve
+would be of a beam that cannot be built.
+
 ## The plate
 
 **Plate > Configuration > Schematic** shows Figure 5.1 of the thesis: a rectangular plate held
