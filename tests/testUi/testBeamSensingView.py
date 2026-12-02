@@ -6,8 +6,10 @@ from __future__ import annotations
 from PySide6.QtWidgets import QGroupBox
 
 from activeControlBeamPlate.models.beamActuation import Excitation
+from activeControlBeamPlate.ui.beam.beamPvdfSensorOutputView import BeamPvdfSensorOutputView
 from activeControlBeamPlate.ui.beam.beamSensingBox import sensingReadout
 from activeControlBeamPlate.ui.beam.beamSensingView import BeamSensingView
+from activeControlBeamPlate.ui.beam.beamShapedPvdfSensorView import BeamShapedPvdfSensorView
 from activeControlBeamPlate.ui.beam.beamView import BeamView
 from activeControlBeamPlate.ui.beam.beamVoltageOutputView import BeamVoltageOutputView
 from activeControlBeamPlate.ui.beam.beamVolumeDisplacementView import (
@@ -58,28 +60,46 @@ def testVoltageOutputHoldsTheStrainGraph(qtbot) -> None:
     ]
 
 
-def testVolumeDisplacementOutputSaysItIsStillEmpty(qtbot) -> None:
+def testVolumeDisplacementOutputHasTheShapedSensorThenItsOutput(qtbot) -> None:
+    beam = newBeam(qtbot)
+    volume = beam.sensingView.volumeDisplacementView
+
+    assert volume.pageTitles() == ["Shaped PVDF Sensor", "PVDF Sensor Output"]
+    assert isinstance(volume.shapedSensorView, BeamShapedPvdfSensorView)
+    assert isinstance(volume.sensorOutputView, BeamPvdfSensorOutputView)
+    assert isinstance(volume.tabs, FullWidthTabWidget)
+
+
+def testThePvdfTabsSayTheyAreStillEmpty(qtbot) -> None:
     beam = newBeam(qtbot)
     beam.show()
     beam.tabs.setCurrentWidget(beam.sensingView)
     sensing = beam.sensingView
-
     sensing.tabs.setCurrentWidget(sensing.volumeDisplacementView)
+    volume = sensing.volumeDisplacementView
 
-    assert sensing.volumeDisplacementView.emptyLabel.isVisible()
-    assert "volume displacement" in sensing.volumeDisplacementView.emptyLabel.text()
+    for page, words in ((volume.shapedSensorView, "shaped pvdf sensor"),
+                        (volume.sensorOutputView, "pvdf sensor output")):
+        volume.tabs.setCurrentWidget(page)
+        assert page.emptyLabel.isVisible()
+        assert words in page.emptyLabel.text().lower()
 
 
 def testTheOpenSubTabIsPartOfTheWindowsState(qtbot) -> None:
     """Saved with the other levels, so the window reopens on it."""
     beam = newBeam(qtbot)
-    beam.sensingView.tabs.setCurrentWidget(beam.sensingView.volumeDisplacementView)
+    volume = beam.sensingView.volumeDisplacementView
+    beam.sensingView.tabs.setCurrentWidget(volume)
+    volume.tabs.setCurrentWidget(volume.sensorOutputView)
     saved = beam.openTabs()
 
     reopened = newBeam(qtbot)
     reopened.restoreOpenTabs(saved)
 
-    assert reopened.sensingView.tabs.currentWidget() is reopened.sensingView.volumeDisplacementView
+    sensing = reopened.sensingView
+    assert sensing.tabs.currentWidget() is sensing.volumeDisplacementView
+    reopenedVolume = sensing.volumeDisplacementView
+    assert reopenedVolume.tabs.currentWidget() is reopenedVolume.sensorOutputView
 
 
 def testItDrawsTheTotalAndItsTwoComponents(qtbot) -> None:

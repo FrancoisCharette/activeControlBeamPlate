@@ -1,8 +1,9 @@
 """The Sensing tab under Beam: what the beam's sensors put out, in two tabs.
 
 Voltage Output is the voltage of the sensor of Figure 2.1, and its axial and
-transverse parts (Figure 2.12); Volume Displacement Output is still to come.
-Each is a view of its own in this folder.
+transverse parts (Figure 2.12); Volume Displacement Output holds a shaped PVDF
+sensor and its output, both still to come. Each is a view of its own in this
+folder.
 
 Beam hands this tab the beam and its actuation (`setInputs`), from the
 Actuation tab, and it passes them on to the tabs that need them.

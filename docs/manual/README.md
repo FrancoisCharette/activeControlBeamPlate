@@ -213,8 +213,9 @@ would be of a beam that cannot be built.
 ## What the sensor measures
 
 **Beam > Sensing** has two tabs. **Voltage Output** shows what the sensor on the beam's lower
-surface picks up across the frequency band, like Figure 2.12 of the thesis; **Volume
-Displacement Output** has no content yet.
+surface picks up across the frequency band, like Figure 2.12 of the thesis. **Volume
+Displacement Output** has two tabs of its own, **Shaped PVDF Sensor** and **PVDF Sensor
+Output**, with no content yet.
 
 The sensor's voltage is the integral, over its length, of how much the beam's surface stretches
 under it (equation 2.35). That stretching has two causes, and the graph draws each one apart:

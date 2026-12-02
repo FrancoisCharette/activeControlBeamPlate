@@ -66,7 +66,8 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   and from the transverse displacement - as Figure 2.12 draws them: solid, dotted and dashed,
   in a legend, with a cursor reading all three. Its anti-resonances fall where Figures 2.12
   and 2.13 have them; its levels are about 1.37 times under the thesis's, a constant sensor
-  scale the manual discusses. **Volume Displacement Output** has no content yet.
+  scale the manual discusses. **Volume Displacement Output** has two tabs of its own,
+  **Shaped PVDF Sensor** and **PVDF Sensor Output**, with no content yet.
 - Plate > Actuation and Plate > Sensing have no content yet, and each says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
@@ -156,7 +157,9 @@ MainWindow
     │   ├── BeamActuationView      excitation, voltage, frequency band, mean square velocity
     │   └── BeamSensingView        Voltage Output | Volume Displacement Output
     │       ├── BeamVoltageOutputView      the sensor's voltage and its two parts
-    │       └── BeamVolumeDisplacementView empty for now
+    │       └── BeamVolumeDisplacementView Shaped PVDF Sensor | PVDF Sensor Output
+    │           ├── BeamShapedPvdfSensorView   empty for now
+    │           └── BeamPvdfSensorOutputView   empty for now
     └── PlateView                  Configuration | Actuation | Sensing
         ├── PlateConfigurationView Parameters | Schematic
         │   ├── PlateSchematicView  Figure 5.1

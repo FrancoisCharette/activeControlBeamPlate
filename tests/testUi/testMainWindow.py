@@ -345,6 +345,7 @@ def testTheFirstRunUsesTheDefaultSizeAndTabs(qtbot, monkeypatch) -> None:
         "": "Beam",
         "Beam": "Configuration", "Beam/Configuration": "Parameters",
         "Beam/Sensing": "Voltage Output",
+        "Beam/Sensing/Volume Displacement Output": "Shaped PVDF Sensor",
         "Plate": "Configuration", "Plate/Configuration": "Parameters",
     }
 
