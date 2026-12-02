@@ -2,8 +2,8 @@
 
 Shaped PVDF Sensor is the sensor shaped to measure the beam's volume
 displacement, and how it filters each mode's strain (Figures 3.3 to 3.6);
-PVDF Sensor Output, what it puts out, is still to come. Each is a view of its
-own in this folder.
+PVDF Sensor Output, what two such sensors put out on one beam (Figure 3.9).
+Each is a view of its own in this folder.
 """
 
 from __future__ import annotations
@@ -27,3 +27,4 @@ class BeamVolumeDisplacementView(TabbedView):
     def setInputs(self, inputs: BeamInputs, problems: list[str]) -> None:
         """The beam, or its actuation, changed: pass it on to the tabs that use it."""
         self.shapedSensorView.setInputs(inputs, problems)
+        self.sensorOutputView.setInputs(inputs, problems)

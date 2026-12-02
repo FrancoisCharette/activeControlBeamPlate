@@ -214,8 +214,8 @@ would be of a beam that cannot be built.
 
 **Beam > Sensing** has two tabs. **Voltage Output** shows what the sensor on the beam's lower
 surface picks up across the frequency band, like Figure 2.12 of the thesis. **Volume
-Displacement Output** has two tabs of its own: **Shaped PVDF Sensor**, described in the next
-section, and **PVDF Sensor Output**, which has no content yet.
+Displacement Output** has two tabs of its own, **Shaped PVDF Sensor** and **PVDF Sensor
+Output**, described in the next two sections.
 
 The sensor's voltage is the integral, over its length, of how much the beam's surface stretches
 under it (equation 2.35). That stretching has two causes, and the graph draws each one apart:
@@ -307,6 +307,66 @@ Actuation. Their higher modes drift off, so only the odd modes up to half the tr
 are offered - modes 1 to 9 with Q = 18, whose frequencies are within 0.5 % of a simply supported
 beam's exact ones. The cursor works on each graph as on the others. The choice of beam and mode
 is kept for the next time.
+
+## Two shaped sensors compared
+
+**Beam > Sensing > Volume Displacement Output > PVDF Sensor Output** puts two of those films on
+one beam and graphs their voltages across the frequency band, as Figure 3.9 does:
+
+| Curve | Line | The film's shape is designed for |
+|-------|------|----------------------------------|
+| **Shaped for the Beam With Actuators** | solid | the beam with its actuators bonded on: its own modes |
+| **Shaped for the Beam Without Actuators** | dotted | the same beam alone - the shape one would cut not allowing for the actuators |
+
+Both films sit on the same beam, the one with its actuators, which is driven by an actuator and
+bent only: the films read its bending strain, as equation 3.10 writes it, and the strain of its
+axial movement is left out, as in Figure 3.9. The films are taken as too thin to change the
+beam. The voltage is for the voltage driving the beam, and the cursor reads both films at once.
+
+**Beam** chooses the beam:
+
+- **Table 3.2, Two Actuators (Figures 3.7 to 3.9)** is the thesis's: 295 × 12.67 × 3.26 mm,
+  pinned at one end and on a roller at the other (Figure 3.7), with two 28.1 mm actuators on
+  top at x = 74.2 mm (primary, driven with 1 V) and x = -10.5 mm (secondary, not driven), and a
+  0.028 mm film. Table 3.2 gives no permittivity for the film; Table 2.2's, 106 pF/m, is used.
+  Only the frequency band and the polynomial terms on Actuation are used with it.
+- **As on Configuration > Parameters and Actuation** is your beam, with its actuator and
+  sensor, driven as on Actuation; the film is the Parameters tab's sensor material and
+  thickness. As on the Shaped PVDF Sensor tab, a beam that can move as a rigid body has no such
+  sensor, and the tab says so.
+
+**Signal** chooses how a film's voltage is worked out. The two ways differ, and which one is
+believed changes what the graph says:
+
+- **Modal Sum, Eq. 3.14 (as Figure 3.9)** is how the thesis computed the figure: each mode's
+  amplitude times its shape coefficient α̂ₙ. It counts on the modes' strains being orthogonal
+  (equation 3.2b). That holds for a homogeneous beam, but not exactly once actuators are bonded
+  on. By construction, it reads the film shaped for the actuators as the exact volume
+  displacement, so the other film is the one that wanders.
+- **Film Integral, Eq. 3.10** integrates each film's width times the strain along the beam,
+  which is what a film reads, and needs no such assumption.
+
+With Table 3.2's beam, the modal sum gives Figure 3.9: the same resonances, near 85, 338, 761,
+2112 and 3040 Hz; the two films agreeing below about 2400 Hz except near the dip at 400 Hz; and
+above it the film shaped for the actuators dipping near 2640 Hz and the other near 3000 Hz
+(the figure: about 2660 and 2900 Hz).
+
+The film integral tells the opposite story. The film shaped for the beam alone - for a simply
+supported beam, the parabola - follows the beam's volume displacement within 10 % over 95 % of
+the band. That is because, integrated by parts, a parabola that is zero at simply supported
+ends reads the integral of w whatever the actuators do to the modes. The film shaped for the
+actuators follows it within 10 % over only 13 % of the band: its shape was corrected with the
+orthogonality the actuators break. So under this model - bending only, the film too thin to
+matter, ends held by stiff springs - Figure 3.9's conclusion holds for the modal sum, not for
+what the films read.
+
+The levels are volts per volt on the primary actuator, with every constant of equation 3.14 in:
+about 7 µV at 1600 Hz. Figure 3.9's axis runs about ten decades lower (about 5×10⁻¹⁴ there),
+while Figure 3.10's volume displacement curve, for the same beam, sits about fifty times
+higher; the thesis does not give the scale it used, so compare shapes and frequencies, not
+levels.
+
+The choices of beam and signal are kept for the next time.
 
 ## The plate
 

@@ -84,6 +84,49 @@ def sensorBeam(
     return bare, supports
 
 
+@dataclass(frozen=True)
+class SensorShape:
+    """A volume displacement sensor designed for one beam: its α̂_n and the modes behind them."""
+
+    frequencies: np.ndarray  # Hz, of the beam's bending modes
+    modes: np.ndarray  # B̂_{q,n}: one column per mode (eq. 3.6)
+    weights: np.ndarray  # α̂_n, scaled so the film is as wide as the beam (eq. 3.17)
+    strainGram: np.ndarray  # ∫ of each pair of trial functions' second derivatives in x
+    area: float  # m², the film's: ∫ 2|F̂| dx
+
+    def coefficients(self) -> np.ndarray:
+        """F̂(x) as a sum of the trial functions' second derivatives in x (eq. 3.18)."""
+        return self.modes @ self.weights
+
+
+def designShape(model: AcpaModel) -> SensorShape:
+    """Eqs. 3.15-3.18 for this beam's modes; ShapedSensorError if it has none to design for."""
+    frequencies, modes, rigid = model.transverseModes()
+    if rigid:
+        raise ShapedSensorError(
+            f"The beam can move as a rigid body ({rigid} way{'s' if rigid > 1 else ''}), "
+            "which no strain sensor feels, so no shape makes one measure its volume "
+            "displacement. Hold it at its ends on Configuration > Parameters - Figure 3.2's "
+            "beams are simply supported, clamped or guided - or choose another beam above."
+        )
+    half = model.length / 2
+    strainGram = model.integrate(lambda at: model.transverse(at, 2),
+                                 lambda at: model.transverse(at, 2), -half, half)
+    volumes = model.transverseIntegral() @ modes
+    weights = -volumes / np.einsum("in,ij,jn->n", modes, strainGram, modes)  # eq. 3.15
+    x = np.linspace(-half, half, 2001)
+    shape = (modes @ weights) @ model.transverse(x, 2)
+    widest = float(np.max(np.abs(shape))) if shape.size else 0.0
+    if not np.isfinite(widest) or widest == 0.0:
+        raise ShapedSensorError(
+            "None of this beam's modes has a volume displacement, so there is no shape "
+            "to give the sensor."
+        )
+    scale = model.width / 2 / widest  # eq. 3.17
+    area = float(np.trapezoid(2 * np.abs(shape * scale), x))
+    return SensorShape(frequencies, modes, weights * scale, strainGram, area)
+
+
 def computeShapedSensor(
     geometry: BeamGeometry, materials: BeamMaterials, supports: BeamSupports,
     axialTerms: int, transverseTerms: int,
@@ -91,39 +134,16 @@ def computeShapedSensor(
     """The volume displacement sensor's shape, and each bending mode's strain along the beam."""
     model = AcpaModel(geometry, materials, supports, BeamActuation(), axialTerms,
                       transverseTerms)
-    frequencies, coefficients, rigid = model.transverseModes()
-    if rigid:
-        raise ShapedSensorError(
-            f"The beam can move as a rigid body ({rigid} way{'s' if rigid > 1 else ''}), "
-            "which no strain sensor feels, so no shape makes one measure its volume "
-            "displacement. Hold it at its ends on Configuration > Parameters - Figure 3.2's "
-            "beams are simply supported, clamped or guided - or choose the homogeneous, "
-            "simply supported beam above."
-        )
+    design = designShape(model)
     x = np.linspace(-model.length / 2, model.length / 2, pointCount)
-    strains = coefficients.T @ model.transverse(x, 2)
-    volumes = model.transverseIntegral() @ coefficients
-    bendingEnergies = np.einsum(
-        "in,ij,jn->n", coefficients,
-        model.integrate(lambda at: model.transverse(at, 2), lambda at: model.transverse(at, 2),
-                        -model.length / 2, model.length / 2),
-        coefficients,
-    )
-    shape = (-volumes / bendingEnergies) @ strains  # eq. 3.12 with eq. 3.15's α_n
-    widest = float(np.max(np.abs(shape))) if shape.size else 0.0
-    if not np.isfinite(widest) or widest == 0.0:
-        raise ShapedSensorError(
-            "None of this beam's modes has a volume displacement, so there is no shape "
-            "to give the sensor."
-        )
-    shape = shape / widest * model.width / 2  # eqs. 3.17-3.18
+    strains = design.modes.T @ model.transverse(x, 2)
     return ShapedSensor(
         position=x / millimetre,
-        shape=shape,
-        frequencies=frequencies,
+        shape=design.coefficients() @ model.transverse(x, 2),
+        frequencies=design.frequencies,
         strains=strains * (model.length / 2) ** 2,
         # Past about half the terms the polynomials' higher modes drift off.
-        reliableModes=min(len(frequencies), transverseTerms // 2),
+        reliableModes=min(len(design.frequencies), transverseTerms // 2),
     )
 
 

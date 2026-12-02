@@ -70,7 +70,11 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   **Shaped PVDF Sensor** recreates Figures 3.3 to 3.6: an odd mode's strain, times the shape
   of a PVDF film cut to measure volume displacement (eqs. 3.16-3.18), equals the strain the
   film integrates - with a popup for the odd mode and one for the beam (homogeneous and simply
-  supported as the figures, or as configured). **PVDF Sensor Output** has no content yet.
+  supported as the figures, or as configured). **PVDF Sensor Output** recreates Figure 3.9:
+  two such films on Table 3.2's two-actuator beam (or the configured one), one shaped for the
+  beam with its actuators and one for the beam alone, their voltages over the band - worked out
+  by eq. 3.14 as the thesis did, or by eq. 3.10, the film's own integral, where the bare
+  beam's shape turns out the better volume displacement sensor.
 - Plate > Actuation and Plate > Sensing have no content yet, and each says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
@@ -162,7 +166,7 @@ MainWindow
     │       ├── BeamVoltageOutputView      the sensor's voltage and its two parts
     │       └── BeamVolumeDisplacementView Shaped PVDF Sensor | PVDF Sensor Output
     │           ├── BeamShapedPvdfSensorView   Figures 3.3 to 3.6, with an odd mode popup
-    │           └── BeamPvdfSensorOutputView   empty for now
+    │           └── BeamPvdfSensorOutputView   Figure 3.9: two shaped films compared
     └── PlateView                  Configuration | Actuation | Sensing
         ├── PlateConfigurationView Parameters | Schematic
         │   ├── PlateSchematicView  Figure 5.1
@@ -258,6 +262,8 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/beam/beamSensingBox.py` | Beam > Sensing > Voltage Output's group: the sensor's voltage and its two parts (Figure 2.12) |
 | | `src/activeControlBeamPlate/ui/beam/beamWorkBox.py` | What both graph groups share: working out off the interface thread, a moment after a change |
 | | `src/activeControlBeamPlate/ui/beam/beamShapedPvdfSensorView.py` | The Shaped PVDF Sensor tab: strain × filter = filtered strain (Figures 3.3-3.6) |
+| | `src/activeControlBeamPlate/ui/beam/beamPvdfSensorOutputView.py` | The PVDF Sensor Output tab: its Beam and Signal popups |
+| | `src/activeControlBeamPlate/ui/beam/beamPvdfOutputBox.py` | Its Sensor Signals group: the two films' voltages (Figure 3.9) |
 | | `src/activeControlBeamPlate/ui/widgets/lineChartView.py` | A line graph of one to three curves, on a log or a linear scale, in the window's colours (QtCharts) |
 | | `src/activeControlBeamPlate/ui/widgets/chartCursor.py` | Its cursor: a line, a dot on each curve and a label with the values |
 | | `src/activeControlBeamPlate/ui/beam/beamMaterialsBox.py` | The Materials group of Beam > Parameters |
@@ -280,11 +286,13 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/services/beamEndConditions.py` | The recommended end springs for Free / Pinned / Roller / Clamped, and loss-factor damping; why 10<sup>6</sup> is in its docstring |
 | | `src/activeControlBeamPlate/models/beamActuation.py` | `BeamActuation` and `Excitation`: how the beam is driven |
 | | `src/activeControlBeamPlate/models/shapedSensor.py` | `SensorBeam` and `ShapedSensorChoice`: the beam and odd mode the Shaped PVDF Sensor tab shows |
+| | `src/activeControlBeamPlate/models/pvdfOutput.py` | `OutputBeam`, `SignalMethod`, `PvdfOutputChoice` and `Table32`: what the PVDF Sensor Output tab compares |
 | | `src/activeControlBeamPlate/services/beamActuationService.py` | Checks the actuation (band, voltage, a symmetric actuator on the sensor), and saves and loads it |
 | | `src/activeControlBeamPlate/services/acpaModel.py` | The A.C.P.A. model: eq. 2.29 assembled and solved with polynomials; the derivation is in its docstring |
 | | `src/activeControlBeamPlate/services/beamResponseService.py` | The mean square velocity over the band, from the tabs' values |
 | | `src/activeControlBeamPlate/services/beamSensingService.py` | The sensor's voltage and its axial and transverse parts over the band |
 | | `src/activeControlBeamPlate/services/shapedSensorService.py` | The volume displacement sensor's shape and the modes' strains (section 3.2), and the tab's saved choices |
+| | `src/activeControlBeamPlate/services/pvdfOutputService.py` | Two shaped films' voltages on one beam, by eq. 3.14 and eq. 3.10 (section 3.3.2) |
 | | `src/activeControlBeamPlate/services/beamResponseWorker.py` | Runs either off the interface thread |
 | | `src/activeControlBeamPlate/services/beamMaterialsService.py` | Checks the beam materials, and saves and loads them |
 | | `src/activeControlBeamPlate/services/beamSupportsService.py` | Checks the end springs, and saves and loads them |

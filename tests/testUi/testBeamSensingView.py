@@ -70,20 +70,6 @@ def testVolumeDisplacementOutputHasTheShapedSensorThenItsOutput(qtbot) -> None:
     assert isinstance(volume.tabs, FullWidthTabWidget)
 
 
-def testPvdfSensorOutputSaysItIsStillEmpty(qtbot) -> None:
-    beam = newBeam(qtbot)
-    beam.show()
-    beam.tabs.setCurrentWidget(beam.sensingView)
-    sensing = beam.sensingView
-    sensing.tabs.setCurrentWidget(sensing.volumeDisplacementView)
-    volume = sensing.volumeDisplacementView
-
-    volume.tabs.setCurrentWidget(volume.sensorOutputView)
-
-    assert volume.sensorOutputView.emptyLabel.isVisible()
-    assert "pvdf sensor output" in volume.sensorOutputView.emptyLabel.text().lower()
-
-
 def testTheOpenSubTabIsPartOfTheWindowsState(qtbot) -> None:
     """Saved with the other levels, so the window reopens on it."""
     beam = newBeam(qtbot)

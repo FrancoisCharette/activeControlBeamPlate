@@ -19,6 +19,7 @@ import numpy as np
 from PySide6.QtCore import QThread, Signal
 
 from activeControlBeamPlate.services.beamResponseService import BeamInputs, computeResponse
+from activeControlBeamPlate.services.shapedSensorService import ShapedSensorError
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +43,10 @@ class BeamResponseWorker(QThread):
     def run(self) -> None:
         try:
             response = self.compute(self.inputs)
+        except ShapedSensorError as error:
+            # No shaped sensor for this beam; the message says why and what to change.
+            self.failed.emit(str(error))
+            return
         except np.linalg.LinAlgError as error:
             # Equation 2.29 had no single solution at some frequency: an undamped
             # system driven exactly at a natural frequency, say.

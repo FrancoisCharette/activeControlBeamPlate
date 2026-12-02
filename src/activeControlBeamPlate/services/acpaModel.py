@@ -106,14 +106,11 @@ class AcpaModel:
         axialTerms: int = thesisAxialTerms,
         transverseTerms: int = thesisTransverseTerms,
     ) -> None:
-        if axialTerms < 1 or transverseTerms < 2:
-            raise ValueError("At least 1 axial and 2 transverse polynomial terms are needed.")
-        self.axialTerms = axialTerms
-        self.transverseTerms = transverseTerms
         self.length = geometry.beamLength * millimetre
-        self.width = geometry.width * millimetre
-        self.layers, self.drives = self.describe(geometry, materials, actuation)
-        self.sensor = self.layers[2]
+        layers, drives = self.describe(geometry, materials, actuation)
+        self.setUp(self.length, geometry.width * millimetre, layers, drives, supports,
+                   axialTerms, transverseTerms)
+        self.sensor: Layer | None = self.layers[2]
         # Eq. 2.35's e_zx L_z^c / (ξ L_x^c): volts per metre of integrated strain.
         sensorLength = self.sensor.end - self.sensor.start
         self.sensorScale = (
@@ -121,6 +118,34 @@ class AcpaModel:
             / (materials.sensorPermittivity * sensorLength)
             if sensorLength > 0 else 0.0
         )
+
+    @classmethod
+    def fromParts(
+        cls, length: float, width: float, layers: list[Layer], drives: list[Drive],
+        supports: BeamSupports, axialTerms: int = thesisAxialTerms,
+        transverseTerms: int = thesisTransverseTerms,
+    ) -> AcpaModel:
+        """A beam described layer by layer, in metres: two actuators, say, as Table 3.2's.
+
+        The first layer is the beam itself. It has no chapter 2 sensor, so no sensorVoltage.
+        """
+        model = cls.__new__(cls)
+        model.setUp(length, width, layers, drives, supports, axialTerms, transverseTerms)
+        model.sensor = None
+        model.sensorScale = 0.0
+        return model
+
+    def setUp(
+        self, length: float, width: float, layers: list[Layer], drives: list[Drive],
+        supports: BeamSupports, axialTerms: int, transverseTerms: int,
+    ) -> None:
+        if axialTerms < 1 or transverseTerms < 2:
+            raise ValueError("At least 1 axial and 2 transverse polynomial terms are needed.")
+        self.axialTerms = axialTerms
+        self.transverseTerms = transverseTerms
+        self.length = length
+        self.width = width
+        self.layers, self.drives = layers, drives
         self.supports = supports
         self.mass, self.stiffness, self.force = self.assemble()
         # ∫ w_q w_q' dx over the beam, for the mean square velocity.
