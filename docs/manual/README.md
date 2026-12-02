@@ -173,8 +173,39 @@ and 18, and so does the app to start with.
 For the beam of Table 2.2 held by nothing (free-free), the graph matches the thesis: its peaks
 fall at the natural frequencies of Table 2.3 (within 0.1 %), and between the peaks its levels
 are those of Figure 2.8. How high the peaks rise depends on the damping - the imaginary part of
-the beam's Young's modulus on the Parameters tab. With Table 2.2's (0.5 %) they are lower than
-in Figure 2.8, whose curve looks as if it was drawn with lighter damping, about 0.1 %.
+the beam's Young's modulus on the Parameters tab - and on how finely the band is sampled.
+
+#### Recreating Figure 2.8
+
+With the starting values the peaks come out lower than in Figure 2.8: the fifth one about
+1×10⁻⁵ against the figure's 2×10⁻⁴. That is not the model. The thesis gives the beam's damping
+as about 0.5 % (section 2.5, and Table 2.2's Young's modulus, 71×10⁹ + j 35.5×10⁷), and with it
+the fifth peak cannot rise above 1.1×10⁻⁵ however finely the band is sampled - that is its
+exact height. Figure 2.8's peaks need about five times less damping.
+
+Its peaks are reproduced, within a factor of about 1.6 each, by:
+
+1. On **Configuration > Parameters > Materials**, the beam's Young's modulus **imaginary part:
+   7.1e7** - a loss factor of 0.1 %.
+2. On **Actuation > Frequency Band**: **Start 2 Hz**, **End 3200 Hz**, **Step 2 Hz**.
+
+| Peak | Mode 1 | Mode 2 | Mode 3 | Mode 4 | Mode 5 |
+|------|--------|--------|--------|--------|--------|
+| Figure 2.8 (read off the figure) | 1.1e-7 | 1.7e-6 | 6.0e-6 | 1.1e-4 | 2.0e-4 |
+| Starting values (0.5 %), exact peaks | 1.4e-7 | 8.8e-7 | 2.8e-6 | 6.1e-6 | 1.1e-5 |
+| 0.1 %, every 2 Hz from 2 Hz | 1.6e-7 | 2.2e-6 | 1.5e-5 | 7.2e-5 | 1.7e-4 |
+
+Both settings matter. Light damping makes the upper peaks tall; sampling every 2 Hz makes the
+lower ones short, because with so little damping they are only a fraction of a hertz wide and
+fall between the frequencies worked out. Where the samples fall matters too: the same 2 Hz step
+started at 1 Hz gives quite different lower peaks. So Figure 2.8 was most likely computed with
+lighter damping than the 0.5 % the thesis states, on a coarse frequency grid - and peak heights
+read off a plotted curve are a weak way to compare two models. The natural frequencies and the
+levels between the peaks, which do not depend on either, are where the app and the thesis
+agree.
+
+To go back to the thesis's stated values, use **Restore Table 2.2 Values** on the Parameters
+tab and **Restore Default Values** on Actuation.
 
 Nothing is drawn while a value on this tab or on the Parameters tab has a problem: the curve
 would be of a beam that cannot be built.
