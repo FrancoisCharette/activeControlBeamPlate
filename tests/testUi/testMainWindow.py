@@ -344,6 +344,7 @@ def testTheFirstRunUsesTheDefaultSizeAndTabs(qtbot, monkeypatch) -> None:
     assert mainWindow.structureTabs.openTabs() == {
         "": "Beam",
         "Beam": "Configuration", "Beam/Configuration": "Parameters",
+        "Beam/Sensing": "Voltage Output",
         "Plate": "Configuration", "Plate/Configuration": "Parameters",
     }
 

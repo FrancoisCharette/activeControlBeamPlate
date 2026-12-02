@@ -61,12 +61,12 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   Actuation changes. It reproduces Table 2.3's free-free natural frequencies within 0.1 %,
   Table 2.1's simply supported ones within 0.3 %, and Figure 2.8's levels off resonance.
   Moving the mouse along it shows a cursor with the frequency and value at that point.
-- **Beam > Sensing** shows the sensor's voltage over the same band (eq. 2.35) and its two
-  parts - the integrals of the surface strain from the axial and from the transverse
-  displacement - as Figure 2.12 draws them: solid, dotted and dashed, in a legend, with a
-  cursor reading all three. Its anti-resonances fall where Figures 2.12 and 2.13 have them;
-  its levels are about 1.37 times under the thesis's, a constant sensor scale the manual
-  discusses.
+- **Beam > Sensing** has two tabs. **Voltage Output** shows the sensor's voltage over the
+  same band (eq. 2.35) and its two parts - the integrals of the surface strain from the axial
+  and from the transverse displacement - as Figure 2.12 draws them: solid, dotted and dashed,
+  in a legend, with a cursor reading all three. Its anti-resonances fall where Figures 2.12
+  and 2.13 have them; its levels are about 1.37 times under the thesis's, a constant sensor
+  scale the manual discusses. **Volume Displacement Output** has no content yet.
 - Plate > Actuation and Plate > Sensing have no content yet, and each says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
@@ -154,7 +154,9 @@ MainWindow
     │   │   ├── BeamSchematicView  Figure 2.1
     │   │   └── BeamParametersView the dimensions of Figure 2.1
     │   ├── BeamActuationView      excitation, voltage, frequency band, mean square velocity
-    │   └── BeamSensingView        the sensor's voltage and its axial and transverse parts
+    │   └── BeamSensingView        Voltage Output | Volume Displacement Output
+    │       ├── BeamVoltageOutputView      the sensor's voltage and its two parts
+    │       └── BeamVolumeDisplacementView empty for now
     └── PlateView                  Configuration | Actuation | Sensing
         ├── PlateConfigurationView Parameters | Schematic
         │   ├── PlateSchematicView  Figure 5.1
@@ -247,7 +249,7 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/widgets/tabStyling.py`, `ui/tabTheme.py` | How the open tab is marked, and the accent colours |
 | | `src/activeControlBeamPlate/ui/beam/beamActuationView.py` | Beam > Actuation |
 | | `src/activeControlBeamPlate/ui/beam/beamResponseBox.py` | Its Mean Square Velocity group: the graph, P and Q |
-| | `src/activeControlBeamPlate/ui/beam/beamSensingBox.py` | Beam > Sensing's group: the sensor's voltage and its two parts (Figure 2.12) |
+| | `src/activeControlBeamPlate/ui/beam/beamSensingBox.py` | Beam > Sensing > Voltage Output's group: the sensor's voltage and its two parts (Figure 2.12) |
 | | `src/activeControlBeamPlate/ui/beam/beamWorkBox.py` | What both graph groups share: working out off the interface thread, a moment after a change |
 | | `src/activeControlBeamPlate/ui/widgets/logChartView.py` | A line graph of one to three curves on a log scale, in the window's colours (QtCharts) |
 | | `src/activeControlBeamPlate/ui/widgets/chartCursor.py` | Its cursor: a line, a dot on each curve and a label with the values |

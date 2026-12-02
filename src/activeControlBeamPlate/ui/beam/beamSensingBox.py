@@ -1,4 +1,4 @@
-"""The Integrals of the Surface Strains group on Beam > Sensing (Figure 2.12).
+"""The Integrals of the Surface Strains group on Beam > Sensing > Voltage Output (Fig. 2.12).
 
 The sensor's voltage, eq. 2.35, over the frequency band, and its two parts:
 the integral over the sensor of the strain the axial displacement causes, and

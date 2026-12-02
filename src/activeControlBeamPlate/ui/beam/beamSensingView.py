@@ -1,40 +1,33 @@
-"""The Sensing tab under Beam: what the sensor of Figure 2.1 measures (chapter 2).
+"""The Sensing tab under Beam: what the beam's sensors put out, in two tabs.
 
-The sensor itself - its length, thickness, position and material - is on
-Configuration > Parameters, and how the beam is driven is on Actuation. This
-tab shows the sensor's response to both: its voltage over the frequency band,
-split into the strains of the axial and the transverse displacement
-(BeamSensingBox, as Figure 2.12).
+Voltage Output is the voltage of the sensor of Figure 2.1, and its axial and
+transverse parts (Figure 2.12); Volume Displacement Output is still to come.
+Each is a view of its own in this folder.
 
-It is handed the beam and its actuation by Beam (`setInputs`), from the
-Actuation tab, which already follows Configuration > Parameters.
+Beam hands this tab the beam and its actuation (`setInputs`), from the
+Actuation tab, and it passes them on to the tabs that need them.
 """
 
 from __future__ import annotations
 
-from PySide6.QtWidgets import QFrame, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QWidget
 
 from activeControlBeamPlate.services.beamResponseService import BeamInputs
-from activeControlBeamPlate.ui.beam.beamSensingBox import BeamSensingBox
-from activeControlBeamPlate.ui.widgets.reportingView import ReportingView
+from activeControlBeamPlate.ui.beam.beamVoltageOutputView import BeamVoltageOutputView
+from activeControlBeamPlate.ui.beam.beamVolumeDisplacementView import (
+    BeamVolumeDisplacementView,
+)
+from activeControlBeamPlate.ui.widgets.tabbedView import TabbedView
 
 
-class BeamSensingView(ReportingView):
+class BeamSensingView(TabbedView):
     def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        content = QWidget()
-        layout = QVBoxLayout(content)
-        self.sensingBox = BeamSensingBox()
-        layout.addWidget(self.sensingBox, 1)
-
-        scrollArea = QScrollArea()
-        scrollArea.setWidgetResizable(True)
-        scrollArea.setFrameShape(QFrame.Shape.NoFrame)
-        scrollArea.setWidget(content)
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(scrollArea)
+        super().__init__(parent=parent)
+        self.voltageOutputView = BeamVoltageOutputView()
+        self.volumeDisplacementView = BeamVolumeDisplacementView()
+        self.addPage("Voltage Output", self.voltageOutputView)
+        self.addPage("Volume Displacement Output", self.volumeDisplacementView)
 
     def setInputs(self, inputs: BeamInputs, problems: list[str]) -> None:
-        """The beam, or its actuation, changed: work the curves out again."""
-        self.sensingBox.request(inputs, problems)
+        """The beam, or its actuation, changed: pass it on to the tabs that graph it."""
+        self.voltageOutputView.setInputs(inputs, problems)

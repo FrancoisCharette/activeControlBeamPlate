@@ -1,4 +1,5 @@
-"""Tests for the Beam > Sensing tab: the integrals of the surface strains (Figure 2.12)."""
+"""Tests for the Beam > Sensing tab: Voltage Output, with the integrals of the surface
+strains (Figure 2.12), and Volume Displacement Output."""
 
 from __future__ import annotations
 
@@ -8,6 +9,11 @@ from activeControlBeamPlate.models.beamActuation import Excitation
 from activeControlBeamPlate.ui.beam.beamSensingBox import sensingReadout
 from activeControlBeamPlate.ui.beam.beamSensingView import BeamSensingView
 from activeControlBeamPlate.ui.beam.beamView import BeamView
+from activeControlBeamPlate.ui.beam.beamVoltageOutputView import BeamVoltageOutputView
+from activeControlBeamPlate.ui.beam.beamVolumeDisplacementView import (
+    BeamVolumeDisplacementView,
+)
+from activeControlBeamPlate.ui.widgets.fullWidthTabWidget import FullWidthTabWidget
 
 
 def newBeam(qtbot) -> BeamView:
@@ -16,7 +22,7 @@ def newBeam(qtbot) -> BeamView:
     return beam
 
 
-def waitForCurves(qtbot, sensing: BeamSensingView, text: str = "Worked out") -> None:
+def waitForCurves(qtbot, sensing: BeamVoltageOutputView, text: str = "Worked out") -> None:
     qtbot.waitUntil(lambda: text in sensing.sensingBox.statusLabel.text(), timeout=10_000)
 
 
@@ -25,15 +31,61 @@ def testItIsTheSensingTabOfTheBeam(qtbot) -> None:
 
     assert isinstance(beam.sensingView, BeamSensingView)
     assert beam.tabs.widget(2) is beam.sensingView
-    assert [box.title() for box in beam.sensingView.findChildren(QGroupBox)] == [
+
+
+def testItHasVoltageOutputThenVolumeDisplacementOutput(qtbot) -> None:
+    beam = newBeam(qtbot)
+    sensing = beam.sensingView
+
+    assert sensing.pageTitles() == ["Voltage Output", "Volume Displacement Output"]
+    assert isinstance(sensing.voltageOutputView, BeamVoltageOutputView)
+    assert isinstance(sensing.volumeDisplacementView, BeamVolumeDisplacementView)
+    assert sensing.tabs.currentWidget() is sensing.voltageOutputView
+
+
+def testItsTabControlIsHighlighted(qtbot) -> None:
+    beam = newBeam(qtbot)
+
+    assert isinstance(beam.sensingView.tabs, FullWidthTabWidget)
+
+
+def testVoltageOutputHoldsTheStrainGraph(qtbot) -> None:
+    beam = newBeam(qtbot)
+    sensing = beam.sensingView
+
+    assert [box.title() for box in sensing.voltageOutputView.findChildren(QGroupBox)] == [
         "Integrals of the Surface Strains"
     ]
+
+
+def testVolumeDisplacementOutputSaysItIsStillEmpty(qtbot) -> None:
+    beam = newBeam(qtbot)
+    beam.show()
+    beam.tabs.setCurrentWidget(beam.sensingView)
+    sensing = beam.sensingView
+
+    sensing.tabs.setCurrentWidget(sensing.volumeDisplacementView)
+
+    assert sensing.volumeDisplacementView.emptyLabel.isVisible()
+    assert "volume displacement" in sensing.volumeDisplacementView.emptyLabel.text()
+
+
+def testTheOpenSubTabIsPartOfTheWindowsState(qtbot) -> None:
+    """Saved with the other levels, so the window reopens on it."""
+    beam = newBeam(qtbot)
+    beam.sensingView.tabs.setCurrentWidget(beam.sensingView.volumeDisplacementView)
+    saved = beam.openTabs()
+
+    reopened = newBeam(qtbot)
+    reopened.restoreOpenTabs(saved)
+
+    assert reopened.sensingView.tabs.currentWidget() is reopened.sensingView.volumeDisplacementView
 
 
 def testItDrawsTheTotalAndItsTwoComponents(qtbot) -> None:
     """Figure 2.12: the free-free beam of Table 2.2, over 1 to 3200 Hz."""
     beam = newBeam(qtbot)
-    sensing = beam.sensingView
+    sensing = beam.sensingView.voltageOutputView
 
     waitForCurves(qtbot, sensing)
 
@@ -47,7 +99,7 @@ def testItDrawsTheTotalAndItsTwoComponents(qtbot) -> None:
 
 def testItFollowsTheActuationTab(qtbot) -> None:
     beam = newBeam(qtbot)
-    sensing = beam.sensingView
+    sensing = beam.sensingView.voltageOutputView
     waitForCurves(qtbot, sensing)
 
     beam.actuationView.inputs["frequencyEnd"].setValue(1000.0)
@@ -60,7 +112,7 @@ def testItFollowsTheActuationTab(qtbot) -> None:
 def testItFollowsTheParametersTab(qtbot) -> None:
     """Move the actuator to x_a = 3 cm, as Figure 2.13 does: the curves are worked out again."""
     beam = newBeam(qtbot)
-    sensing = beam.sensingView
+    sensing = beam.sensingView.voltageOutputView
     waitForCurves(qtbot, sensing)
     before = sensing.sensingBox.chart.yValues.copy()
 
@@ -72,7 +124,7 @@ def testItFollowsTheParametersTab(qtbot) -> None:
 
 def testAProblemOnActuationStopsTheCurves(qtbot) -> None:
     beam = newBeam(qtbot)
-    sensing = beam.sensingView
+    sensing = beam.sensingView.voltageOutputView
     waitForCurves(qtbot, sensing)
 
     beam.actuationView.excitationButtons[Excitation.pureBending].click()  # meets the sensor
