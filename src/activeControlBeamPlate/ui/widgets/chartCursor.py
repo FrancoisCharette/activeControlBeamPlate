@@ -1,13 +1,15 @@
-"""A cursor for a chart: a vertical line, a dot on the curve and a label with its values.
+"""A cursor for a chart: a vertical line, a dot on each curve and a label with the values.
 
-It is drawn inside the chart, over the plot, at one point of the curve - the
-chart decides which - and kept inside the plot area: the label sits beside the
-dot and moves to the other side when it would run past the plot's edge. Its
-colours are the chart's: the line in the ink, the dot in the curve's accent,
-the label on the page's colour.
+It is drawn inside the chart, over the plot, at one x - the chart decides
+which - and kept inside the plot area: the label sits beside the first
+curve's dot and moves to the other side when it would run past the plot's
+edge. Its colours are the chart's: the line in the ink, each dot in its
+curve's colour, the label on the page's colour.
 """
 
 from __future__ import annotations
+
+from collections.abc import Sequence
 
 from PySide6.QtCharts import QChart, QXYSeries
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -26,35 +28,43 @@ aboveEverything = 10.0
 
 
 class ChartCursor:
-    def __init__(self, chart: QChart, series: QXYSeries) -> None:
+    def __init__(self, chart: QChart, series: Sequence[QXYSeries]) -> None:
         self.chart = chart
-        self.series = series
+        self.series = list(series)
         self.line = QGraphicsLineItem(chart)
-        self.dot = QGraphicsEllipseItem(chart)
+        self.dots = [QGraphicsEllipseItem(chart) for _ in self.series]
+        self.dot = self.dots[0]  # the first curve's, beside which the label sits
         self.box = QGraphicsRectItem(chart)
         self.label = QGraphicsSimpleTextItem(self.box)
-        for item in (self.line, self.dot, self.box):
+        for item in (self.line, *self.dots, self.box):
             item.setZValue(aboveEverything)
         self.hide()
 
-    def setColours(self, ink: QColor, page: QColor, accent: QColor) -> None:
+    def setColours(self, ink: QColor, page: QColor, accents: Sequence[QColor]) -> None:
+        """The line and label in the ink on the page; each curve's dot in its own colour."""
         linePen = QPen(QColor(ink.red(), ink.green(), ink.blue(), 140))
         linePen.setStyle(Qt.PenStyle.DashLine)
         linePen.setWidthF(1.0)
         self.line.setPen(linePen)
-        self.dot.setPen(QPen(page, 1.5))
-        self.dot.setBrush(QBrush(accent))
+        for dot, accent in zip(self.dots, accents, strict=True):
+            dot.setPen(QPen(page, 1.5))
+            dot.setBrush(QBrush(accent))
         self.box.setPen(QPen(QColor(ink.red(), ink.green(), ink.blue(), 110), 1.0))
         self.box.setBrush(QBrush(QColor(page.red(), page.green(), page.blue(), 235)))
         self.label.setBrush(QBrush(ink))
 
-    def showAt(self, x: float, y: float, text: str) -> None:
-        """Mark the curve's point (x, y), in the series' values, and label it `text`."""
+    def showAt(self, x: float, ys: Sequence[float], text: str) -> None:
+        """Mark each curve's point (x, y), in the series' values, and label them `text`."""
         plot = self.chart.plotArea()
-        at = self.chart.mapToPosition(QPointF(x, y), self.series)
+        points = [self.chart.mapToPosition(QPointF(x, y), series)
+                  for series, y in zip(self.series, ys, strict=True)]
+        at = points[0]
         self.line.setLine(at.x(), plot.top(), at.x(), plot.bottom())
-        self.dot.setRect(QRectF(at.x() - dotRadius, at.y() - dotRadius,
-                                2 * dotRadius, 2 * dotRadius))
+        for dot, point in zip(self.dots, points, strict=True):
+            dot.setRect(QRectF(point.x() - dotRadius, point.y() - dotRadius,
+                               2 * dotRadius, 2 * dotRadius))
+            # A point clipped off the log axis - below its lowest decade - gets no dot.
+            dot.setVisible(plot.contains(point))
         self.label.setText(text)
         self.label.setFont(self.chart.font())
         size = self.label.boundingRect().size()
@@ -71,13 +81,11 @@ class ChartCursor:
         self.box.setRect(QRectF(0, 0, width, height))
         self.box.setPos(left, top)
         self.label.setPos(labelPadding, labelPadding)
-        # A point clipped off the log axis - below its lowest decade - gets no dot.
-        self.dot.setVisible(plot.contains(at))
         for item in (self.line, self.box):
             item.setVisible(True)
 
     def hide(self) -> None:
-        for item in (self.line, self.dot, self.box):
+        for item in (self.line, *self.dots, self.box):
             item.setVisible(False)
 
     def isVisible(self) -> bool:

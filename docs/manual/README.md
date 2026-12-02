@@ -210,6 +210,52 @@ tab and **Restore Default Values** on Actuation.
 Nothing is drawn while a value on this tab or on the Parameters tab has a problem: the curve
 would be of a beam that cannot be built.
 
+## What the sensor measures
+
+**Beam > Sensing** shows what the sensor on the beam's lower surface picks up across the
+frequency band, like Figure 2.12 of the thesis. The sensor's voltage is the integral, over its
+length, of how much the beam's surface stretches under it (equation 2.35). That stretching has
+two causes, and the graph draws each one apart:
+
+| Curve | Line | What it is |
+|-------|------|------------|
+| **Total** | solid | The sensor's voltage: the two components added, with their phases |
+| **Axial Component** | dotted | The stretching from the beam's axial movement |
+| **Transverse Component** | dashed | The stretching from its bending |
+
+The curves are worked out for the same beam and actuation as the mean square velocity, with
+the polynomial terms set on Actuation, and again a moment after anything on Configuration >
+Parameters or Actuation changes. The cursor works as on Actuation, and gives all three values
+at the frequency under the pointer. Nothing is drawn while a value on either tab has a problem.
+
+What the graph shows is why the sensor reads what it reads. The axial component is about
+constant across the band, because the beam's first axial resonance is far above it (near
+8650 Hz). Near a transverse resonance the bending swamps it. Near a transverse anti-resonance
+the bending falls away, and the axial part is what the sensor reads - which is why, as section
+2.5.2 says, the axial strains decide the sensor's response there. The total dips where the two
+parts cancel each other.
+
+For the free-free beam of Table 2.2 the dips fall where the thesis has them:
+
+| | Figure 2.12 | App |
+|--|-------------|-----|
+| Total | about 1140 and 2930 Hz | 1141 and 2948 Hz |
+| Transverse component | about 1100 and 2800 Hz | 1104 and 2801 Hz |
+
+**Figure 2.13** is the same graph with the actuator 3 cm from the beam's centre: on
+**Configuration > Parameters**, set the **actuator position to 30 mm**. The total then dips near
+1330 and 2910 Hz, and the transverse component near 2060 Hz, as in the figure.
+
+The levels are not quite the thesis's. With 1 V on the actuator the axial component comes out
+at 1.8×10⁻⁴ V, where Figure 2.12 draws 2.5×10⁻⁴; all three curves, and Figure 2.9's sensor
+voltage, which is the same total, sit about 1.37 times higher in the thesis than here, at every
+frequency. A constant factor like that points to the sensor's scale, e_zx L_z / (ξ L_x) in
+equation 2.35, rather than to how the beam moves: between the peaks the app's mean square
+velocity is within about 25 % of Figure 2.8's - a beam moving about 12 % more, not less. Table
+2.2's sensor values give the app's level, so the thesis most likely computed its figures with a
+somewhat different sensor constant; the text does not say which. The shapes, and where the dips
+fall, do not depend on that scale.
+
 ## The plate
 
 **Plate > Configuration > Schematic** shows Figure 5.1 of the thesis: a rectangular plate held

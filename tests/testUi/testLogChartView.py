@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QColor, QMouseEvent, QPalette
 from PySide6.QtWidgets import QApplication
@@ -156,3 +157,60 @@ def testTheLabelStaysInsideThePlotAtTheRightEdge(qtbot) -> None:
     assert plot.contains(label)
     # Moved to the left of the dot, not run off the side.
     assert label.right() < chart.cursor.dot.rect().center().x()
+
+
+# ------------------------------------------------------ several curves ----
+
+
+def threeCurves(qtbot) -> LogChartView:
+    chart = LogChartView("Frequency (Hz)", "Value", curveNames=("Total", "Axial", "Transverse"))
+    qtbot.addWidget(chart)
+    chart.resize(800, 400)
+    chart.show()
+    qtbot.waitExposed(chart)
+    x = np.arange(1.0, 101.0)
+    chart.setCurves(x, [1e-3 * np.ones(100), 1e-4 * np.ones(100), 1e-9 * x**2])
+    return chart
+
+
+def testSeveralCurvesAreNamedInALegend(qtbot) -> None:
+    chart = threeCurves(qtbot)
+
+    assert chart.chart().legend().isVisible()
+    assert [series.name() for series in chart.seriesList] == ["Total", "Axial", "Transverse"]
+
+
+def testOneCurveHasNoLegend(qtbot) -> None:
+    assert not newChart(qtbot).chart().legend().isVisible()
+
+
+def testCurvesDifferByLineAsWellAsColour(qtbot) -> None:
+    """Solid, dotted, dashed, as the thesis draws them: no one needs the colours."""
+    chart = threeCurves(qtbot)
+
+    styles = [series.pen().style() for series in chart.seriesList]
+    colours = {series.pen().color().name() for series in chart.seriesList}
+    assert styles == [Qt.PenStyle.SolidLine, Qt.PenStyle.DotLine, Qt.PenStyle.DashLine]
+    assert len(colours) == 3
+
+
+def testTheAxisSpansEveryCurve(qtbot) -> None:
+    chart = threeCurves(qtbot)
+
+    assert chart.yAxis.min() == 1e-9 and chart.yAxis.max() == 1e-3
+
+
+def testTheCursorReadsEveryCurve(qtbot) -> None:
+    chart = threeCurves(qtbot)
+
+    moveMouse(chart, viewPointAt(chart, 50.0, 1e-3))
+
+    assert chart.cursor.text() == "x = 50\ny = 1.000e-03\ny = 1.000e-04\ny = 2.500e-06"
+    assert all(dot.isVisible() for dot in chart.cursor.dots)
+
+
+def testTheWrongNumberOfCurvesIsRefused(qtbot) -> None:
+    chart = threeCurves(qtbot)
+
+    with pytest.raises(ValueError):
+        chart.setCurve(np.arange(3.0), np.ones(3))

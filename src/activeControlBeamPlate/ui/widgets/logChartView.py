@@ -1,24 +1,30 @@
 """A line graph with a logarithmic vertical axis, in the window's own colours.
 
 For responses over a frequency band, which span many decades - the thesis
-plots them this way (Figure 2.8). The curve is drawn in the tabs' accent,
-the axes and text in the palette's ink, on no background of its own, and all
-of it is redone when the palette changes, so Help > Theme reaches the graph.
+plots them this way (Figures 2.8 and 2.12). The first curve is drawn in the
+tabs' accent, the axes and text in the palette's ink, on no background of its
+own, and all of it is redone when the palette changes, so Help > Theme
+reaches the graph.
+
+A graph of several curves names them in a legend and tells them apart twice,
+by colour and by line - solid, dotted, dashed, as the thesis draws them - so
+no one needs the colours to read it. The colours after the accent are a pair
+per theme, checked to stay apart for colour-blind readers.
 
 The colours come from the application's palette, not the widget's, and follow
 the application's paletteChanged, as the tabs do (tabStyling): a widget deep
 inside styled tab controls is not always handed the new palette, and the
 graph was left drawing a dark theme's grid on a light page.
 
-Moving the mouse over the plot shows a cursor (ChartCursor) on the point of
-the curve nearest the pointer along x, labelled with its values by
-`readout`; it goes when the pointer leaves the plot.
+Moving the mouse over the plot shows a cursor (ChartCursor) at the x of the
+curves nearest the pointer, labelled with their values by `readout`; it goes
+when the pointer leaves the plot.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QLogValueAxis, QValueAxis
@@ -30,8 +36,13 @@ from activeControlBeamPlate.ui.tabTheme import accentFor
 from activeControlBeamPlate.ui.widgets.chartCursor import ChartCursor
 from activeControlBeamPlate.ui.widgets.tabStyling import blend
 
-# The most decades the vertical axis spans below the curve's highest point.
+# The most decades the vertical axis spans below the curves' highest point.
 maximumDecades = 8
+# The second and third curves' colours, (light page, dark page): orange and aqua,
+# apart from the accent and each other for colour-blind readers in both themes.
+otherColours = (("#eb6834", "#d95926"), ("#1baf7a", "#199e70"))
+lineStyles = (Qt.PenStyle.SolidLine, Qt.PenStyle.DotLine, Qt.PenStyle.DashLine)
+maximumCurves = 1 + len(otherColours)
 
 
 def niceStep(rough: float) -> float:
@@ -42,8 +53,15 @@ def niceStep(rough: float) -> float:
     return next(step * power for step in (1, 2, 2.5, 5, 10) if step * power >= rough)
 
 
-def plainReadout(x: float, y: float) -> str:
-    return f"x = {x:g}\ny = {y:.3e}"
+def plainReadout(x: float, *ys: float) -> str:
+    return f"x = {x:g}\n" + "\n".join(f"y = {y:.3e}" for y in ys)
+
+
+def curveColours(page: QColor) -> list[QColor]:
+    """Each curve's colour on this page: the accent, then the other pair's shade for it."""
+    dark = page.lightnessF() < 0.5
+    return [QColor(accentFor(page))] + [QColor(pair[1] if dark else pair[0])
+                                        for pair in otherColours]
 
 
 class LogChartView(QChartView):
@@ -51,11 +69,16 @@ class LogChartView(QChartView):
         self,
         xTitle: str,
         yTitle: str,
-        readout: Callable[[float, float], str] = plainReadout,
+        readout: Callable[..., str] = plainReadout,
+        curveNames: Sequence[str] = ("",),
         parent: QWidget | None = None,
     ) -> None:
+        """`readout(x, y1, y2, ...)` labels the cursor; `curveNames` are the legend's."""
+        if not 1 <= len(curveNames) <= maximumCurves:
+            raise ValueError(f"A graph draws 1 to {maximumCurves} curves.")
         chart = QChart()
-        chart.legend().hide()
+        chart.legend().setVisible(len(curveNames) > 1)
+        chart.legend().setAlignment(Qt.AlignmentFlag.AlignTop)
         chart.setBackgroundVisible(False)
         chart.setPlotAreaBackgroundVisible(False)
         chart.setMargins(QMargins(4, 4, 4, 4))
@@ -64,8 +87,6 @@ class LogChartView(QChartView):
         self.setMinimumHeight(320)
         self.setStyleSheet("background: transparent;")
 
-        self.series = QLineSeries()
-        chart.addSeries(self.series)
         self.xAxis = QValueAxis()
         self.xAxis.setTitleText(xTitle)
         self.xAxis.setLabelFormat("%.0f")
@@ -76,13 +97,20 @@ class LogChartView(QChartView):
         self.yAxis.setLabelFormat("%.0e")
         chart.addAxis(self.xAxis, Qt.AlignmentFlag.AlignBottom)
         chart.addAxis(self.yAxis, Qt.AlignmentFlag.AlignLeft)
-        self.series.attachAxis(self.xAxis)
-        self.series.attachAxis(self.yAxis)
-        # The curve as drawn, for the cursor to find points on.
+        self.seriesList: list[QLineSeries] = []
+        for name in curveNames:
+            series = QLineSeries()
+            series.setName(name)
+            chart.addSeries(series)
+            series.attachAxis(self.xAxis)
+            series.attachAxis(self.yAxis)
+            self.seriesList.append(series)
+        self.series = self.seriesList[0]
+        # The curves as drawn, for the cursor to find points on: x, and one row per curve.
         self.xValues = np.empty(0)
-        self.yValues = np.empty(0)
+        self.yValues = np.empty((len(curveNames), 0))
         self.readout = readout
-        self.cursor = ChartCursor(chart, self.series)
+        self.cursor = ChartCursor(chart, self.seriesList)
         self.viewport().setMouseTracking(True)
         self.applyPalette()
         application = QApplication.instance()
@@ -90,18 +118,25 @@ class LogChartView(QChartView):
             application.paletteChanged.connect(self.applyPalette)
 
     def setCurve(self, x: np.ndarray, y: np.ndarray) -> None:
-        """Draw y against x; y is kept above zero, which a log axis cannot show."""
+        """Draw y against x, for a graph of one curve."""
+        self.setCurves(x, [y])
+
+    def setCurves(self, x: np.ndarray, ys: Sequence[np.ndarray]) -> None:
+        """Draw each y against x; values are kept above zero, which a log axis cannot show."""
         x = np.asarray(x, dtype=float)
-        y = np.asarray(y, dtype=float)
+        if len(ys) != len(self.seriesList):
+            raise ValueError(f"This graph draws {len(self.seriesList)} curves, not {len(ys)}.")
         if x.size == 0:
             self.clear()
             return
-        positive = y[y > 0]
+        rows = np.array([np.asarray(y, dtype=float) for y in ys])
+        positive = rows[rows > 0]
         floor = positive.min() if positive.size else 1e-30
-        y = np.where(y > 0, y, floor)
-        self.series.replaceNp(x, y)
-        self.xValues, self.yValues = x, y
-        self.cursor.hide()  # it marked a point of the curve just replaced
+        rows = np.where(rows > 0, rows, floor)
+        for series, row in zip(self.seriesList, rows, strict=True):
+            series.replaceNp(x, row)
+        self.xValues, self.yValues = x, rows
+        self.cursor.hide()  # it marked points of the curves just replaced
         start, end = float(x[0]), float(x[-1]) if x[-1] > x[0] else float(x[0]) + 1.0
         self.xAxis.setRange(start, end)
         # Ticks on round numbers - 0, 400, 800 - whatever the band starts at.
@@ -111,13 +146,15 @@ class LogChartView(QChartView):
         # Whole decades, as the thesis's figures are drawn, and no more of them
         # than Figure 2.8 shows: near 0 Hz the velocity falls towards nothing,
         # and following it down would squash the resonances into a strip.
-        highDecade = math.ceil(math.log10(float(y.max())))
-        lowDecade = max(math.floor(math.log10(float(y.min()))), highDecade - maximumDecades)
+        highDecade = math.ceil(math.log10(float(rows.max())))
+        lowDecade = max(math.floor(math.log10(float(rows.min()))), highDecade - maximumDecades)
         self.yAxis.setRange(10.0**lowDecade, 10.0 ** max(highDecade, lowDecade + 1))
 
     def clear(self) -> None:
-        self.series.clear()
-        self.xValues = self.yValues = np.empty(0)
+        for series in self.seriesList:
+            series.clear()
+        self.xValues = np.empty(0)
+        self.yValues = np.empty((len(self.seriesList), 0))
         self.cursor.hide()
 
     def pointCount(self) -> int:
@@ -126,7 +163,7 @@ class LogChartView(QChartView):
     # ---------------------------------------------------------- cursor ----
 
     def moveCursorTo(self, position: QPointF) -> bool:
-        """Show the cursor at the curve's point nearest `position` (in the view) along x.
+        """Show the cursor at the curves' points nearest `position` (in the view) along x.
 
         Returns whether it is shown: not off the plot, and not with no curve.
         """
@@ -143,8 +180,9 @@ class LogChartView(QChartView):
         index = min(max(index, 1), self.xValues.size - 1) if self.xValues.size > 1 else 0
         if index > 0 and abs(self.xValues[index - 1] - wanted) <= abs(self.xValues[index] - wanted):
             index -= 1
-        x, y = float(self.xValues[index]), float(self.yValues[index])
-        self.cursor.showAt(x, y, self.readout(x, y))
+        x = float(self.xValues[index])
+        ys = [float(value) for value in self.yValues[:, index]]
+        self.cursor.showAt(x, ys, self.readout(x, *ys))
         return True
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
@@ -162,11 +200,14 @@ class LogChartView(QChartView):
         palette = application.palette() if application is not None else self.palette()
         page = palette.color(QPalette.ColorRole.Window)
         ink = palette.color(QPalette.ColorRole.WindowText)
-        accent = QColor(accentFor(page))
-        pen = QPen(accent)
-        pen.setWidthF(1.6)
-        self.series.setPen(pen)
-        self.cursor.setColours(ink, page, accent)
+        colours = curveColours(page)[: len(self.seriesList)]
+        for series, colour, style in zip(self.seriesList, colours, lineStyles, strict=False):
+            pen = QPen(colour)
+            pen.setWidthF(1.6)
+            pen.setStyle(style)
+            series.setPen(pen)
+        self.cursor.setColours(ink, page, colours)
+        self.chart().legend().setLabelColor(ink)
         grid = blend(page, ink, 0.18)
         for axis in (self.xAxis, self.yAxis):
             axis.setLabelsColor(ink)

@@ -40,6 +40,12 @@ stiffnesses are complex, which is the damping.
 The transverse mean square velocity, eq. 2.30, is ω²/(2L) ∫|w|² dx, which
 with the polynomials of eq. 2.27 is eq. 2.31.
 
+The sensor's voltage, eq. 2.35, is the integral of the strain at its
+mid-plane, ε = u' - d w'' with d = -(L_z^pt + L_z^c)/2, over its length,
+scaled by e_zx L_z^c / (ξ L_x^c). Its two sums are that integral's two parts:
+the axial one, u(x2) - u(x1), and the transverse one, (L_z^pt + L_z^c)/2
+[w'(x2) - w'(x1)] - the "integrals of the surface strains" of Figure 2.12.
+
 Lengths come in as the app keeps them, in mm, and are worked in metres.
 """
 
@@ -107,6 +113,14 @@ class AcpaModel:
         self.length = geometry.beamLength * millimetre
         self.width = geometry.width * millimetre
         self.layers, self.drives = self.describe(geometry, materials, actuation)
+        self.sensor = self.layers[2]
+        # Eq. 2.35's e_zx L_z^c / (ξ L_x^c): volts per metre of integrated strain.
+        sensorLength = self.sensor.end - self.sensor.start
+        self.sensorScale = (
+            materials.sensorEzx * self.sensor.thickness
+            / (materials.sensorPermittivity * sensorLength)
+            if sensorLength > 0 else 0.0
+        )
         self.supports = supports
         self.mass, self.stiffness, self.force = self.assemble()
         # ∫ w_q w_q' dx over the beam, for the mean square velocity.
@@ -252,6 +266,22 @@ class AcpaModel:
         omegas = 2 * np.pi * frequencies
         spatial = np.einsum("fi,ij,fj->f", transverse.conj(), self.gram, transverse).real
         return omegas**2 / (2 * self.length) * spatial
+
+    def sensorVoltage(self, frequencies: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Eq. 2.35's two parts of Δφ^c in V at each frequency in Hz: (axial, transverse).
+
+        Complex, as the coefficients are; the sensor's voltage is their sum.
+        """
+        coefficients = self.coefficients(np.asarray(frequencies, dtype=float))
+        P = self.axialTerms
+        ends = np.array([self.sensor.start, self.sensor.end])
+        across = np.array([-1.0, 1.0])
+        # u(x2) - u(x1), and the slope's change w'(x2) - w'(x1), for each trial function.
+        stretch = self.axial(ends, 0) @ across
+        turn = self.transverse(ends, 1) @ across
+        axial = coefficients[:, :P] @ stretch
+        transverse = -self.sensor.offset * (coefficients[:, P:] @ turn)
+        return self.sensorScale * axial, self.sensorScale * transverse
 
     def naturalFrequencies(self) -> np.ndarray:
         """The undamped natural frequencies in Hz, rigid-body motions left out, ascending."""

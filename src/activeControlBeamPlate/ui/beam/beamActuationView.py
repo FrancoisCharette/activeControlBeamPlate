@@ -88,6 +88,9 @@ frequencyFields = (
 class BeamActuationView(ReportingView):
     # The actuation as it now stands, whether or not it can be used.
     actuationChanged = Signal(BeamActuation)
+    # Everything the beam's response depends on, as BeamInputs, and what is wrong
+    # with it (an empty list when nothing is) - for the graphs on other tabs.
+    inputsChanged = Signal(object, list)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -227,10 +230,9 @@ class BeamActuationView(ReportingView):
             + beamMaterialsService.problemsWith(self.beamMaterials)
             + beamSupportsService.problemsWith(self.beamSupports)
         )
-        self.responseBox.request(
-            BeamInputs(self.beamGeometry, self.beamMaterials, self.beamSupports, actuation),
-            problems + beamProblems,
-        )
+        inputs = BeamInputs(self.beamGeometry, self.beamMaterials, self.beamSupports, actuation)
+        self.responseBox.request(inputs, problems + beamProblems)
+        self.inputsChanged.emit(inputs, problems + beamProblems)
 
     def onEdited(self, *_args: object) -> None:
         self.applyActuation(self.actuation())

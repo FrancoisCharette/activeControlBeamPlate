@@ -39,6 +39,9 @@ class BeamResponse:
     seconds: float  # how long the solving took
     leftOutZero: bool  # whether 0 Hz was in the band and left out
 
+    def isFinite(self) -> bool:
+        return bool(np.all(np.isfinite(self.meanSquareVelocity)))
+
 
 def bandFrequencies(actuation: BeamActuation) -> np.ndarray:
     """The band's frequencies, both ends included."""

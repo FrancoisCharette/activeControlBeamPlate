@@ -56,8 +56,9 @@ def testAChildTabAddedUnderASecondLevelTabIsHighlighted(qtbot) -> None:
     view = StructureTabsView()
     qtbot.addWidget(view)
     view.show()
-    sensing = view.beamView.sensingView
-    view.beamView.tabs.setCurrentWidget(sensing)
+    view.tabs.setCurrentWidget(view.plateView)
+    sensing = view.plateView.sensingView
+    view.plateView.tabs.setCurrentWidget(sensing)
 
     sensing.addPage("Sample Sensor", QWidget())
 
@@ -66,8 +67,8 @@ def testAChildTabAddedUnderASecondLevelTabIsHighlighted(qtbot) -> None:
     assert not sensing.emptyLabel.isVisible()
     assert isinstance(sensing.tabs, FullWidthTabWidget)
     assert sensing.tabs.styleSheet() == view.tabs.styleSheet()
-    # The same tab under the other structure is untouched.
-    assert view.plateView.sensingView.pageTitles() == []
+    # Its neighbour, the same kind of page, is untouched.
+    assert view.plateView.actuationView.pageTitles() == []
 
 
 def testTheSwitchRunsEdgeToEdgeAndChildControlsAreSetIn(qtbot) -> None:

@@ -1,21 +1,40 @@
-"""The Sensing tab under Beam.
+"""The Sensing tab under Beam: what the sensor of Figure 2.1 measures (chapter 2).
 
-How the beam's response is measured: the sensors and where they sit.
+The sensor itself - its length, thickness, position and material - is on
+Configuration > Parameters, and how the beam is driven is on Actuation. This
+tab shows the sensor's response to both: its voltage over the frequency band,
+split into the strains of the axial and the transverse displacement
+(BeamSensingBox, as Figure 2.12).
 
-Its content - fields, or child tabs of its own - goes in __init__; for child
-tabs, addPage each one, as README.md describes. None has been added yet, so
-the page says so instead of showing an empty tab control.
+It is handed the beam and its actuation by Beam (`setInputs`), from the
+Actuation tab, which already follows Configuration > Parameters.
 """
 
 from __future__ import annotations
 
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QFrame, QScrollArea, QVBoxLayout, QWidget
 
-from activeControlBeamPlate.ui.widgets.tabbedView import TabbedView
+from activeControlBeamPlate.services.beamResponseService import BeamInputs
+from activeControlBeamPlate.ui.beam.beamSensingBox import BeamSensingBox
+from activeControlBeamPlate.ui.widgets.reportingView import ReportingView
 
 
-class BeamSensingView(TabbedView):
+class BeamSensingView(ReportingView):
     def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(
-            emptyText="No beam sensing has been added yet.", parent=parent
-        )
+        super().__init__(parent)
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        self.sensingBox = BeamSensingBox()
+        layout.addWidget(self.sensingBox, 1)
+
+        scrollArea = QScrollArea()
+        scrollArea.setWidgetResizable(True)
+        scrollArea.setFrameShape(QFrame.Shape.NoFrame)
+        scrollArea.setWidget(content)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(scrollArea)
+
+    def setInputs(self, inputs: BeamInputs, problems: list[str]) -> None:
+        """The beam, or its actuation, changed: work the curves out again."""
+        self.sensingBox.request(inputs, problems)

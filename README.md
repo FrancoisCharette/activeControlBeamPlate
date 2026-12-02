@@ -61,7 +61,13 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   Actuation changes. It reproduces Table 2.3's free-free natural frequencies within 0.1 %,
   Table 2.1's simply supported ones within 0.3 %, and Figure 2.8's levels off resonance.
   Moving the mouse along it shows a cursor with the frequency and value at that point.
-- Sensing under both structures, and Plate > Actuation, have no content yet, and each says so.
+- **Beam > Sensing** shows the sensor's voltage over the same band (eq. 2.35) and its two
+  parts - the integrals of the surface strain from the axial and from the transverse
+  displacement - as Figure 2.12 draws them: solid, dotted and dashed, in a legend, with a
+  cursor reading all three. Its anti-resonances fall where Figures 2.12 and 2.13 have them;
+  its levels are about 1.37 times under the thesis's, a constant sensor scale the manual
+  discusses.
+- Plate > Actuation and Plate > Sensing have no content yet, and each says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
 - Every tab control, at any depth, is highlighted the way 26wagerBook's are: the tabs share the
@@ -148,7 +154,7 @@ MainWindow
     │   │   ├── BeamSchematicView  Figure 2.1
     │   │   └── BeamParametersView the dimensions of Figure 2.1
     │   ├── BeamActuationView      excitation, voltage, frequency band, mean square velocity
-    │   └── BeamSensingView        empty for now
+    │   └── BeamSensingView        the sensor's voltage and its axial and transverse parts
     └── PlateView                  Configuration | Actuation | Sensing
         ├── PlateConfigurationView Parameters | Schematic
         │   ├── PlateSchematicView  Figure 5.1
@@ -168,7 +174,7 @@ shows a line saying so until it gets content.
    `TabbedView`.
 
    ```python
-   # src/activeControlBeamPlate/ui/beam/exampleSensorView.py
+   # src/activeControlBeamPlate/ui/plate/exampleSensorView.py
    from activeControlBeamPlate.ui.widgets.reportingView import ReportingView
 
 
@@ -179,10 +185,10 @@ shows a line saying so until it gets content.
    ```
 
 2. **Add it** in the `__init__` of the view it sits under, one line per tab, in the order the
-   tabs should appear. For a third-level tab under Beam > Sensing:
+   tabs should appear. For a third-level tab under Plate > Sensing:
 
    ```python
-   # src/activeControlBeamPlate/ui/beam/beamSensingView.py
+   # src/activeControlBeamPlate/ui/plate/plateSensingView.py
    self.addPage("Example Sensor", ExampleSensorView())
    ```
 
@@ -241,8 +247,10 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/widgets/tabStyling.py`, `ui/tabTheme.py` | How the open tab is marked, and the accent colours |
 | | `src/activeControlBeamPlate/ui/beam/beamActuationView.py` | Beam > Actuation |
 | | `src/activeControlBeamPlate/ui/beam/beamResponseBox.py` | Its Mean Square Velocity group: the graph, P and Q |
-| | `src/activeControlBeamPlate/ui/widgets/logChartView.py` | A line graph on a log scale, in the window's colours (QtCharts) |
-| | `src/activeControlBeamPlate/ui/widgets/chartCursor.py` | Its cursor: a line, a dot on the curve and a label with the values |
+| | `src/activeControlBeamPlate/ui/beam/beamSensingBox.py` | Beam > Sensing's group: the sensor's voltage and its two parts (Figure 2.12) |
+| | `src/activeControlBeamPlate/ui/beam/beamWorkBox.py` | What both graph groups share: working out off the interface thread, a moment after a change |
+| | `src/activeControlBeamPlate/ui/widgets/logChartView.py` | A line graph of one to three curves on a log scale, in the window's colours (QtCharts) |
+| | `src/activeControlBeamPlate/ui/widgets/chartCursor.py` | Its cursor: a line, a dot on each curve and a label with the values |
 | | `src/activeControlBeamPlate/ui/beam/beamMaterialsBox.py` | The Materials group of Beam > Parameters |
 | | `src/activeControlBeamPlate/ui/beam/beamSupportsBox.py` | The End Supports group of Beam > Parameters |
 | | `src/activeControlBeamPlate/ui/widgets/scientificSpinBox.py` | A number box that reads and writes `1e12`, stepping by tens |
@@ -265,7 +273,8 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/services/beamActuationService.py` | Checks the actuation (band, voltage, a symmetric actuator on the sensor), and saves and loads it |
 | | `src/activeControlBeamPlate/services/acpaModel.py` | The A.C.P.A. model: eq. 2.29 assembled and solved with polynomials; the derivation is in its docstring |
 | | `src/activeControlBeamPlate/services/beamResponseService.py` | The mean square velocity over the band, from the tabs' values |
-| | `src/activeControlBeamPlate/services/beamResponseWorker.py` | Runs it off the interface thread |
+| | `src/activeControlBeamPlate/services/beamSensingService.py` | The sensor's voltage and its axial and transverse parts over the band |
+| | `src/activeControlBeamPlate/services/beamResponseWorker.py` | Runs either off the interface thread |
 | | `src/activeControlBeamPlate/services/beamMaterialsService.py` | Checks the beam materials, and saves and loads them |
 | | `src/activeControlBeamPlate/services/beamSupportsService.py` | Checks the end springs, and saves and loads them |
 | | `src/activeControlBeamPlate/models/plateConfiguration.py` | `PlateConfiguration`: the plate, its two actuators and its edge springs, defaulting to Table 5.1 |

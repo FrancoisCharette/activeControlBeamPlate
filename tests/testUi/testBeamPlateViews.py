@@ -62,13 +62,12 @@ def testItsTabControlIsHighlighted(qtbot, viewClass, name: str, pageClasses) -> 
 def testThePagesStillToComeSayTheyAreEmptyAndCanTakeChildTabs(
     qtbot, viewClass, name: str, pageClasses
 ) -> None:
-    """Sensing under both; Actuation under Plate - the beam's has its own tests."""
+    """Actuation and Sensing under Plate - the beam's have their own tests."""
     view = viewClass()
     qtbot.addWidget(view)
     view.show()
 
-    pending = [view.sensingView] if viewClass is BeamView else [view.actuationView,
-                                                                  view.sensingView]
+    pending = [] if viewClass is BeamView else [view.actuationView, view.sensingView]
     for page in pending:
         view.tabs.setCurrentWidget(page)
         assert isinstance(page, TabbedView)
@@ -84,7 +83,7 @@ def testReportsFromASecondLevelTabReachTheStructure(
     view = viewClass()
     qtbot.addWidget(view)
     page = ReportingView()
-    view.sensingView.addPage("Sensor", page)
+    view.configurationView.addPage("Sensor", page)
     messages: list[str] = []
     view.statusMessage.connect(messages.append)
 

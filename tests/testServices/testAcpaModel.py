@@ -120,3 +120,65 @@ def testMoreTermsChangeLittle() -> None:
 def testTooFewTermsAreRefused() -> None:
     with pytest.raises(ValueError, match="At least"):
         model(transverseTerms=1)
+
+
+# ------------------------------------------------- the sensor, eq. 2.35 ----
+
+
+def dips(values: np.ndarray, frequencies: np.ndarray) -> list[float]:
+    """The frequencies of the sharp minima: at least ten times under the curve's median."""
+    low = np.median(values) / 10
+    return [float(frequencies[i]) for i in range(1, values.size - 1)
+            if values[i] < values[i - 1] and values[i] < values[i + 1] and values[i] < low]
+
+
+def testTheSensorVoltageIsTheStrainIntegralScaledByEquation235() -> None:
+    """∫ (u' - d w'') dx over the sensor, at its mid-plane, times e_zx L_z / (ξ L_x)."""
+    beam = model()
+    frequencies = np.array([100.0, 700.0])
+    axial, transverse = beam.sensorVoltage(frequencies)
+    coefficients = beam.coefficients(frequencies)
+    sensor = beam.sensor
+    x = np.linspace(sensor.start, sensor.end, 20_001)
+    strain = (coefficients[:, :6] @ beam.axial(x, 1)
+              - sensor.offset * (coefficients[:, 6:] @ beam.transverse(x, 2)))
+    scale = (materials.sensorEzx * geometry.sensorThickness * 1e-3
+             / (materials.sensorPermittivity * geometry.sensorLength * 1e-3))
+
+    assert axial + transverse == pytest.approx(scale * np.trapezoid(strain, x, axis=1),
+                                               rel=1e-6)
+
+
+def testTheAxialStrainIsAboutConstantAsInFigure212() -> None:
+    """Below the first axial resonance (8650 Hz), the dotted line of Figure 2.12 is flat.
+
+    But for the pokes at the transverse resonances, which it shares with the figure, and
+    a slow rise towards that axial resonance.
+    """
+    frequencies = np.arange(1.0, 3201.0)
+    axial = np.abs(model().sensorVoltage(frequencies)[0])
+    level = np.median(axial)
+
+    assert np.mean(np.abs(axial / level - 1) < 0.1) > 0.9
+
+
+def testTheAntiResonancesAreThoseOfFigure212() -> None:
+    """The total dips near 1140 and 2930 Hz; the transverse part near 1100 and 2800 Hz."""
+    frequencies = np.arange(300.0, 3201.0)
+    axial, transverse = model().sensorVoltage(frequencies)
+
+    assert dips(np.abs(axial + transverse), frequencies) == pytest.approx([1140, 2930], abs=25)
+    assert dips(np.abs(transverse), frequencies) == pytest.approx([1100, 2800], abs=25)
+
+
+def testTheActuatorAt3cmMovesTheDipsAsInFigure213() -> None:
+    """x_a = 0.03 m: the total dips near 1330 and 2910 Hz, the transverse part near 2060 Hz."""
+    moved = AcpaModel(replace(geometry, actuatorPosition=30.0), materials, BeamSupports(),
+                      BeamActuation())
+    frequencies = np.arange(300.0, 3201.0)
+    axial, transverse = moved.sensorVoltage(frequencies)
+    totalDips = dips(np.abs(axial + transverse), frequencies)
+
+    assert any(abs(dip - 1330) < 25 for dip in totalDips)
+    assert any(abs(dip - 2910) < 25 for dip in totalDips)
+    assert any(abs(dip - 2060) < 25 for dip in dips(np.abs(transverse), frequencies))

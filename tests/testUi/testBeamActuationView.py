@@ -192,7 +192,7 @@ def testTheGraphFollowsTheParametersTab(qtbot) -> None:
 
 def testClosingAViewWhileItWorksDoesNotBreakAnything(qtbot) -> None:
     """The worker outlives the view that started it, and its result goes nowhere."""
-    from activeControlBeamPlate.ui.beam import beamResponseBox
+    from activeControlBeamPlate.ui.beam import beamWorkBox
 
     view = BeamActuationView()
     view.responseBox.timer.setInterval(0)
@@ -204,7 +204,7 @@ def testClosingAViewWhileItWorksDoesNotBreakAnything(qtbot) -> None:
     qtbot.wait(10)
 
     worker.wait(10_000)
-    qtbot.waitUntil(lambda: worker not in beamResponseBox.runningWorkers, timeout=5000)
+    qtbot.waitUntil(lambda: worker not in beamWorkBox.runningWorkers, timeout=5000)
 
 
 def testTheCursorReadsInTheGraphsOwnUnits() -> None:
