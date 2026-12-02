@@ -8,7 +8,8 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
 ## What it does today
 
 - A **Beam** tab and a **Plate** tab — the most basic parameter, so it is chosen first.
-- Under each, a second row of tabs: **Configuration**, **Actuation** and **Sensing**.
+- Under each, a second row of tabs: **Configuration**, **Actuation** and **Sensing**, and under
+  Beam a fourth, **Active Control**, with no content yet.
 - Under each Configuration, a third row: **Parameters**, then **Schematic** for reference.
 - **Beam > Configuration > Schematic** shows Figure 2.1 of the thesis, the beam with its
   actuator and sensor, rendered at 600 dpi from the drawing in the original PDF. It is drawn
@@ -159,16 +160,17 @@ be a `TabbedView` again, for as many levels as a configuration needs.
 ```text
 MainWindow
 └── StructureTabsView              Beam | Plate
-    ├── BeamView                   Configuration | Actuation | Sensing
+    ├── BeamView                   Configuration | Actuation | Sensing | Active Control
     │   ├── BeamConfigurationView  Parameters | Schematic
     │   │   ├── BeamSchematicView  Figure 2.1
     │   │   └── BeamParametersView the dimensions of Figure 2.1
     │   ├── BeamActuationView      excitation, voltage, frequency band, mean square velocity
-    │   └── BeamSensingView        Voltage Output | Volume Displacement Output
-    │       ├── BeamVoltageOutputView      the sensor's voltage and its two parts
-    │       └── BeamVolumeDisplacementView Shaped PVDF Sensor | PVDF Sensor Output
-    │           ├── BeamShapedPvdfSensorView   Figures 3.3 to 3.6, with an odd mode popup
-    │           └── BeamPvdfSensorOutputView   Figures 3.9 and 3.12: two shaped films compared
+    │   ├── BeamSensingView        Voltage Output | Volume Displacement Output
+    │   │   ├── BeamVoltageOutputView      the sensor's voltage and its two parts
+    │   │   └── BeamVolumeDisplacementView Shaped PVDF Sensor | PVDF Sensor Output
+    │   │       ├── BeamShapedPvdfSensorView   Figures 3.3 to 3.6, with an odd mode popup
+    │   │       └── BeamPvdfSensorOutputView   Figures 3.9 and 3.12: two shaped films compared
+    │   └── BeamActiveControlView  empty for now
     └── PlateView                  Configuration | Actuation | Sensing
         ├── PlateConfigurationView Parameters | Schematic
         │   ├── PlateSchematicView  Figure 5.1
@@ -254,7 +256,7 @@ A test fails if the drawing was changed and the icon not redrawn.
 | Config | `src/activeControlBeamPlate/appConfig.py` | Paths, defaults, app metadata |
 | UI | `src/activeControlBeamPlate/ui/mainWindow.py` | Menus, status bar, hosts the Beam / Plate switch |
 | | `src/activeControlBeamPlate/ui/structureTabsView.py` | The Beam / Plate switch |
-| | `src/activeControlBeamPlate/ui/beam/` | The Beam tab and its Configuration, Actuation and Sensing tabs |
+| | `src/activeControlBeamPlate/ui/beam/` | The Beam tab and its Configuration, Actuation, Sensing and Active Control tabs |
 | | `src/activeControlBeamPlate/ui/plate/` | The Plate tab and its Configuration, Actuation and Sensing tabs |
 | | `src/activeControlBeamPlate/ui/widgets/tabbedView.py` | `TabbedView`, the building block described above |
 | | `src/activeControlBeamPlate/ui/widgets/fullWidthTabWidget.py` | The highlighted tab control every level uses |

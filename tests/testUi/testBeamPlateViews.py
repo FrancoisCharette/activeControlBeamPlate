@@ -6,6 +6,7 @@ from __future__ import annotations
 import pytest
 from PySide6.QtWidgets import QTabWidget
 
+from activeControlBeamPlate.ui.beam.beamActiveControlView import BeamActiveControlView
 from activeControlBeamPlate.ui.beam.beamActuationView import BeamActuationView
 from activeControlBeamPlate.ui.beam.beamConfigurationView import BeamConfigurationView
 from activeControlBeamPlate.ui.beam.beamParametersView import BeamParametersView
@@ -25,7 +26,8 @@ from activeControlBeamPlate.ui.widgets.tabbedView import TabbedView
 structures = [
     pytest.param(
         BeamView, "beam",
-        (BeamConfigurationView, BeamActuationView, BeamSensingView), id="beam",
+        (BeamConfigurationView, BeamActuationView, BeamSensingView, BeamActiveControlView),
+        id="beam",
     ),
     pytest.param(
         PlateView, "plate",
@@ -38,12 +40,17 @@ structures = [
 def testItHasConfigurationActuationAndSensingInThatOrder(
     qtbot, viewClass, name: str, pageClasses
 ) -> None:
+    """And, under Beam, Active Control after them."""
     view = viewClass()
     qtbot.addWidget(view)
 
-    assert view.pageTitles() == ["Configuration", "Actuation", "Sensing"]
     pages = [view.configurationView, view.actuationView, view.sensingView]
-    assert [view.tabs.widget(index) for index in range(3)] == pages
+    titles = ["Configuration", "Actuation", "Sensing"]
+    if viewClass is BeamView:
+        pages.append(view.activeControlView)
+        titles.append("Active Control")
+    assert view.pageTitles() == titles
+    assert [view.tabs.widget(index) for index in range(len(pages))] == pages
     assert [type(page) for page in pages] == list(pageClasses)
     assert view.tabs.currentWidget() is view.configurationView
 
@@ -62,12 +69,13 @@ def testItsTabControlIsHighlighted(qtbot, viewClass, name: str, pageClasses) -> 
 def testThePagesStillToComeSayTheyAreEmptyAndCanTakeChildTabs(
     qtbot, viewClass, name: str, pageClasses
 ) -> None:
-    """Actuation and Sensing under Plate - the beam's have their own tests."""
+    """Active Control under Beam; Actuation and Sensing under Plate - the beam's have theirs."""
     view = viewClass()
     qtbot.addWidget(view)
     view.show()
 
-    pending = [] if viewClass is BeamView else [view.actuationView, view.sensingView]
+    pending = ([view.activeControlView] if viewClass is BeamView
+               else [view.actuationView, view.sensingView])
     for page in pending:
         view.tabs.setCurrentWidget(page)
         assert isinstance(page, TabbedView)

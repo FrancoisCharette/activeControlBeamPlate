@@ -17,9 +17,11 @@ Under each structure is a second row of tabs, marked the same way:
 | **Configuration** | The structure itself, in two tabs of its own: **Parameters**, its geometry, materials and boundary conditions, and **Schematic**, the thesis's drawing of it, to look up what a symbol means |
 | **Actuation** | How the structure is driven |
 | **Sensing** | How its response is measured |
+| **Active Control** | Beam only: how its vibration is controlled with its actuators and sensors |
 
-None of the pages has content yet, so each says so. As the thesis's configurations are added,
-more pages may carry a further row of tabs of their own, as Configuration does. Reading down the rows of open
+A page with no content yet says so - Beam > Active Control, Plate > Actuation and Plate >
+Sensing, for now. As the thesis's configurations are added, more pages may carry a further row
+of tabs of their own, as Configuration does. Reading down the rows of open
 tabs tells you where you are: the structure, then the part of the study, then the detail.
 
 ## The beam's dimensions
