@@ -76,6 +76,7 @@ class Layer:
     offset: float  # m, its mid-plane above (+) or below (-) the beam's
     density: float  # kg/m³
     modulus: complex  # N/m²
+    width: float | None = None  # m; the beam's when None
 
 
 @dataclass(frozen=True)
@@ -87,6 +88,7 @@ class Drive:
     offset: float  # m
     ezx: float  # N/(V·m)
     voltage: complex  # V, amplitude and phase
+    width: float | None = None  # m; the beam's when None
 
 
 def openCircuitModulus(modulus: complex, dzx: float, permittivity: float) -> complex:
@@ -234,13 +236,14 @@ class AcpaModel:
 
             u, u1 = (lambda x: self.axial(x, 0)), (lambda x: self.axial(x, 1))
             w, w1, w2 = ((lambda x, k=k: self.transverse(x, k)) for k in range(3))
-            density = layer.density * self.width
+            breadth = self.width if layer.width is None else layer.width
+            density = layer.density * breadth
             mass[ax, ax] += density * h * integral(u, u)
             coupling = -density * h * d * integral(u, w1)
             mass[ax, tr] += coupling
             mass[tr, ax] += coupling.T
             mass[tr, tr] += density * (bending * integral(w1, w1) + h * integral(w, w))
-            modulus = layer.modulus * self.width
+            modulus = layer.modulus * breadth
             stiffness[ax, ax] += modulus * h * integral(u1, u1)
             coupling = -modulus * h * d * integral(u1, w2)
             stiffness[ax, tr] += coupling
@@ -250,7 +253,8 @@ class AcpaModel:
         force = np.zeros(P + Q, dtype=complex)
         for drive in self.drives:
             ends = np.array([drive.start, drive.end])
-            push = self.width * drive.ezx * drive.voltage
+            breadth = self.width if drive.width is None else drive.width
+            push = breadth * drive.ezx * drive.voltage
             force[ax] += push * (self.axial(ends, 0) @ np.array([-1.0, 1.0]))
             slopes = self.transverse(ends, 1) @ np.array([-1.0, 1.0])
             force[tr] += -push * drive.offset * slopes

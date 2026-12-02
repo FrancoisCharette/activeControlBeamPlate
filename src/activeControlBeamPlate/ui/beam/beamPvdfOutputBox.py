@@ -1,10 +1,12 @@
-"""The Sensor Signals group on Beam > Sensing > Volume Displacement Output (Figure 3.9).
+"""The Sensor Output group on Beam > Sensing > Volume Displacement Output (Figs. 3.9, 3.12).
 
 Two PVDF films shaped to measure volume displacement, on one beam: one shaped
-for the beam with its actuators, one for the beam alone. Their voltages over
-the frequency band, on a log scale as the thesis draws them - worked out off
-the interface thread (BeamWorkBox) by pvdfOutputService, for the beam and the
-way of working them out chosen above the graph.
+for the beam with its actuators, one for the beam alone. The upper graph is
+their voltages over the frequency band, as Figure 3.9; the lower one sets the
+volume displacement each film reports - its voltage over its sensitivity -
+against the beam's own, as Figure 3.12. Both on log scales as the thesis
+draws them, worked out off the interface thread (BeamWorkBox) by
+pvdfOutputService, for the beam and the way of working them out chosen above.
 """
 
 from __future__ import annotations
@@ -20,36 +22,56 @@ from activeControlBeamPlate.ui.beam.beamWorkBox import BeamWorkBox
 from activeControlBeamPlate.ui.widgets.lineChartView import LineChartView
 
 curveNames = ("Shaped for the Beam With Actuators", "Shaped for the Beam Without Actuators")
+volumeNames = (
+    "Volume Displacement, Eq. 3.9",
+    "Read by the Film Shaped With Actuators",
+    "Read by the Film Shaped Without Actuators",
+)
 caption = (
-    "The voltage of each film, for the voltage driving the beam - 1 V on the primary actuator "
-    "for Table 3.2's beam, so it reads as Figure 3.9's sensor volts per primary volt. Both "
-    "films are on the same beam, the one with its actuators; it is bent only, so they read "
-    "its bending strain alone, as eq. 3.10 writes it. Each film is as wide as the beam where "
-    "it is widest."
+    "Upper graph: the voltage of each film, for the voltage driving the beam - 1 V on the "
+    "primary actuator for the thesis's beams, so it reads as sensor volts per primary volt. "
+    "Lower graph: the beam's volume displacement, and the one each film reports - its voltage "
+    "divided by the volts per m³ it was designed to give - so a perfect volume displacement "
+    "sensor lies on the solid line. Both films are on the same beam, the one with its "
+    "actuators; it is bent only, so they read its bending strain alone, as eq. 3.10 writes it."
 )
 blockedText = "The curves are not worked out while a value they depend on has a problem."
 
 
 def outputReadout(frequency: float, shapedWith: float, shapedWithout: float) -> str:
-    """The cursor's label: the frequency and both films' voltages there."""
+    """The upper cursor's label: the frequency and both films' voltages there."""
     return (
         f"{frequency:g} Hz\nWith actuators = {shapedWith:.3e} V\n"
         f"Without actuators = {shapedWithout:.3e} V"
     )
 
 
+def volumeReadout(frequency: float, volume: float, readWith: float, readWithout: float) -> str:
+    """The lower cursor's label: the beam's volume displacement and what each film reports."""
+    return (
+        f"{frequency:g} Hz\nVolume displacement = {volume:.3e} m³\n"
+        f"Read with actuators = {readWith:.3e} m³\nRead without actuators = {readWithout:.3e} m³"
+    )
+
+
 class BeamPvdfOutputBox(BeamWorkBox):
     def __init__(self, beam: OutputBeam, method: SignalMethod,
                  parent: QWidget | None = None) -> None:
-        super().__init__("Sensor Signals", partial(computePvdfOutput, beam), blockedText, parent)
+        super().__init__("Sensor Output", partial(computePvdfOutput, beam), blockedText, parent)
         self.method = method
         self.output: PvdfOutput | None = None
         layout = QVBoxLayout(self)
         self.chart = LineChartView(
             "Frequency (Hz)", "Sensor Voltage Output (V)", readout=outputReadout,
-            curveNames=curveNames,
+            curveNames=curveNames, title="Sensor Voltages (Figure 3.9)",
+        )
+        self.volumeChart = LineChartView(
+            "Frequency (Hz)", "Volume Displacement (m³)", readout=volumeReadout,
+            curveNames=volumeNames,
+            title="Volume Displacement and What the Films Read (Figure 3.12)",
         )
         layout.addWidget(self.chart, 1)
+        layout.addWidget(self.volumeChart, 1)
         captionLabel = QLabel(caption)
         captionLabel.setWordWrap(True)
         captionLabel.setForegroundRole(QPalette.ColorRole.PlaceholderText)
@@ -69,6 +91,7 @@ class BeamPvdfOutputBox(BeamWorkBox):
     def clearGraph(self) -> None:
         self.output = None
         self.chart.clear()
+        self.volumeChart.clear()
 
     def draw(self, output: PvdfOutput) -> None:
         self.output = output
@@ -82,8 +105,13 @@ class BeamPvdfOutputBox(BeamWorkBox):
         self.showStatus(text)
 
     def drawCurves(self) -> None:
-        shapedWith, shapedWithout = self.output.curves(self.method)
-        self.chart.setCurves(self.output.frequencies, [shapedWith, shapedWithout])
+        output = self.output
+        shapedWith, shapedWithout = output.curves(self.method)
+        self.chart.setCurves(output.frequencies, [shapedWith, shapedWithout])
+        readWith, readWithout = output.readVolumes(self.method)
+        self.volumeChart.setCurves(
+            output.frequencies, [output.volumeDisplacement, readWith, readWithout]
+        )
 
     def onFailed(self, message: str) -> None:
         self.clearGraph()

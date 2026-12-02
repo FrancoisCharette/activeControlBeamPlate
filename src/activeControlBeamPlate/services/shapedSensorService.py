@@ -93,14 +93,20 @@ class SensorShape:
     weights: np.ndarray  # α̂_n, scaled so the film is as wide as the beam (eq. 3.17)
     strainGram: np.ndarray  # ∫ of each pair of trial functions' second derivatives in x
     area: float  # m², the film's: ∫ 2|F̂| dx
+    # m⁴: what eq. 3.17 multiplied eq. 3.16's α_n by (constants left out) to widen the film.
+    scale: float
 
     def coefficients(self) -> np.ndarray:
         """F̂(x) as a sum of the trial functions' second derivatives in x (eq. 3.18)."""
         return self.modes @ self.weights
 
 
-def designShape(model: AcpaModel) -> SensorShape:
-    """Eqs. 3.15-3.18 for this beam's modes; ShapedSensorError if it has none to design for."""
+def designShape(model: AcpaModel, halfWidth: float | None = None) -> SensorShape:
+    """Eqs. 3.15-3.18 for this beam's modes; ShapedSensorError if it has none to design for.
+
+    The film is widened until its widest point is `halfWidth` either side of the
+    centre line - half the beam's width unless said otherwise (eq. 3.17).
+    """
     frequencies, modes, rigid = model.transverseModes()
     if rigid:
         raise ShapedSensorError(
@@ -122,9 +128,9 @@ def designShape(model: AcpaModel) -> SensorShape:
             "None of this beam's modes has a volume displacement, so there is no shape "
             "to give the sensor."
         )
-    scale = model.width / 2 / widest  # eq. 3.17
+    scale = (model.width / 2 if halfWidth is None else halfWidth) / widest  # eq. 3.17
     area = float(np.trapezoid(2 * np.abs(shape * scale), x))
-    return SensorShape(frequencies, modes, weights * scale, strainGram, area)
+    return SensorShape(frequencies, modes, weights * scale, strainGram, area, scale)
 
 
 def computeShapedSensor(

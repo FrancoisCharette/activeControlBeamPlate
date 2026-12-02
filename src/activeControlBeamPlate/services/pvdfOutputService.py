@@ -22,6 +22,13 @@ A film's voltage is worked out either way the thesis writes it:
 
 Both are scaled to volts by e_zx (L_z^pt + L_z^c) / c_c, c_c being the film's
 capacitance, ξ times its area over its thickness.
+
+Figure 3.12 sets a film's signal against the beam's volume displacement,
+D = L_y ∫ w dx (eq. 3.9), on Table 3.4's clamped-free beam driven in pure
+bending (Figure 3.11). To lay them on one scale, each film's voltage is
+divided by its own sensitivity - the volts per m³ it was designed to give,
+e_zx (L_z^pt + L_z^c) s / (c_c L_y), s being eq. 3.17's widening - so a perfect
+volume displacement sensor's curve lies on D's.
 """
 
 from __future__ import annotations
@@ -41,6 +48,7 @@ from activeControlBeamPlate.models.pvdfOutput import (
     PvdfOutputChoice,
     SignalMethod,
     Table32,
+    Table34,
 )
 from activeControlBeamPlate.services import beamActuationService, settingsService
 from activeControlBeamPlate.services.acpaModel import AcpaModel, Drive, Layer, millimetre
@@ -59,6 +67,7 @@ class Film:
     thickness: float  # m
     ezx: float  # N/(V·m)
     permittivity: float  # F/m
+    halfWidth: float | None = None  # m, where widest; half the beam's width when None
 
 
 @dataclass(frozen=True)
@@ -69,6 +78,9 @@ class PvdfOutput:
     modalWithout: np.ndarray  # the film shaped for the beam alone, eq. 3.14
     filmWith: np.ndarray  # the same two, eq. 3.10
     filmWithout: np.ndarray
+    volumeDisplacement: np.ndarray  # |D| in m³, eq. 3.9, for the voltage driving the beam
+    sensitivityWith: float  # V/m³ each film was designed to give
+    sensitivityWithout: float
     seconds: float
     leftOutZero: bool
 
@@ -78,9 +90,15 @@ class PvdfOutput:
             return self.modalWith, self.modalWithout
         return self.filmWith, self.filmWithout
 
+    def readVolumes(self, method: SignalMethod) -> tuple[np.ndarray, np.ndarray]:
+        """The volume displacement each film reports, in m³: its voltage over its sensitivity."""
+        shapedWith, shapedWithout = self.curves(method)
+        return shapedWith / self.sensitivityWith, shapedWithout / self.sensitivityWithout
+
     def isFinite(self) -> bool:
         return all(np.all(np.isfinite(values)) for values in (
-            self.modalWith, self.modalWithout, self.filmWith, self.filmWithout))
+            self.modalWith, self.modalWithout, self.filmWith, self.filmWithout,
+            self.volumeDisplacement))
 
 
 def table32Models(axialTerms: int, transverseTerms: int) -> tuple[AcpaModel, AcpaModel, Film]:
@@ -88,13 +106,7 @@ def table32Models(axialTerms: int, transverseTerms: int) -> tuple[AcpaModel, Acp
     table = Table32()
     mm = millimetre
     length, width, thickness = table.beamLength * mm, table.width * mm, table.beamThickness * mm
-    # The recommended springs are reckoned from a BeamGeometry and BeamMaterials like it.
-    geometry = replace(BeamGeometry(), beamLength=table.beamLength, width=table.width,
-                       beamThickness=table.beamThickness)
-    materials = replace(BeamMaterials(), beamDensity=table.beamDensity,
-                        beamYoungsModulus=table.beamYoungsModulus)
-    supports = withCondition(BeamSupports(), "left", EndCondition.pinned, geometry, materials)
-    supports = withCondition(supports, "right", EndCondition.roller, geometry, materials)
+    supports = heldBy(table, EndCondition.pinned, EndCondition.roller)
     offset = (thickness + table.actuatorThickness * mm) / 2
     beam = Layer(-length / 2, length / 2, thickness, 0.0, table.beamDensity,
                  table.beamYoungsModulus)
@@ -117,6 +129,48 @@ def table32Models(axialTerms: int, transverseTerms: int) -> tuple[AcpaModel, Acp
     return withActuators, alone, film
 
 
+def table34Models(axialTerms: int, transverseTerms: int) -> tuple[AcpaModel, AcpaModel, Film]:
+    """Table 3.4's beam with its actuators and without, clamped at x = -L/2 (Figure 3.11)."""
+    table = Table34()
+    mm = millimetre
+    length, width, thickness = table.beamLength * mm, table.width * mm, table.beamThickness * mm
+    supports = heldBy(table, EndCondition.clamped, EndCondition.free)
+    offset = (thickness + table.actuatorThickness * mm) / 2
+    elements = 2 * table.elementWidth * mm  # side by side on each face
+    beam = Layer(-length / 2, length / 2, thickness, 0.0, table.beamDensity,
+                 table.beamYoungsModulus)
+
+    def actuator(position: float) -> list[Layer]:
+        """Its elements on the upper face and, facing them, on the lower one."""
+        half = table.actuatorLength / 2
+        return [Layer((position - half) * mm, (position + half) * mm, table.actuatorThickness * mm,
+                      side * offset, table.actuatorDensity, table.actuatorYoungsModulus, elements)
+                for side in (1, -1)]
+
+    primary = actuator(table.primaryPosition)
+    # The faces driven 180° apart: their axial pushes cancel and their bending adds.
+    drives = [Drive(layer.start, layer.end, layer.offset, table.actuatorEzx, voltage, elements)
+              for layer, voltage in zip(primary, (1.0 + 0.0j, -1.0 + 0.0j), strict=True)]
+    withActuators = AcpaModel.fromParts(
+        length, width, [beam, *primary, *actuator(table.secondaryPosition)], drives, supports,
+        axialTerms, transverseTerms,
+    )
+    alone = AcpaModel.fromParts(length, width, [beam], [], supports, axialTerms,
+                                transverseTerms)
+    film = Film(table.filmThickness * mm, table.filmEzx, table.filmPermittivity, width / 4)
+    return withActuators, alone, film
+
+
+def heldBy(table: Table32 | Table34, left: EndCondition, right: EndCondition) -> BeamSupports:
+    """The recommended end springs, reckoned for a beam like the table's."""
+    geometry = replace(BeamGeometry(), beamLength=table.beamLength, width=table.width,
+                       beamThickness=table.beamThickness)
+    materials = replace(BeamMaterials(), beamDensity=table.beamDensity,
+                        beamYoungsModulus=table.beamYoungsModulus)
+    supports = withCondition(BeamSupports(), "left", left, geometry, materials)
+    return withCondition(supports, "right", right, geometry, materials)
+
+
 def configuredModels(inputs: BeamInputs) -> tuple[AcpaModel, AcpaModel, Film]:
     """The beam as the tabs hold it, and the same beam with no actuator or sensor on it."""
     actuation = inputs.actuation
@@ -136,9 +190,12 @@ def computePvdfOutput(beam: OutputBeam, inputs: BeamInputs) -> PvdfOutput:
     actuation = inputs.actuation
     if beam is OutputBeam.table32:
         actual, alone, film = table32Models(actuation.axialTerms, actuation.transverseTerms)
+    elif beam is OutputBeam.table34:
+        actual, alone, film = table34Models(actuation.axialTerms, actuation.transverseTerms)
     else:
         actual, alone, film = configuredModels(inputs)
-    designedWith, designedWithout = designShape(actual), designShape(alone)
+    designedWith = designShape(actual, film.halfWidth)
+    designedWithout = designShape(alone, film.halfWidth)
     frequencies = bandFrequencies(actuation)
     leftOutZero = bool(frequencies.size and frequencies[0] <= 0)
     frequencies = frequencies[frequencies > 0]
@@ -146,13 +203,16 @@ def computePvdfOutput(beam: OutputBeam, inputs: BeamInputs) -> PvdfOutput:
     # Eq. 3.8: the modal amplitudes Ŵ_n of the beam's own modes.
     amplitudes = np.linalg.lstsq(designedWith.modes, bending.T, rcond=None)[0].T
     thickness = actual.layers[0].thickness
-    modal, integral = [], []
+    modal, integral, sensitivities = [], [], []
     for design in (designedWith, designedWithout):
         volts = film.ezx * (thickness + film.thickness) / capacitance(design, film)
         modal.append(np.abs(volts * modalSum(design, designedWith, amplitudes)))
         integral.append(np.abs(volts * bending @ (design.strainGram @ design.coefficients())))
-    return PvdfOutput(frequencies, modal[0], modal[1], integral[0], integral[1],
-                      time.perf_counter() - started, leftOutZero)
+        sensitivities.append(volts * design.scale / actual.width)
+    volume = np.abs(actual.width * bending @ actual.transverseIntegral())  # eq. 3.9
+    return PvdfOutput(frequencies, modal[0], modal[1], integral[0], integral[1], volume,
+                      sensitivities[0], sensitivities[1], time.perf_counter() - started,
+                      leftOutZero)
 
 
 def capacitance(design: SensorShape, film: Film) -> float:
@@ -169,7 +229,7 @@ def modalSum(design: SensorShape, beamModes: SensorShape, amplitudes: np.ndarray
 
 
 def problemsWith(beam: OutputBeam, inputs: BeamInputs, problems: list[str]) -> list[str]:
-    """What stops the curves: for Table 3.2, only the band and terms on Actuation."""
+    """What stops the curves: for the thesis's beams, only the band and terms on Actuation."""
     if beam is OutputBeam.configured:
         return problems
     driven = replace(inputs.actuation, voltageAmplitude=1.0)

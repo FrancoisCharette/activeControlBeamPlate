@@ -7,7 +7,7 @@ driven as on Actuation - and another how the voltage is worked out: eq. 3.14,
 as the thesis did, or eq. 3.10, the film's own integral.
 
 It is handed the beam and its actuation by Volume Displacement Output
-(`setInputs`); for Table 3.2's beam only the band and terms are used.
+(`setInputs`); for the thesis's beams only the band and terms are used.
 """
 
 from __future__ import annotations

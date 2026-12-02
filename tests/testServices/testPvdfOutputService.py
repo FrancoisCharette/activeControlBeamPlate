@@ -15,7 +15,11 @@ from activeControlBeamPlate.models.pvdfOutput import OutputBeam, PvdfOutputChoic
 from activeControlBeamPlate.services import pvdfOutputService
 from activeControlBeamPlate.services.beamEndConditions import EndCondition, withCondition
 from activeControlBeamPlate.services.beamResponseService import BeamInputs
-from activeControlBeamPlate.services.pvdfOutputService import computePvdfOutput, table32Models
+from activeControlBeamPlate.services.pvdfOutputService import (
+    computePvdfOutput,
+    table32Models,
+    table34Models,
+)
 from activeControlBeamPlate.services.shapedSensorService import ShapedSensorError
 
 
@@ -133,3 +137,61 @@ def testTheChoiceIsKept() -> None:
 def testItStartsOnFigure39() -> None:
     assert pvdfOutputService.loadChoice() == PvdfOutputChoice(OutputBeam.table32,
                                                               SignalMethod.modal)
+
+
+# ------------------------------------------ Figure 3.12: Table 3.4's beam ----
+
+
+@pytest.fixture(scope="module")
+def figure312():
+    return computePvdfOutput(OutputBeam.table34, inputs(frequencyEnd=1600.0))
+
+
+def testTable34sBeamResonatesWhereFigure312Peaks() -> None:
+    """Clamped-free: about 28, 180, 505 and 990 Hz below 1600 Hz."""
+    beam, _, _ = table34Models(6, 18)
+
+    frequencies = beam.transverseModes()[0][:4]
+
+    assert frequencies == pytest.approx([28.1, 181.6, 509.6, 995.8], rel=2e-3)
+
+
+def testItsActuatorsBendTheBeamOnly(figure312) -> None:
+    """The faces driven 180° apart: no axial displacement at all."""
+    beam, _, _ = table34Models(6, 18)
+
+    assert np.abs(beam.coefficients(np.array([100.0, 700.0]))[:, :6]).max() == 0.0
+
+
+def testItsVolumeDisplacementHasFigure312sShapeTenTimesHigher(figure312) -> None:
+    """The figure's theory curve: about 8e-12, 5e-12 and 2.3e-12 m³/V at 330, 780 and 1350 Hz.
+
+    The app's levels are about ten times those at every frequency; the thesis does not
+    give the scale it plotted. The shape - the ratios between frequencies - is the figure's.
+    """
+    figure = np.array([8e-12, 5e-12, 2.3e-12])
+    app = figure312.volumeDisplacement[[329, 779, 1349]]
+
+    assert app / figure == pytest.approx(np.full(3, 10.5), rel=0.06)
+
+
+def testEachFilmReadsInCubicMetresByItsOwnSensitivity(figure312) -> None:
+    """By eq. 3.14 the film shaped for the actuators reads the volume displacement exactly."""
+    readWith, _ = figure312.readVolumes(SignalMethod.modal)
+
+    assert readWith == pytest.approx(figure312.volumeDisplacement, rel=1e-6)
+
+
+def testOnTheClampedFreeBeamTheBareBeamsFilmReadsTheVolumeDisplacement(figure312) -> None:
+    """Eq. 3.10, as on Table 3.2's beam: within 10 % across the band."""
+    _, readWithout = figure312.readVolumes(SignalMethod.film)
+    deviation = np.abs(np.log10(readWithout / figure312.volumeDisplacement))
+
+    assert deviation.max() < np.log10(1.1)
+
+
+def testTheFilmIsAQuarterOfTheBeamWide() -> None:
+    """Figure 3.11: room either side for the actuators."""
+    _, _, film = table34Models(6, 18)
+
+    assert film.halfWidth == pytest.approx(25.5e-3 / 4)

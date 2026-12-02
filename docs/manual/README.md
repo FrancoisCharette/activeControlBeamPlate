@@ -311,7 +311,8 @@ is kept for the next time.
 ## Two shaped sensors compared
 
 **Beam > Sensing > Volume Displacement Output > PVDF Sensor Output** puts two of those films on
-one beam and graphs their voltages across the frequency band, as Figure 3.9 does:
+one beam and graphs, across the frequency band, their voltages, as Figure 3.9 does, and below
+that the volume displacement each one reports, as Figure 3.12 does:
 
 | Curve | Line | The film's shape is designed for |
 |-------|------|----------------------------------|
@@ -330,6 +331,12 @@ beam. The voltage is for the voltage driving the beam, and the cursor reads both
   top at x = 74.2 mm (primary, driven with 1 V) and x = -10.5 mm (secondary, not driven), and a
   0.028 mm film. Table 3.2 gives no permittivity for the film; Table 2.2's, 106 pF/m, is used.
   Only the frequency band and the polynomial terms on Actuation are used with it.
+- **Table 3.4, Clamped-Free (Figures 3.11 and 3.12)** is the beam of Figure 3.12: 300 × 25.5 ×
+  3.21 mm, clamped at x = -150 mm and free at the other end, with two actuators of 21.3 mm at
+  x = 80.6 mm (primary, driven) and x = 10.6 mm (secondary). Each actuator is four 9 mm
+  elements, two on each face either side of the film, the faces driven 180° apart, so the beam
+  bends only (Figure 3.11). The film is a quarter of the beam wide at its widest, not half, to
+  leave the actuators room. Set **End** on Actuation to **1600 Hz** for Figure 3.12's band.
 - **As on Configuration > Parameters and Actuation** is your beam, with its actuator and
   sensor, driven as on Actuation; the film is the Parameters tab's sensor material and
   thickness. As on the Shaped PVDF Sensor tab, a beam that can move as a rigid body has no such
@@ -360,13 +367,40 @@ orthogonality the actuators break. So under this model - bending only, the film 
 matter, ends held by stiff springs - Figure 3.9's conclusion holds for the modal sum, not for
 what the films read.
 
-The levels are volts per volt on the primary actuator, with every constant of equation 3.14 in:
+### The volume displacement graph
+
+The lower graph is Figure 3.12's kind of result. Its solid line is the beam's volume
+displacement, its displacement summed over its length times its width (equation 3.9), in m³
+for the voltage driving it. Each film's line is the volume displacement that film reports:
+its voltage divided by the volts per m³ it was designed to give. A perfect volume displacement
+sensor lies on the solid line; where a film's line leaves it, the film misreads. Figure 3.12
+draws the same solid line from the model, a laser measurement of it, and the measured film -
+there are no measurements here, so the films' lines play the measured film's part.
+
+With **Modal Sum**, the film shaped for the actuators lies exactly on the volume displacement,
+by construction, and the other film leaves it near the dips. With **Film Integral** it is the
+other way round on both of the thesis's beams: the film shaped for the beam alone stays within
+10 % of the volume displacement - across the whole band on Table 3.4's beam - while the film
+shaped for the actuators wanders, reading about a hundred times too little near 945 and
+1450 Hz on Table 3.4's beam. Figure 3.12's measured film also leaves the volume displacement off resonance; the
+thesis puts that down to how the film was cut and placed, and the model's departures do not
+follow the measured ones, so they are not offered as the explanation.
+
+Table 3.4's beam resonates at 28, 182, 510 and 996 Hz, where Figure 3.12 peaks (about 28, 180,
+505 and 990 Hz), and its volume displacement has the figure's shape. Its level is about 10.5
+times the figure's at every frequency - 8.5×10⁻¹¹ against 8×10⁻¹² m³ per volt at 330 Hz, for
+instance. A constant factor like that is a scale outside the model, such as how the primary
+voltage was taken; the thesis does not say, so compare shapes and frequencies, not levels.
+
+### Levels
+
+The voltages are volts per volt on the primary actuator, with every constant of equation 3.14 in:
 about 7 µV at 1600 Hz. Figure 3.9's axis runs about ten decades lower (about 5×10⁻¹⁴ there),
 while Figure 3.10's volume displacement curve, for the same beam, sits about fifty times
 higher; the thesis does not give the scale it used, so compare shapes and frequencies, not
 levels.
 
-The choices of beam and signal are kept for the next time.
+The choices of beam and signal are kept for the next time. Both graphs have a cursor.
 
 ## The plate
 
