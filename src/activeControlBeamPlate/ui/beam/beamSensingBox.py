@@ -48,7 +48,8 @@ class BeamSensingBox(BeamWorkBox):
         super().__init__("Integrals of the Surface Strains", computeSensing, blockedText, parent)
         layout = QVBoxLayout(self)
         self.chart = LogChartView(
-            "Frequency (Hz)", "Sensor Voltage (V)", readout=sensingReadout, curveNames=curveNames
+            "Frequency (Hz)", "Sensor Voltage Output (V)",
+            readout=sensingReadout, curveNames=curveNames,
         )
         layout.addWidget(self.chart, 1)
         captionLabel = QLabel(caption)
