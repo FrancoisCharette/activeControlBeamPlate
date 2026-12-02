@@ -1,7 +1,8 @@
-"""A line graph with a logarithmic vertical axis, in the window's own colours.
+"""A line graph, its vertical axis logarithmic or linear, in the window's own colours.
 
-For responses over a frequency band, which span many decades - the thesis
-plots them this way (Figures 2.8 and 2.12). The first curve is drawn in the
+Logarithmic for responses over a frequency band, which span many decades -
+the thesis plots them this way (Figures 2.8 and 2.12); linear for shapes
+along the beam (Figures 3.3 to 3.6). The first curve is drawn in the
 tabs' accent, the axes and text in the palette's ink, on no background of its
 own, and all of it is redone when the palette changes, so Help > Theme
 reaches the graph.
@@ -27,7 +28,15 @@ import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
-from PySide6.QtCharts import QChart, QChartView, QLineSeries, QLogValueAxis, QValueAxis
+from PySide6.QtCharts import (
+    QAbstractAxis,
+    QCategoryAxis,
+    QChart,
+    QChartView,
+    QLineSeries,
+    QLogValueAxis,
+    QValueAxis,
+)
 from PySide6.QtCore import QEvent, QMargins, QPointF, Qt
 from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPalette, QPen
 from PySide6.QtWidgets import QApplication, QWidget
@@ -53,6 +62,14 @@ def niceStep(rough: float) -> float:
     return next(step * power for step in (1, 2, 2.5, 5, 10) if step * power >= rough)
 
 
+def labelFormatFor(step: float) -> str:
+    """A printf format showing ticks `step` apart with no more decimals than they need."""
+    decimals = max(0, -math.floor(math.log10(step) + 1e-9)) if step > 0 else 0
+    if step * 10**decimals % 1 > 1e-6:  # 2.5, 0.25: one more
+        decimals += 1
+    return f"%.{decimals}f"
+
+
 def plainReadout(x: float, *ys: float) -> str:
     return f"x = {x:g}\n" + "\n".join(f"y = {y:.3e}" for y in ys)
 
@@ -64,16 +81,21 @@ def curveColours(page: QColor) -> list[QColor]:
                                         for pair in otherColours]
 
 
-class LogChartView(QChartView):
+class LineChartView(QChartView):
     def __init__(
         self,
         xTitle: str,
         yTitle: str,
         readout: Callable[..., str] = plainReadout,
         curveNames: Sequence[str] = ("",),
+        logarithmic: bool = True,
+        title: str = "",
         parent: QWidget | None = None,
     ) -> None:
-        """`readout(x, y1, y2, ...)` labels the cursor; `curveNames` are the legend's."""
+        """`readout(x, y1, y2, ...)` labels the cursor; `curveNames` are the legend's.
+
+        Axis titles and `title` may hold HTML, for sub- and superscripts.
+        """
         if not 1 <= len(curveNames) <= maximumCurves:
             raise ValueError(f"A graph draws 1 to {maximumCurves} curves.")
         chart = QChart()
@@ -82,6 +104,8 @@ class LogChartView(QChartView):
         chart.setBackgroundVisible(False)
         chart.setPlotAreaBackgroundVisible(False)
         chart.setMargins(QMargins(4, 4, 4, 4))
+        if title:
+            chart.setTitle(title)
         super().__init__(chart, parent)
         self.setRenderHint(QPainter.RenderHint.Antialiasing)
         self.setMinimumHeight(320)
@@ -91,10 +115,18 @@ class LogChartView(QChartView):
         self.xAxis.setTitleText(xTitle)
         self.xAxis.setLabelFormat("%.0f")
         self.xAxis.setTickCount(9)
-        self.yAxis = QLogValueAxis()
+        self.logarithmic = logarithmic
+        self.yAxis: QAbstractAxis
+        if logarithmic:
+            self.yAxis = QLogValueAxis()
+            self.yAxis.setBase(10.0)
+            self.yAxis.setLabelFormat("%.0e")
+        else:
+            # Labelled here rather than by Qt, which adds its ticks up from the
+            # lowest and can print the zero it lands near as "-0.0".
+            self.yAxis = QCategoryAxis()
+            self.yAxis.setLabelsPosition(QCategoryAxis.AxisLabelsPosition.AxisLabelsPositionOnValue)
         self.yAxis.setTitleText(yTitle)
-        self.yAxis.setBase(10.0)
-        self.yAxis.setLabelFormat("%.0e")
         chart.addAxis(self.xAxis, Qt.AlignmentFlag.AlignBottom)
         chart.addAxis(self.yAxis, Qt.AlignmentFlag.AlignLeft)
         self.seriesList: list[QLineSeries] = []
@@ -122,7 +154,7 @@ class LogChartView(QChartView):
         self.setCurves(x, [y])
 
     def setCurves(self, x: np.ndarray, ys: Sequence[np.ndarray]) -> None:
-        """Draw each y against x; values are kept above zero, which a log axis cannot show."""
+        """Draw each y against x; on a log axis values are kept above zero, which it cannot show."""
         x = np.asarray(x, dtype=float)
         if len(ys) != len(self.seriesList):
             raise ValueError(f"This graph draws {len(self.seriesList)} curves, not {len(ys)}.")
@@ -130,9 +162,10 @@ class LogChartView(QChartView):
             self.clear()
             return
         rows = np.array([np.asarray(y, dtype=float) for y in ys])
-        positive = rows[rows > 0]
-        floor = positive.min() if positive.size else 1e-30
-        rows = np.where(rows > 0, rows, floor)
+        if self.logarithmic:
+            positive = rows[rows > 0]
+            floor = positive.min() if positive.size else 1e-30
+            rows = np.where(rows > 0, rows, floor)
         for series, row in zip(self.seriesList, rows, strict=True):
             series.replaceNp(x, row)
         self.xValues, self.yValues = x, rows
@@ -142,13 +175,42 @@ class LogChartView(QChartView):
         # Ticks on round numbers - 0, 400, 800 - whatever the band starts at.
         self.xAxis.setTickType(QValueAxis.TickType.TicksDynamic)
         self.xAxis.setTickAnchor(0.0)
-        self.xAxis.setTickInterval(niceStep((end - start) / 8))
+        xStep = niceStep((end - start) / 8)
+        self.xAxis.setTickInterval(xStep)
+        self.xAxis.setLabelFormat(labelFormatFor(xStep))
+        if self.logarithmic:
+            self.setLogRange(rows)
+        else:
+            self.setLinearRange(rows)
+
+    def setLogRange(self, rows: np.ndarray) -> None:
         # Whole decades, as the thesis's figures are drawn, and no more of them
         # than Figure 2.8 shows: near 0 Hz the velocity falls towards nothing,
         # and following it down would squash the resonances into a strip.
         highDecade = math.ceil(math.log10(float(rows.max())))
         lowDecade = max(math.floor(math.log10(float(rows.min()))), highDecade - maximumDecades)
         self.yAxis.setRange(10.0**lowDecade, 10.0 ** max(highDecade, lowDecade + 1))
+
+    def setLinearRange(self, rows: np.ndarray) -> None:
+        """From a round number below the curves to one above, with ticks on round numbers."""
+        low, high = float(rows.min()), float(rows.max())
+        if high - low <= 1e-12 * max(abs(low), abs(high), 1e-300):
+            low, high = low - max(abs(low), 1.0) / 2, high + max(abs(high), 1.0) / 2
+        step = niceStep((high - low) / 6)
+        first, last = math.floor(low / step), math.ceil(high / step)
+        axis = self.yAxis
+        for label in axis.categoriesLabels():
+            axis.remove(label)
+        decimals = int(labelFormatFor(step)[2:-1])
+        axis.setStartValue(first * step)
+        for count in range(first, last + 1):
+            value = count * step
+            axis.append(f"{round(value, decimals) + 0.0:.{decimals}f}", value)
+        axis.setRange(first * step, last * step)
+
+    def tickLabels(self) -> list[str]:
+        """The vertical axis's labels, bottom to top, when it is linear."""
+        return [] if self.logarithmic else list(self.yAxis.categoriesLabels())
 
     def clear(self) -> None:
         for series in self.seriesList:
@@ -208,6 +270,7 @@ class LogChartView(QChartView):
             series.setPen(pen)
         self.cursor.setColours(ink, page, colours)
         self.chart().legend().setLabelColor(ink)
+        self.chart().setTitleBrush(ink)
         grid = blend(page, ink, 0.18)
         for axis in (self.xAxis, self.yAxis):
             axis.setLabelsColor(ink)

@@ -2,7 +2,7 @@
 
 Voltage Output is the voltage of the sensor of Figure 2.1, and its axial and
 transverse parts (Figure 2.12); Volume Displacement Output holds a shaped PVDF
-sensor and its output, both still to come. Each is a view of its own in this
+sensor (Figures 3.3 to 3.6) and its output. Each is a view of its own in this
 folder.
 
 Beam hands this tab the beam and its actuation (`setInputs`), from the
@@ -32,3 +32,4 @@ class BeamSensingView(TabbedView):
     def setInputs(self, inputs: BeamInputs, problems: list[str]) -> None:
         """The beam, or its actuation, changed: pass it on to the tabs that graph it."""
         self.voltageOutputView.setInputs(inputs, problems)
+        self.volumeDisplacementView.setInputs(inputs, problems)

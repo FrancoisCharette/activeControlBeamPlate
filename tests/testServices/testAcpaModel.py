@@ -182,3 +182,34 @@ def testTheActuatorAt3cmMovesTheDipsAsInFigure213() -> None:
     assert any(abs(dip - 1330) < 25 for dip in totalDips)
     assert any(abs(dip - 2910) < 25 for dip in totalDips)
     assert any(abs(dip - 2060) < 25 for dip in dips(np.abs(transverse), frequencies))
+
+
+# ------------------------------------------- the bending modes, chapter 3 ----
+
+
+def testTheBendingModesAreNormalisedAndCountTheRigidMotions() -> None:
+    """Eq. 3.5: ∫ Ψ̂_n² dx = 1; the free-free beam's two rigid motions are left out."""
+    beam = model()
+
+    frequencies, coefficients, rigid = beam.transverseModes()
+
+    assert rigid == 2
+    assert frequencies[:5] == pytest.approx(beam.naturalFrequencies()[:5], rel=1e-6)
+    gram = coefficients.T @ beam.gram @ coefficients
+    assert np.diag(gram) == pytest.approx(np.ones(len(frequencies)), rel=1e-5)
+
+
+def testEachBendingModeHasAPositiveVolumeDisplacementOrNone() -> None:
+    """The beam alone, simply supported: symmetric, so its even modes have none."""
+    bare = replace(geometry, actuatorLength=0.0, sensorLength=0.0)
+    supports = BeamSupports()
+    for end in ("left", "right"):
+        supports = withCondition(supports, end, EndCondition.roller, bare, materials)
+    beam = AcpaModel(bare, materials, supports, BeamActuation())
+    _, coefficients, rigid = beam.transverseModes()
+
+    volumes = beam.transverseIntegral() @ coefficients
+
+    assert rigid == 0
+    assert np.all(volumes[::2] > 0)  # the odd modes of a simply supported beam
+    assert volumes[1::2] == pytest.approx(0.0, abs=1e-6)  # the even ones have none

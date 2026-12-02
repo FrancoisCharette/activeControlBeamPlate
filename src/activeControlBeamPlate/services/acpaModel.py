@@ -283,6 +283,52 @@ class AcpaModel:
         transverse = -self.sensor.offset * (coefficients[:, P:] @ turn)
         return self.sensorScale * axial, self.sensorScale * transverse
 
+    def transverseModes(self) -> tuple[np.ndarray, np.ndarray, int]:
+        """The beam's bending modes, as chapter 3 writes them (eqs. 3.4-3.6).
+
+        Returns their undamped natural frequencies in Hz, ascending; their
+        coefficients B̂_{q,n}, one column per mode, normalised so ∫ Ψ̂_n² dx = 1
+        over the beam (eq. 3.5) and signed so each mode's volume displacement,
+        ∫ Ψ̂_n dx, is positive (or, for a mode with none, its slope at x = -L/2);
+        and how many rigid-body bending motions were left out.
+
+        The eigenproblem K v = ω² M v is solved through the Cholesky
+        decomposition of M, as the thesis did. A mode counts as bending when
+        most of its kinetic energy is transverse - the asymmetric layers couple
+        the axial motion in - and as rigid when its frequency is under 0.5 Hz.
+        """
+        mass, stiffness = self.mass.real, self.stiffness.real
+        lower = np.linalg.cholesky(mass)
+        inverse = np.linalg.inv(lower)
+        reduced = inverse @ stiffness @ inverse.T
+        eigenvalues, vectors = np.linalg.eigh((reduced + reduced.T) / 2)
+        vectors = inverse.T @ vectors
+        P = self.axialTerms
+        transverse = vectors[P:, :]
+        share = (np.einsum("in,ij,jn->n", transverse, mass[P:, P:], transverse)
+                 / np.einsum("in,ij,jn->n", vectors, mass, vectors))
+        bending = share > 0.5
+        rigid = bending & (eigenvalues <= (2 * np.pi * 0.5) ** 2)
+        keep = bending & ~rigid
+        coefficients = transverse[:, keep]
+        coefficients = coefficients / np.sqrt(
+            np.einsum("in,ij,jn->n", coefficients, self.gram, coefficients))
+        ends = np.array([-self.length / 2, self.length / 2])
+        volume = self.transverseIntegral() @ coefficients
+        slope = (self.transverse(ends[:1], 1)[:, 0]) @ coefficients
+        scale = np.max(np.abs(volume)) if volume.size else 1.0
+        sign = np.where(np.abs(volume) > 1e-9 * scale, np.sign(volume), np.sign(slope))
+        sign[sign == 0] = 1.0
+        frequencies = np.sqrt(eigenvalues[keep]) / (2 * np.pi)
+        return frequencies, coefficients * sign, int(rigid.sum())
+
+    def transverseIntegral(self) -> np.ndarray:
+        """∫ (2x/L)^q dx over the beam, for each transverse trial function."""
+        return self.integrate(
+            lambda x: self.transverse(x, 0), lambda x: np.ones((1, x.size)),
+            -self.length / 2, self.length / 2,
+        )[:, 0]
+
     def naturalFrequencies(self) -> np.ndarray:
         """The undamped natural frequencies in Hz, rigid-body motions left out, ascending."""
         eigenvalues = np.linalg.eigvals(np.linalg.solve(self.mass.real, self.stiffness.real))

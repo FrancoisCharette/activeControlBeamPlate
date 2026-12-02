@@ -11,7 +11,7 @@ the graphs; it is kept with the rest of the actuation, and Beam > Sensing uses
 it too.
 
 Moving the mouse along the curve shows a cursor with the frequency and the
-mean square velocity at that point (LogChartView).
+mean square velocity at that point (LineChartView).
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QSpinBox, QVBoxLayout, QWidge
 from activeControlBeamPlate.services.beamActuationService import termLimits
 from activeControlBeamPlate.services.beamResponseService import BeamResponse, computeResponse
 from activeControlBeamPlate.ui.beam.beamWorkBox import BeamWorkBox
-from activeControlBeamPlate.ui.widgets.logChartView import LogChartView
+from activeControlBeamPlate.ui.widgets.lineChartView import LineChartView
 
 caption = (
     "Transverse mean square velocity ⟨ẇ²⟩ of the beam, eq. 2.30, for the voltage above - "
@@ -69,7 +69,7 @@ class BeamResponseBox(BeamWorkBox):
         termsRow.addStretch()
         layout.addLayout(termsRow)
 
-        self.chart = LogChartView("Frequency (Hz)", "⟨ẇ²⟩ ((m/s)²)", readout=responseReadout)
+        self.chart = LineChartView("Frequency (Hz)", "⟨ẇ²⟩ ((m/s)²)", readout=responseReadout)
         layout.addWidget(self.chart, 1)
         captionLabel = QLabel(caption)
         captionLabel.setWordWrap(True)

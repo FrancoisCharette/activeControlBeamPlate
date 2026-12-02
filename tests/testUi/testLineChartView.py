@@ -8,11 +8,11 @@ from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QColor, QMouseEvent, QPalette
 from PySide6.QtWidgets import QApplication
 
-from activeControlBeamPlate.ui.widgets.logChartView import LogChartView, niceStep
+from activeControlBeamPlate.ui.widgets.lineChartView import LineChartView, niceStep
 
 
-def newChart(qtbot) -> LogChartView:
-    chart = LogChartView("Frequency (Hz)", "Value")
+def newChart(qtbot) -> LineChartView:
+    chart = LineChartView("Frequency (Hz)", "Value")
     qtbot.addWidget(chart)
     return chart
 
@@ -66,7 +66,7 @@ def testItFollowsTheApplicationsPalette(qtbot, qapp) -> None:
         qapp.setPalette(original)
 
 
-def shownChart(qtbot) -> LogChartView:
+def shownChart(qtbot) -> LineChartView:
     """A chart on screen with a curve: x = 1..100, y = 1e-9 x²."""
     chart = newChart(qtbot)
     chart.resize(800, 400)
@@ -77,12 +77,12 @@ def shownChart(qtbot) -> LogChartView:
     return chart
 
 
-def viewPointAt(chart: LogChartView, x: float, y: float) -> QPoint:
+def viewPointAt(chart: LineChartView, x: float, y: float) -> QPoint:
     inChart = chart.chart().mapToPosition(QPointF(x, y), chart.series)
     return chart.mapFromScene(chart.chart().mapToScene(inChart))
 
 
-def moveMouse(chart: LogChartView, point: QPoint) -> None:
+def moveMouse(chart: LineChartView, point: QPoint) -> None:
     """A real mouse-move with no button held, as the pointer sends it."""
     viewport = chart.viewport()
     event = QMouseEvent(QEvent.Type.MouseMove, QPointF(point),
@@ -162,8 +162,8 @@ def testTheLabelStaysInsideThePlotAtTheRightEdge(qtbot) -> None:
 # ------------------------------------------------------ several curves ----
 
 
-def threeCurves(qtbot) -> LogChartView:
-    chart = LogChartView("Frequency (Hz)", "Value", curveNames=("Total", "Axial", "Transverse"))
+def threeCurves(qtbot) -> LineChartView:
+    chart = LineChartView("Frequency (Hz)", "Value", curveNames=("Total", "Axial", "Transverse"))
     qtbot.addWidget(chart)
     chart.resize(800, 400)
     chart.show()
@@ -214,3 +214,28 @@ def testTheWrongNumberOfCurvesIsRefused(qtbot) -> None:
 
     with pytest.raises(ValueError):
         chart.setCurve(np.arange(3.0), np.ones(3))
+
+
+# --------------------------------------------------------- linear axis ----
+
+
+def testALinearGraphKeepsNegativeValuesAndLabelsZeroAsZero(qtbot) -> None:
+    """Figure 3.3's strain is all below zero; a log axis would have lost it."""
+    chart = LineChartView("Position x (mm)", "Strain", logarithmic=False)
+    qtbot.addWidget(chart)
+    x = np.linspace(-147.5, 147.5, 101)
+
+    chart.setCurve(x, -6.4 * np.cos(np.pi * x / 295.0))
+
+    assert chart.yValues.min() == pytest.approx(-6.4)
+    assert chart.yAxis.min() == -8 and chart.yAxis.max() == 0
+    assert chart.tickLabels() == ["-8", "-6", "-4", "-2", "0"]
+
+
+def testLinearTicksHaveTheDecimalsTheyNeed(qtbot) -> None:
+    chart = LineChartView("x", "y", logarithmic=False)
+    qtbot.addWidget(chart)
+
+    chart.setCurve(np.arange(3.0), np.array([-0.05, -0.02, 0.0]))
+
+    assert chart.tickLabels() == ["-0.05", "-0.04", "-0.03", "-0.02", "-0.01", "0.00"]

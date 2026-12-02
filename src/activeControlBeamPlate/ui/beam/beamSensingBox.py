@@ -19,7 +19,7 @@ from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from activeControlBeamPlate.services.beamSensingService import BeamSensing, computeSensing
 from activeControlBeamPlate.ui.beam.beamWorkBox import BeamWorkBox
-from activeControlBeamPlate.ui.widgets.logChartView import LogChartView
+from activeControlBeamPlate.ui.widgets.lineChartView import LineChartView
 
 curveNames = ("Total", "Axial Component", "Transverse Component")
 caption = (
@@ -47,7 +47,7 @@ class BeamSensingBox(BeamWorkBox):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__("Integrals of the Surface Strains", computeSensing, blockedText, parent)
         layout = QVBoxLayout(self)
-        self.chart = LogChartView(
+        self.chart = LineChartView(
             "Frequency (Hz)", "Sensor Voltage Output (V)",
             readout=sensingReadout, curveNames=curveNames,
         )

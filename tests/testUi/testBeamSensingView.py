@@ -70,7 +70,7 @@ def testVolumeDisplacementOutputHasTheShapedSensorThenItsOutput(qtbot) -> None:
     assert isinstance(volume.tabs, FullWidthTabWidget)
 
 
-def testThePvdfTabsSayTheyAreStillEmpty(qtbot) -> None:
+def testPvdfSensorOutputSaysItIsStillEmpty(qtbot) -> None:
     beam = newBeam(qtbot)
     beam.show()
     beam.tabs.setCurrentWidget(beam.sensingView)
@@ -78,11 +78,10 @@ def testThePvdfTabsSayTheyAreStillEmpty(qtbot) -> None:
     sensing.tabs.setCurrentWidget(sensing.volumeDisplacementView)
     volume = sensing.volumeDisplacementView
 
-    for page, words in ((volume.shapedSensorView, "shaped pvdf sensor"),
-                        (volume.sensorOutputView, "pvdf sensor output")):
-        volume.tabs.setCurrentWidget(page)
-        assert page.emptyLabel.isVisible()
-        assert words in page.emptyLabel.text().lower()
+    volume.tabs.setCurrentWidget(volume.sensorOutputView)
+
+    assert volume.sensorOutputView.emptyLabel.isVisible()
+    assert "pvdf sensor output" in volume.sensorOutputView.emptyLabel.text().lower()
 
 
 def testTheOpenSubTabIsPartOfTheWindowsState(qtbot) -> None:

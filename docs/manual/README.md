@@ -214,8 +214,8 @@ would be of a beam that cannot be built.
 
 **Beam > Sensing** has two tabs. **Voltage Output** shows what the sensor on the beam's lower
 surface picks up across the frequency band, like Figure 2.12 of the thesis. **Volume
-Displacement Output** has two tabs of its own, **Shaped PVDF Sensor** and **PVDF Sensor
-Output**, with no content yet.
+Displacement Output** has two tabs of its own: **Shaped PVDF Sensor**, described in the next
+section, and **PVDF Sensor Output**, which has no content yet.
 
 The sensor's voltage is the integral, over its length, of how much the beam's surface stretches
 under it (equation 2.35). That stretching has two causes, and the graph draws each one apart:
@@ -258,6 +258,55 @@ velocity is within about 25 % of Figure 2.8's - a beam moving about 12 % more, n
 2.2's sensor values give the app's level, so the thesis most likely computed its figures with a
 somewhat different sensor constant; the text does not say which. The shapes, and where the dips
 fall, do not depend on that scale.
+
+## A sensor shaped to measure volume displacement
+
+**Beam > Sensing > Volume Displacement Output > Shaped PVDF Sensor** shows how a PVDF film cut
+to a particular shape measures the beam's volume displacement - chapter 3, Figures 3.3 to 3.6.
+
+A PVDF film's voltage is the sum of the strain under it. Cut to a shape - wide in some places,
+narrow in others - it counts the strain more where it is wide: the shape is a filter. Chapter 3
+chooses the shape so the film's voltage follows the volume displacement, the beam's
+displacement summed over its length, which is what radiates sound. The tab shows three graphs,
+laid out as the thesis's figures are:
+
+| Graph | What it is |
+|-------|------------|
+| **Strain of the Mode** | How the chosen mode bends the beam along its length |
+| **Sensor Shape (Filter)** | The film's half-width along the beam, F̂(x), widened until it touches the beam's edges |
+| **Filtered Strain** | The two multiplied: what the film adds up |
+
+**Odd Mode** at the top chooses the mode: 1, 3, 5, 7 and on, each with its natural frequency.
+The filter is the same for every mode - it is one film - so only the first and last graphs
+change. **Beam** chooses the beam the film is shaped for:
+
+- **Homogeneous, Simply Supported (Figures 3.3 to 3.6)** is the beam of the figures: the beam
+  alone, with the length, width, thickness and material of Configuration > Parameters, held
+  simply supported at both ends. The film is then a parabola, as Figure 3.2's first shape.
+  Mode 1 is Figure 3.3, mode 3 Figure 3.4, mode 5 Figure 3.5 and mode 7 Figure 3.6, and the
+  values match theirs.
+- **As on Configuration > Parameters** is the beam as that tab describes it: its supports, and
+  the actuator and sensor bonded on it, which change the modes and so the shape (section 3.3
+  compares the two). A beam that can move as a rigid body - free at both ends, as Table 2.2's
+  beam starts - has no such sensor: no strain is felt as it moves, yet its volume displacement
+  changes. The tab says so instead of drawing; hold the ends on the Parameters tab.
+
+A negative width means the film is turned over there, as where Figure 3.2's shapes cross.
+
+Two things are drawn as the thesis draws them, and are worth knowing when comparing:
+
+- The modes' strain is the second derivative taken in the polynomials' own variable, 2x/L
+  (equation 3.6), not in x: it is (L/2)² times the derivative in x. That is the only way the
+  figures' numbers come out - about 6.4 for mode 1 rather than 295.
+- Equation 3.16 prints its denominator as the integral of the strain; it is the integral of the
+  strain squared, as equation 3.15 gives it. The app uses the square - without it the simply
+  supported beam's film is not the parabola of Figure 3.2.
+
+The modes come from the same polynomials as the rest of chapter 2, with the terms set on
+Actuation. Their higher modes drift off, so only the odd modes up to half the transverse terms
+are offered - modes 1 to 9 with Q = 18, whose frequencies are within 0.5 % of a simply supported
+beam's exact ones. The cursor works on each graph as on the others. The choice of beam and mode
+is kept for the next time.
 
 ## The plate
 
