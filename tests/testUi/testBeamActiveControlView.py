@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from activeControlBeamPlate.ui.beam.beamAcousticRadiationView import BeamAcousticRadiationView
 from activeControlBeamPlate.ui.beam.beamActiveControlView import BeamActiveControlView
+from activeControlBeamPlate.ui.beam.beamSideView import BeamSideView
 from activeControlBeamPlate.ui.beam.beamView import BeamView
 from activeControlBeamPlate.ui.widgets.fullWidthTabWidget import FullWidthTabWidget
-from activeControlBeamPlate.ui.widgets.tabbedView import TabbedView
 
 
 def testItIsTheFourthTabOfTheBeam(qtbot) -> None:
@@ -29,17 +29,11 @@ def testItHasAcousticRadiationThenSideView(qtbot) -> None:
     assert isinstance(view.tabs, FullWidthTabWidget)
 
 
-def testSideViewSaysItIsEmpty(qtbot) -> None:
+def testSideViewIsTheBeamAtOneFrequency(qtbot) -> None:
     view = BeamActiveControlView()
     qtbot.addWidget(view)
-    view.show()
 
-    view.tabs.setCurrentWidget(view.sideView)
-
-    assert isinstance(view.sideView, TabbedView)
-    assert view.sideView.pageTitles() == []
-    assert view.sideView.emptyLabel.isVisible()
-    assert "side view" in view.sideView.emptyLabel.text().lower()
+    assert isinstance(view.sideView, BeamSideView)
 
 
 def testTheActuationReachesAcousticRadiation(qtbot) -> None:
@@ -51,3 +45,14 @@ def testTheActuationReachesAcousticRadiation(qtbot) -> None:
     radiation = beam.activeControlView.acousticRadiationView
     qtbot.waitUntil(lambda: radiation.inputs is not None
                     and radiation.inputs.actuation.frequencyEnd == 1600.0)
+
+
+def testTheActuationReachesSideView(qtbot) -> None:
+    beam = BeamView()
+    qtbot.addWidget(beam)
+
+    beam.actuationView.inputs["frequencyEnd"].setValue(1600.0)
+
+    side = beam.activeControlView.sideView
+    qtbot.waitUntil(lambda: side.inputs is not None
+                    and side.inputs.actuation.frequencyEnd == 1600.0)

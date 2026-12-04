@@ -41,6 +41,7 @@ import numpy as np
 
 from activeControlBeamPlate.models.activeControl import ActiveControlChoice, ControlBeam
 from activeControlBeamPlate.services import beamActuationService, settingsService
+from activeControlBeamPlate.services.acpaModel import AcpaModel
 from activeControlBeamPlate.services.beamResponseService import BeamInputs, bandFrequencies
 from activeControlBeamPlate.services.radiationService import Air, Radiator
 from activeControlBeamPlate.services.thesisBeams import ThesisBeam, table32Beam, table34Beam
@@ -116,23 +117,44 @@ def computeActiveControl(choice: ControlBeam, inputs: BeamInputs, air: Air = Air
     ])
 
     # Figures 4.3 to 4.6: the beam driven by the primary, and with the secondary cancelling D.
+    control = solveControl(primary, secondary, frequencies)
+    before, after = radiator.powers(frequencies, [control.before, control.after])
+    velocityBefore = radiator.meanSquareVelocity(frequencies, control.before)
+    velocityAfter = radiator.meanSquareVelocity(frequencies, control.after)
+    return ActiveControl(
+        frequencies, before, after, control.voltage,
+        radiator.efficiencyOf(before, velocityBefore), radiator.efficiencyOf(after, velocityAfter),
+        velocityBefore, velocityAfter, np.abs(control.volumeBefore),
+        np.abs(control.volumeFromSecondary), control.volumeAfter,
+        nondimensional, efficiencies, modeFrequencies[:count],
+        time.perf_counter() - started, leftOutZero)
+
+
+@dataclass(frozen=True)
+class ControlSolution:
+    """The beam's bending coefficients C^tr before and after control, one row per frequency."""
+
+    before: np.ndarray  # the primary alone at 1 V
+    fromSecondary: np.ndarray  # the secondary alone at 1 V
+    voltage: np.ndarray  # complex V on the secondary, eq. 4.19
+    after: np.ndarray  # both, the secondary at that voltage
+    volumeBefore: np.ndarray  # complex D in m³, eq. 3.9
+    volumeFromSecondary: np.ndarray
+    volumeAfter: np.ndarray  # |D|: zero, round-off left out
+
+
+def solveControl(primary: AcpaModel, secondary: AcpaModel, frequencies: np.ndarray
+                 ) -> ControlSolution:
+    """Eq. 4.19: the secondary's voltage that cancels the volume displacement, and its result."""
     P = primary.axialTerms
     fromPrimary = primary.coefficients(frequencies)[:, P:]
     fromSecondary = secondary.coefficients(frequencies)[:, P:]
-    volumes = [primary.width * bending @ primary.transverseIntegral()  # eq. 3.9
-               for bending in (fromPrimary, fromSecondary)]
-    voltage = -volumes[0] / volumes[1]  # eq. 4.19
-    controlled = fromPrimary + voltage[:, None] * fromSecondary
-    before, after = radiator.powers(frequencies, [fromPrimary, controlled])
-    velocityBefore = radiator.meanSquareVelocity(frequencies, fromPrimary)
-    velocityAfter = radiator.meanSquareVelocity(frequencies, controlled)
-    return ActiveControl(
-        frequencies, before, after, voltage,
-        radiator.efficiencyOf(before, velocityBefore), radiator.efficiencyOf(after, velocityAfter),
-        velocityBefore, velocityAfter, np.abs(volumes[0]), np.abs(volumes[1]),
-        volumeLeft(primary.width * controlled @ primary.transverseIntegral(), volumes[0]),
-        nondimensional, efficiencies, modeFrequencies[:count],
-        time.perf_counter() - started, leftOutZero)
+    integral = primary.width * primary.transverseIntegral()  # eq. 3.9
+    volumeBefore, volumeFromSecondary = fromPrimary @ integral, fromSecondary @ integral
+    voltage = -volumeBefore / volumeFromSecondary
+    after = fromPrimary + voltage[:, None] * fromSecondary
+    return ControlSolution(fromPrimary, fromSecondary, voltage, after, volumeBefore,
+                           volumeFromSecondary, volumeLeft(after @ integral, volumeBefore))
 
 
 def volumeLeft(after: np.ndarray, before: np.ndarray) -> np.ndarray:

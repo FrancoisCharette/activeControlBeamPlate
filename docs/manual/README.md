@@ -19,7 +19,7 @@ Under each structure is a second row of tabs, marked the same way:
 | **Sensing** | How its response is measured |
 | **Active Control** | Beam only: how its sound is controlled through its volume displacement, in two tabs of its own: **Acoustic Radiation** and **Side View** |
 
-A page with no content yet says so - Beam > Active Control > Side View, Plate > Actuation and Plate > Sensing, for now. As the thesis's configurations are added, more pages may carry a further row
+A page with no content yet says so - Plate > Actuation and Plate > Sensing, for now. As the thesis's configurations are added, more pages may carry a further row
 of tabs of their own, as Configuration does. Reading down the rows of open
 tabs tells you where you are: the structure, then the part of the study, then the detail.
 
@@ -409,8 +409,8 @@ The choices of beam and signal are kept for the next time. Both graphs have a cu
 
 **Beam > Active Control** is chapter 4: a secondary actuator cancels the beam's volume
 displacement while a primary one excites it. It has two tabs of its own: **Acoustic
-Radiation**, where the sound the beam radiates is compared before and after, and **Side View**,
-which has no content yet and says so.
+Radiation**, where the sound the beam radiates is compared before and after over a band, and
+**Side View**, where the beam and the sound over it are seen at one frequency.
 
 On **Acoustic Radiation**, **Beam** chooses one of the thesis's two controlled beams:
 
@@ -478,6 +478,61 @@ them, and Figure 4.11's within about 40 %. The peaks' heights depend on how fine
 sampled, as for Figure 2.8.
 
 The choice of beam is kept for the next time.
+
+### Side View
+
+**Side View** is the thesis's section 4.5: the beam at one frequency, before and after
+control, as Figures 4.17 to 4.22 show it.
+
+- **Beam** chooses **Table 3.4, Clamped-Free**, the beam of section 4.5, or **Table 3.2, Simply
+  Supported**.
+- **Frequency** is any frequency from 1 Hz to 5000 Hz; type it and press Enter, or step it.
+- **Thesis Example** jumps to one of the six figures - 100, 180, 400, 505, 625 and 988 Hz on
+  the clamped-free beam - and reads **None** at any other beam or frequency. The group's title
+  names the figure when there is one.
+
+As on Acoustic Radiation, the primary actuator gets 1 V, the secondary the voltage that cancels
+the volume displacement (equation 4.19), and only the polynomial terms on Actuation are used.
+Nothing is worked out until the tab is shown; then it takes a moment. The status line says what
+voltage the secondary needed.
+
+The **table** gives three levels before and after control, and the difference - the reduction,
+negative where control made things worse, as at 625 Hz:
+
+- **Mean Square Velocity** - how hard the beam vibrates (equation 2.30), in dB re 1 m²/s²;
+- **Volume Displacement** - in dB re 1 m³. The thesis's tables call it volume velocity, but
+  their numbers are the displacement's. After control it is cancelled, so it reads **−∞** and
+  the difference **—**;
+- **Normalized Pseudo-Power** - the sound over the quarter circle (equation 4.21), weighted
+  toward the angles that hold more of the half-space, and normalized so a pressure the same at
+  every angle gives its own level in dB.
+
+**Pressure in the Beam's Longitudinal Plane, at 1.2 m** is the sound pressure level, in dB SPL
+(re 20 µPa rms), on a quarter circle 1.2 m from the beam's middle: from θ = 0°, straight up,
+to 90°, along the beam toward its right end. The farther from the centre, the louder; rings are
+10 dB apart over 80 dB, labelled every 20. The beam is drawn along the bottom between its two
+infinite baffles, with a hatched wall where it is clamped and a triangle where it is pinned.
+Before control the pattern is usually a monopole's, loud straight up; after, with no volume
+displacement left, a dipole's or higher, quiet straight up and louder toward the beam's
+length. Point at it for the levels along the nearest degree.
+
+**Transverse Deflection** is the beam's shape, w(x), in m, at the moment the primary's voltage
+peaks, before and after control. After control the beam's areas above and below zero cancel:
+that is what a zero volume displacement looks like.
+
+When the window is wide enough the two plots stand side by side; when it is not, one above the
+other.
+
+The pressure levels the app gives stand about 36 dB below the thesis's, at every frequency -
+the thesis's pressure is a constant factor above what its own volume displacements give, so the
+gap is the thesis's scale, not the beam's. Compare reductions and patterns, which do agree: the
+reductions in velocity and pseudo-power come within 2 dB of Figures 4.17, 4.19, 4.21 and 4.22's
+tables. At 180 and 505 Hz, which sit on the thesis's resonances, the app's resonances are a few
+hertz higher, so its reductions come within 6 dB. The levels before control - velocity and
+volume displacement - come within 3.5 dB. Figures 4.23 to 4.28 are measured on the real beam,
+so they are not reproduced; set the frequency to theirs to compare.
+
+The choice of beam and frequency is kept for the next time.
 
 ## The plate
 

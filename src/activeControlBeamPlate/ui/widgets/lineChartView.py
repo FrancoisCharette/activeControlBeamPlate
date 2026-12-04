@@ -83,6 +83,15 @@ def labelFormatFor(step: float) -> str:
     return f"%.{decimals}f"
 
 
+def linearLabel(count: int, step: float) -> str:
+    """The label of the tick `count` steps from zero: plain, or like 4e-08 for tiny steps."""
+    value = count * step
+    if not 1e-3 <= step < 1e5:  # deflections of 1e-8 m: 0.00000004 would not fit
+        return "0" if count == 0 else f"{value:.3g}"
+    decimals = int(labelFormatFor(step)[2:-1])
+    return f"{round(value, decimals) + 0.0:.{decimals}f}"
+
+
 def plainReadout(x: float, *ys: float) -> str:
     return f"x = {x:g}\n" + "\n".join(f"y = {y:.3e}" for y in ys)
 
@@ -253,11 +262,9 @@ class LineChartView(QChartView):
         axis = self.yAxis
         for label in axis.categoriesLabels():
             axis.remove(label)
-        decimals = int(labelFormatFor(step)[2:-1])
         axis.setStartValue(first * step)
         for count in range(first, last + 1):
-            value = count * step
-            axis.append(f"{round(value, decimals) + 0.0:.{decimals}f}", value)
+            axis.append(linearLabel(count, step), count * step)
         axis.setRange(first * step, last * step)
 
     def tickLabels(self) -> list[str]:

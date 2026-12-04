@@ -139,23 +139,18 @@ def testTheGraphsGoTwoByTwoWhenThereIsRoomAndOneAboveAnotherWhenNot(qtbot) -> No
     beam = BeamView()
     qtbot.addWidget(beam)
     box = beam.activeControlView.acousticRadiationView.controlBox
-    grid = box.grid
+    grid = box.chartGrid
 
-    def places() -> list[tuple[int, int, int]]:
-        """Row, column and columns spanned of each graph."""
-        return [tuple(grid.getItemPosition(grid.indexOf(chart))[i] for i in (0, 1, 3))
-                for chart in box.charts]
-
-    box.arrangeCharts(2)
+    grid.arrange(2)
     # Figures 4.2 4.3 / 4.4 4.5 / 4.6 across both columns.
-    assert places() == [(0, 0, 1), (0, 1, 1), (1, 0, 1), (1, 1, 1), (2, 0, 2)]
-    box.arrangeCharts(1)
-    assert places() == [(0, 0, 1), (1, 0, 1), (2, 0, 1), (3, 0, 1), (4, 0, 1)]
+    assert grid.places() == [(0, 0, 1), (0, 1, 1), (1, 0, 1), (1, 1, 1), (2, 0, 2)]
+    grid.arrange(1)
+    assert grid.places() == [(0, 0, 1), (1, 0, 1), (2, 0, 1), (3, 0, 1), (4, 0, 1)]
 
     beam.resize(1600, 1000)
     beam.show()
     beam.tabs.setCurrentWidget(beam.activeControlView)
-    qtbot.waitUntil(lambda: box.columns == 2)
+    qtbot.waitUntil(lambda: grid.columns == 2)
 
 
 def testTheCursorsReadTheirGraphs() -> None:

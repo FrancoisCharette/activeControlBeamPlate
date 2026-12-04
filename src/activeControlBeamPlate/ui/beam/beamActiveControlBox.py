@@ -23,8 +23,8 @@ from __future__ import annotations
 from functools import partial
 
 import numpy as np
-from PySide6.QtGui import QPalette, QResizeEvent
-from PySide6.QtWidgets import QGridLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtGui import QPalette
+from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from activeControlBeamPlate.models.activeControl import ControlBeam
 from activeControlBeamPlate.services.activeControlService import (
@@ -34,13 +34,11 @@ from activeControlBeamPlate.services.activeControlService import (
 )
 from activeControlBeamPlate.ui.beam.beamWorkBox import BeamWorkBox
 from activeControlBeamPlate.ui.widgets.lineChartView import LineChartView
+from activeControlBeamPlate.ui.widgets.responsiveGrid import ResponsiveGrid
 
 modeNames = tuple(f"Mode {mode}" for mode in range(1, modeCount + 1))
 controlNames = ("Before Control", "After Control")
 volumeNames = ("From Primary (1 V)", "From Secondary (1 V)", "After Control")
-# The group's width, in pixels, from which the graphs go two by two; narrower, each
-# would be too cramped to read, so they go one above another.
-twoColumnWidth = 1100
 # Figure numbers for each beam: modal efficiencies, power, efficiency, mean square
 # velocity, volume displacements.
 figureNumbers = {
@@ -128,38 +126,13 @@ class BeamActiveControlBox(BeamWorkBox):
         self.setBeam(beam)
         self.charts = (self.efficiencyChart, self.powerChart, self.bandEfficiencyChart,
                        self.velocityChart, self.volumeChart)
-        self.grid = QGridLayout()
-        self.columns = 0
-        self.arrangeCharts(1)
-        layout.addLayout(self.grid, 1)
+        self.chartGrid = ResponsiveGrid(self.charts)
+        layout.addWidget(self.chartGrid, 1)
         captionLabel = QLabel(caption)
         captionLabel.setWordWrap(True)
         captionLabel.setForegroundRole(QPalette.ColorRole.PlaceholderText)
         layout.addWidget(captionLabel)
         layout.addWidget(self.statusLabel)
-
-    def arrangeCharts(self, columns: int) -> None:
-        """The graphs in the thesis's order, in `columns` columns (1 or 2).
-
-        A last graph alone on its row spans both columns.
-        """
-        if columns == self.columns:
-            return
-        self.columns = columns
-        for index, chart in enumerate(self.charts):
-            self.grid.removeWidget(chart)
-            alone = index == len(self.charts) - 1 and index % columns == 0
-            self.grid.addWidget(chart, index // columns, index % columns,
-                                1, columns if alone else 1)
-        rows = -(-len(self.charts) // columns)
-        for row in range(len(self.charts)):
-            self.grid.setRowStretch(row, 1 if row < rows else 0)
-        for column in (0, 1):
-            self.grid.setColumnStretch(column, 1 if column < columns else 0)
-
-    def resizeEvent(self, event: QResizeEvent) -> None:
-        super().resizeEvent(event)
-        self.arrangeCharts(2 if event.size().width() >= twoColumnWidth else 1)
 
     def setBeam(self, beam: ControlBeam) -> None:
         """Work the curves out for another beam, from the next request on."""

@@ -101,6 +101,18 @@ class Radiator:
                 result[part] = scale * (spectrum @ self.weights)
         return results
 
+    def planePressure(self, frequency: float, bending: np.ndarray, angles: np.ndarray,
+                      distance: float) -> np.ndarray:
+        """|p| in Pa, its amplitude, at `distance` in the plane y = 0, toward x > 0.
+
+        `angles` are θ in radians from the normal z. The far field of eq. 4.6's
+        Rayleigh integral: p = ρ₀ ω² w̄(k₀ sin θ, 0) / (2π R), w̄ eq. 4.11 with k_y = 0.
+        """
+        omega = 2 * np.pi * frequency
+        kx = omega / self.air.soundSpeed * np.sin(np.asarray(angles, dtype=float))
+        spectrum = self.model.width * (self.transform(kx) @ bending)
+        return self.air.density * omega**2 * np.abs(spectrum) / (2 * np.pi * distance)
+
     def meanSquareVelocity(self, frequencies: np.ndarray, bending: np.ndarray) -> np.ndarray:
         """⟨ẇ²⟩ in m²/s², eq. 2.30: ω²/(2L_x) ∫|w|² dx, averaged over the beam and in time."""
         omega = 2 * np.pi * np.asarray(frequencies, dtype=float)

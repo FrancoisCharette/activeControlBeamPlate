@@ -10,7 +10,7 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
 - A **Beam** tab and a **Plate** tab — the most basic parameter, so it is chosen first.
 - Under each, a second row of tabs: **Configuration**, **Actuation** and **Sensing**, and under
   Beam a fourth, **Active Control**, with two tabs of its own: **Acoustic Radiation** and
-  **Side View** (no content yet).
+  **Side View**.
 - Under each Configuration, a third row: **Parameters**, then **Schematic** for reference.
 - **Beam > Configuration > Schematic** shows Figure 2.1 of the thesis, the beam with its
   actuator and sensor, rendered at 600 dpi from the drawing in the original PDF. It is drawn
@@ -86,6 +86,12 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   efficiency, its mean square velocity (eq. 2.30) and its volume displacement (eq. 3.9), with
   each actuator's alone. Two by two when the window is wide enough, one above another when
   not. Worked out the first time the tab is shown.
+- **Beam > Active Control > Side View** recreates Figures 4.17 to 4.22: the beam at one
+  frequency, before and after control - a table of its mean square velocity, volume
+  displacement and normalized pseudo-power (eq. 4.21), the sound pressure over a quarter circle
+  1.2 m above it, drawn as the thesis draws it between its two baffles, and its transverse
+  deflection. Any frequency from 1 Hz to 5 kHz on either controlled beam, or one of the thesis's
+  six examples from a popup.
 - Plate > Actuation and Plate > Sensing have no content yet, and each says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
@@ -180,7 +186,7 @@ MainWindow
     │   │       └── BeamPvdfSensorOutputView   Figures 3.9 and 3.12: two shaped films compared
     │   └── BeamActiveControlView  Acoustic Radiation | Side View
     │       ├── BeamAcousticRadiationView  Figures 4.2 to 4.6: radiation, before and after control
-    │       └── TabbedView                 Side View, empty for now
+    │       └── BeamSideView               Figures 4.17 to 4.22: the beam at one frequency
     └── PlateView                  Configuration | Actuation | Sensing
         ├── PlateConfigurationView Parameters | Schematic
         │   ├── PlateSchematicView  Figure 5.1
@@ -280,6 +286,10 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/beam/beamActiveControlView.py` | The Active Control tab: Acoustic Radiation and Side View |
 | | `src/activeControlBeamPlate/ui/beam/beamAcousticRadiationView.py` | The Acoustic Radiation tab: its Beam popup; works out only once shown |
 | | `src/activeControlBeamPlate/ui/beam/beamActiveControlBox.py` | Its group: efficiencies, power, velocity, volume displacements (Figures 4.2-4.6), two by two or stacked |
+| | `src/activeControlBeamPlate/ui/beam/beamSideView.py` | The Side View tab: its Beam, Frequency and Thesis Example popups; works out only once shown |
+| | `src/activeControlBeamPlate/ui/beam/beamSideViewBox.py` | Its group: the table of levels, the pressure and the deflection (Figures 4.17-4.22) |
+| | `src/activeControlBeamPlate/ui/widgets/polarPressureView.py` | Levels over a quarter circle above a baffled beam, drawn with its ends, with a cursor |
+| | `src/activeControlBeamPlate/ui/widgets/responsiveGrid.py` | Widgets two by two when there is room, one above another when not |
 | | `src/activeControlBeamPlate/ui/beam/beamPvdfOutputBox.py` | Its Sensor Output group: the two films' voltages (Figure 3.9) and the volume displacement they read (Figure 3.12) |
 | | `src/activeControlBeamPlate/ui/widgets/lineChartView.py` | A line graph of one to three curves, on a log or a linear scale, in the window's colours (QtCharts) |
 | | `src/activeControlBeamPlate/ui/widgets/chartCursor.py` | Its cursor: a line, a dot on each curve and a label with the values |
@@ -304,6 +314,7 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/models/beamActuation.py` | `BeamActuation` and `Excitation`: how the beam is driven |
 | | `src/activeControlBeamPlate/models/shapedSensor.py` | `SensorBeam` and `ShapedSensorChoice`: the beam and odd mode the Shaped PVDF Sensor tab shows |
 | | `src/activeControlBeamPlate/models/activeControl.py` | `ControlBeam` and `ActiveControlChoice`: which beam Acoustic Radiation shows |
+| | `src/activeControlBeamPlate/models/sideView.py` | `ThesisExample`, the six examples, and `SideViewChoice`: the beam and frequency Side View shows |
 | | `src/activeControlBeamPlate/models/pvdfOutput.py` | `OutputBeam`, `SignalMethod`, `PvdfOutputChoice`, `Table32` and `Table34`: what the PVDF Sensor Output tab compares |
 | | `src/activeControlBeamPlate/services/beamActuationService.py` | Checks the actuation (band, voltage, a symmetric actuator on the sensor), and saves and loads it |
 | | `src/activeControlBeamPlate/services/acpaModel.py` | The A.C.P.A. model: eq. 2.29 assembled and solved with polynomials; the derivation is in its docstring |
@@ -311,8 +322,9 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/services/beamSensingService.py` | The sensor's voltage and its axial and transverse parts over the band |
 | | `src/activeControlBeamPlate/services/shapedSensorService.py` | The volume displacement sensor's shape and the modes' strains (section 3.2), and the tab's saved choices |
 | | `src/activeControlBeamPlate/services/thesisBeams.py` | Table 3.2's and Table 3.4's beams, layer by layer, driven by either actuator or bare |
-| | `src/activeControlBeamPlate/services/radiationService.py` | The power a baffled beam radiates, its radiation efficiency and mean square velocity (section 4.2) |
+| | `src/activeControlBeamPlate/services/radiationService.py` | The power a baffled beam radiates, the pressure it radiates in its own plane, its radiation efficiency and mean square velocity (section 4.2) |
 | | `src/activeControlBeamPlate/services/activeControlService.py` | Volume displacement control (eq. 4.19) and Figures 4.2-4.6's curves |
+| | `src/activeControlBeamPlate/services/sideViewService.py` | One frequency before and after control: the deflection, the far-field pressure and the levels (section 4.5) |
 | | `src/activeControlBeamPlate/services/pvdfOutputService.py` | Two shaped films' voltages on one beam, by eq. 3.14 and eq. 3.10, and the volume displacement (sections 3.3.2 and 3.4) |
 | | `src/activeControlBeamPlate/services/beamResponseWorker.py` | Runs either off the interface thread |
 | | `src/activeControlBeamPlate/services/beamMaterialsService.py` | Checks the beam materials, and saves and loads them |
