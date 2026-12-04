@@ -17,10 +17,9 @@ Under each structure is a second row of tabs, marked the same way:
 | **Configuration** | The structure itself, in two tabs of its own: **Parameters**, its geometry, materials and boundary conditions, and **Schematic**, the thesis's drawing of it, to look up what a symbol means |
 | **Actuation** | How the structure is driven |
 | **Sensing** | How its response is measured |
-| **Active Control** | Beam only: how its vibration is controlled with its actuators and sensors |
+| **Active Control** | Beam only: how its sound is controlled through its volume displacement |
 
-A page with no content yet says so - Beam > Active Control, Plate > Actuation and Plate >
-Sensing, for now. As the thesis's configurations are added, more pages may carry a further row
+A page with no content yet says so - Plate > Actuation and Plate > Sensing, for now. As the thesis's configurations are added, more pages may carry a further row
 of tabs of their own, as Configuration does. Reading down the rows of open
 tabs tells you where you are: the structure, then the part of the study, then the detail.
 
@@ -393,6 +392,9 @@ Table 3.4's beam resonates at 28, 182, 510 and 996 Hz, where Figure 3.12 peaks (
 times the figure's at every frequency - 8.5×10⁻¹¹ against 8×10⁻¹² m³ per volt at 330 Hz, for
 instance. A constant factor like that is a scale outside the model, such as how the primary
 voltage was taken; the thesis does not say, so compare shapes and frequencies, not levels.
+Figure 4.8, from the same beam and model, agrees with the app's radiated power within about a
+factor of two (see Active Control) - a tenfold error in the volume displacement would show
+there a hundredfold - so the factor looks to be Figure 3.12's own.
 
 ### Levels
 
@@ -403,6 +405,48 @@ higher; the thesis does not give the scale it used, so compare shapes and freque
 levels.
 
 The choices of beam and signal are kept for the next time. Both graphs have a cursor.
+
+## Active control of the volume displacement
+
+**Beam > Active Control** is chapter 4: a secondary actuator cancels the beam's volume
+displacement while a primary one excites it, and the sound the beam radiates is compared before
+and after. **Beam** chooses one of the thesis's two controlled beams:
+
+- **Table 3.2, Simply Supported (Figures 4.2 and 4.3)** - the beam of Figure 3.7;
+- **Table 3.4, Clamped-Free (Figures 4.7 and 4.8)** - the beam of Figure 3.11. Set **End** on
+  Actuation to **1600 Hz** for the figures' band.
+
+Only the frequency band and the polynomial terms on Actuation are used: the beams are the
+thesis's own, and the primary actuator always gets 1 V. The graphs are worked out the first
+time the tab is shown - a few seconds' work - and again when the band, the terms or the beam
+change.
+
+**Modal Radiation Efficiencies** (upper graph, Figures 4.2 and 4.7) shows, for each of the
+first five bending modes, how well it radiates sound: the power it radiates over what a piston
+of the beam's size moving as fast would radiate (equation 4.14), against k₀Lₓ, the beam's
+length measured in acoustic wavenumbers, on log scales. A mode with a volume displacement rises
+as (k₀Lₓ)², like a monopole, 6 dB per octave; one without rises faster, 12 dB per octave, like a
+dipole. Volume displacement control only reaches the first kind. On the simply supported beam
+the odd modes are monopoles and the even ones dipoles, so control works at low frequency, up to
+where the curves cross, near k₀Lₓ = 1.4 (section 4.4.1); on the clamped-free beam all the modes
+are monopoles.
+
+**Radiated Power Before and After Control** (lower graph, Figures 4.3 and 4.8) is the sound
+power the beam radiates into the half-space above it (equation 4.6), in W for 1 V on the
+primary actuator - before control, and with the secondary actuator at the voltage that cancels
+the volume displacement (equation 4.19). The cursor gives both and the reduction in dB. The
+monopole modes' peaks go; the dipole ones stay, and a mode the primary barely excited can stand
+out after (mode 4, near 1340 Hz, on the simply supported beam). Where the secondary actuator
+can hardly change the volume displacement, it needs a large voltage and control fails - near
+600 Hz on the clamped-free beam.
+
+The beam is taken as set in an infinite baffle, radiating into air at 20 °C, 1.21 kg/m³ and
+343 m/s; the thesis does not give the air it used. With these, the app gives Figures 4.2 and
+4.7's efficiencies within about 15 %, Figure 4.3's power between the peaks within about 20 %,
+and Figure 4.8's within about a factor of two. The peaks' heights depend on how finely the band
+is sampled, as for Figure 2.8.
+
+The choice of beam is kept for the next time.
 
 ## The plate
 

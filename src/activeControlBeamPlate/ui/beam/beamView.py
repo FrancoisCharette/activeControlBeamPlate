@@ -33,6 +33,8 @@ class BeamView(TabbedView):
         # Parameters describes it, so it follows that tab as it is typed.
         # Sensing shows the sensor's response to the same beam and actuation.
         self.actuationView.inputsChanged.connect(self.sensingView.setInputs)
+        # Active Control works its beams out over the band and terms set on Actuation.
+        self.actuationView.inputsChanged.connect(self.activeControlView.setInputs)
         parameters = self.configurationView.parametersView
         self.actuationView.setGeometry(parameters.geometry())
         self.actuationView.setMaterials(parameters.materials())

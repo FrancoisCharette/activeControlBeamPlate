@@ -40,34 +40,15 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from activeControlBeamPlate.models.beamActuation import BeamActuation
-from activeControlBeamPlate.models.beamGeometry import BeamGeometry
-from activeControlBeamPlate.models.beamMaterials import BeamMaterials
-from activeControlBeamPlate.models.beamSupports import BeamSupports
-from activeControlBeamPlate.models.pvdfOutput import (
-    OutputBeam,
-    PvdfOutputChoice,
-    SignalMethod,
-    Table32,
-    Table34,
-)
+from activeControlBeamPlate.models.pvdfOutput import OutputBeam, PvdfOutputChoice, SignalMethod
 from activeControlBeamPlate.services import beamActuationService, settingsService
-from activeControlBeamPlate.services.acpaModel import AcpaModel, Drive, Layer, millimetre
-from activeControlBeamPlate.services.beamEndConditions import EndCondition, withCondition
+from activeControlBeamPlate.services.acpaModel import AcpaModel, millimetre
 from activeControlBeamPlate.services.beamResponseService import BeamInputs, bandFrequencies
 from activeControlBeamPlate.services.shapedSensorService import SensorShape, designShape
+from activeControlBeamPlate.services.thesisBeams import Film, table32Beam, table34Beam
 
 logger = logging.getLogger(__name__)
 settingsGroup = "beam/pvdfOutput"
-
-
-@dataclass(frozen=True)
-class Film:
-    """The PVDF film the sensors are cut from."""
-
-    thickness: float  # m
-    ezx: float  # N/(V·m)
-    permittivity: float  # F/m
-    halfWidth: float | None = None  # m, where widest; half the beam's width when None
 
 
 @dataclass(frozen=True)
@@ -102,73 +83,17 @@ class PvdfOutput:
 
 
 def table32Models(axialTerms: int, transverseTerms: int) -> tuple[AcpaModel, AcpaModel, Film]:
-    """Table 3.2's beam with its actuators and without, pinned and on a roller (Figure 3.7)."""
-    table = Table32()
-    mm = millimetre
-    length, width, thickness = table.beamLength * mm, table.width * mm, table.beamThickness * mm
-    supports = heldBy(table, EndCondition.pinned, EndCondition.roller)
-    offset = (thickness + table.actuatorThickness * mm) / 2
-    beam = Layer(-length / 2, length / 2, thickness, 0.0, table.beamDensity,
-                 table.beamYoungsModulus)
-
-    def actuator(position: float) -> Layer:
-        half = table.actuatorLength / 2
-        return Layer((position - half) * mm, (position + half) * mm,
-                     table.actuatorThickness * mm, offset, table.actuatorDensity,
-                     table.actuatorYoungsModulus)
-
-    primary = actuator(table.primaryPosition)
-    drive = Drive(primary.start, primary.end, offset, table.actuatorEzx, 1.0 + 0.0j)
-    withActuators = AcpaModel.fromParts(
-        length, width, [beam, primary, actuator(table.secondaryPosition)], [drive], supports,
-        axialTerms, transverseTerms,
-    )
-    alone = AcpaModel.fromParts(length, width, [beam], [], supports, axialTerms,
-                                transverseTerms)
-    film = Film(table.filmThickness * mm, table.filmEzx, table.filmPermittivity)
-    return withActuators, alone, film
+    """Table 3.2's beam, its primary actuator driven, and the same beam alone (Figure 3.7)."""
+    beam = table32Beam()
+    return (beam.drivenBy(beam.primary, axialTerms, transverseTerms),
+            beam.alone(axialTerms, transverseTerms), beam.film)
 
 
 def table34Models(axialTerms: int, transverseTerms: int) -> tuple[AcpaModel, AcpaModel, Film]:
-    """Table 3.4's beam with its actuators and without, clamped at x = -L/2 (Figure 3.11)."""
-    table = Table34()
-    mm = millimetre
-    length, width, thickness = table.beamLength * mm, table.width * mm, table.beamThickness * mm
-    supports = heldBy(table, EndCondition.clamped, EndCondition.free)
-    offset = (thickness + table.actuatorThickness * mm) / 2
-    elements = 2 * table.elementWidth * mm  # side by side on each face
-    beam = Layer(-length / 2, length / 2, thickness, 0.0, table.beamDensity,
-                 table.beamYoungsModulus)
-
-    def actuator(position: float) -> list[Layer]:
-        """Its elements on the upper face and, facing them, on the lower one."""
-        half = table.actuatorLength / 2
-        return [Layer((position - half) * mm, (position + half) * mm, table.actuatorThickness * mm,
-                      side * offset, table.actuatorDensity, table.actuatorYoungsModulus, elements)
-                for side in (1, -1)]
-
-    primary = actuator(table.primaryPosition)
-    # The faces driven 180° apart: their axial pushes cancel and their bending adds.
-    drives = [Drive(layer.start, layer.end, layer.offset, table.actuatorEzx, voltage, elements)
-              for layer, voltage in zip(primary, (1.0 + 0.0j, -1.0 + 0.0j), strict=True)]
-    withActuators = AcpaModel.fromParts(
-        length, width, [beam, *primary, *actuator(table.secondaryPosition)], drives, supports,
-        axialTerms, transverseTerms,
-    )
-    alone = AcpaModel.fromParts(length, width, [beam], [], supports, axialTerms,
-                                transverseTerms)
-    film = Film(table.filmThickness * mm, table.filmEzx, table.filmPermittivity, width / 4)
-    return withActuators, alone, film
-
-
-def heldBy(table: Table32 | Table34, left: EndCondition, right: EndCondition) -> BeamSupports:
-    """The recommended end springs, reckoned for a beam like the table's."""
-    geometry = replace(BeamGeometry(), beamLength=table.beamLength, width=table.width,
-                       beamThickness=table.beamThickness)
-    materials = replace(BeamMaterials(), beamDensity=table.beamDensity,
-                        beamYoungsModulus=table.beamYoungsModulus)
-    supports = withCondition(BeamSupports(), "left", left, geometry, materials)
-    return withCondition(supports, "right", right, geometry, materials)
+    """Table 3.4's beam, its primary actuator driven, and the same beam alone (Figure 3.11)."""
+    beam = table34Beam()
+    return (beam.drivenBy(beam.primary, axialTerms, transverseTerms),
+            beam.alone(axialTerms, transverseTerms), beam.film)
 
 
 def configuredModels(inputs: BeamInputs) -> tuple[AcpaModel, AcpaModel, Film]:

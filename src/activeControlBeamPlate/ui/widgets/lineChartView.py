@@ -1,4 +1,4 @@
-"""A line graph, its vertical axis logarithmic or linear, in the window's own colours.
+"""A line graph, its axes logarithmic or linear, in the window's own colours.
 
 Logarithmic for responses over a frequency band, which span many decades -
 the thesis plots them this way (Figures 2.8 and 2.12); linear for shapes
@@ -47,10 +47,16 @@ from activeControlBeamPlate.ui.widgets.tabStyling import blend
 
 # The most decades the vertical axis spans below the curves' highest point.
 maximumDecades = 8
-# The second and third curves' colours, (light page, dark page): orange and aqua,
-# apart from the accent and each other for colour-blind readers in both themes.
-otherColours = (("#eb6834", "#d95926"), ("#1baf7a", "#199e70"))
-lineStyles = (Qt.PenStyle.SolidLine, Qt.PenStyle.DotLine, Qt.PenStyle.DashLine)
+# The colours after the accent's, (light page, dark page): orange, aqua, yellow and
+# magenta, each apart from the one before it for colour-blind readers in both themes.
+otherColours = (
+    ("#eb6834", "#d95926"), ("#1baf7a", "#199e70"), ("#eda100", "#c98500"),
+    ("#e87ba4", "#d55181"),
+)
+lineStyles = (
+    Qt.PenStyle.SolidLine, Qt.PenStyle.DotLine, Qt.PenStyle.DashLine, Qt.PenStyle.DashDotLine,
+    Qt.PenStyle.DashDotDotLine,
+)
 maximumCurves = 1 + len(otherColours)
 
 
@@ -90,11 +96,15 @@ class LineChartView(QChartView):
         curveNames: Sequence[str] = ("",),
         logarithmic: bool = True,
         title: str = "",
+        logarithmicX: bool = False,
+        decades: int = maximumDecades,
         parent: QWidget | None = None,
     ) -> None:
         """`readout(x, y1, y2, ...)` labels the cursor; `curveNames` are the legend's.
 
-        Axis titles and `title` may hold HTML, for sub- and superscripts.
+        `logarithmic` is the vertical axis's scale, `logarithmicX` the horizontal one's
+        (Figure 4.2's non-dimensional frequency); `decades` the most a logarithmic
+        vertical axis spans. Axis titles and `title` may hold HTML, for sub- and superscripts.
         """
         if not 1 <= len(curveNames) <= maximumCurves:
             raise ValueError(f"A graph draws 1 to {maximumCurves} curves.")
@@ -111,10 +121,19 @@ class LineChartView(QChartView):
         self.setMinimumHeight(320)
         self.setStyleSheet("background: transparent;")
 
-        self.xAxis = QValueAxis()
+        self.logarithmicX = logarithmicX
+        self.decades = decades
+        self.xAxis: QAbstractAxis
+        if logarithmicX:
+            self.xAxis = QLogValueAxis()
+            self.xAxis.setBase(10.0)
+            self.xAxis.setLabelFormat("%g")
+            self.xAxis.setMinorTickCount(8)
+        else:
+            self.xAxis = QValueAxis()
+            self.xAxis.setLabelFormat("%.0f")
+            self.xAxis.setTickCount(9)
         self.xAxis.setTitleText(xTitle)
-        self.xAxis.setLabelFormat("%.0f")
-        self.xAxis.setTickCount(9)
         self.logarithmic = logarithmic
         self.yAxis: QAbstractAxis
         if logarithmic:
@@ -170,14 +189,20 @@ class LineChartView(QChartView):
             series.replaceNp(x, row)
         self.xValues, self.yValues = x, rows
         self.cursor.hide()  # it marked points of the curves just replaced
-        start, end = float(x[0]), float(x[-1]) if x[-1] > x[0] else float(x[0]) + 1.0
-        self.xAxis.setRange(start, end)
-        # Ticks on round numbers - 0, 400, 800 - whatever the band starts at.
-        self.xAxis.setTickType(QValueAxis.TickType.TicksDynamic)
-        self.xAxis.setTickAnchor(0.0)
-        xStep = niceStep((end - start) / 8)
-        self.xAxis.setTickInterval(xStep)
-        self.xAxis.setLabelFormat(labelFormatFor(xStep))
+        if self.logarithmicX:
+            # From a whole decade, as Figure 4.2 is drawn, to the curves' end: a decade
+            # rounded up past it would be mostly empty.
+            low, high = float(x[x > 0].min()), float(x.max())
+            self.xAxis.setRange(10.0 ** math.floor(math.log10(low)), high)
+        else:
+            start, end = float(x[0]), float(x[-1]) if x[-1] > x[0] else float(x[0]) + 1.0
+            self.xAxis.setRange(start, end)
+            # Ticks on round numbers - 0, 400, 800 - whatever the band starts at.
+            self.xAxis.setTickType(QValueAxis.TickType.TicksDynamic)
+            self.xAxis.setTickAnchor(0.0)
+            xStep = niceStep((end - start) / 8)
+            self.xAxis.setTickInterval(xStep)
+            self.xAxis.setLabelFormat(labelFormatFor(xStep))
         if self.logarithmic:
             self.setLogRange(rows)
         else:
@@ -188,7 +213,7 @@ class LineChartView(QChartView):
         # than Figure 2.8 shows: near 0 Hz the velocity falls towards nothing,
         # and following it down would squash the resonances into a strip.
         highDecade = math.ceil(math.log10(float(rows.max())))
-        lowDecade = max(math.floor(math.log10(float(rows.min()))), highDecade - maximumDecades)
+        lowDecade = max(math.floor(math.log10(float(rows.min()))), highDecade - self.decades)
         self.yAxis.setRange(10.0**lowDecade, 10.0 ** max(highDecade, lowDecade + 1))
 
     def setLinearRange(self, rows: np.ndarray) -> None:

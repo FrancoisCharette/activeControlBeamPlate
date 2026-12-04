@@ -1,0 +1,127 @@
+"""Optimal control of a beam's volume displacement, and the sound it radiates (chapter 4).
+
+The primary actuator excites the beam with 1 V; the secondary one is given
+the voltage that cancels the volume displacement sensor's signal, eq. 4.19.
+That sensor is the film shaped for the beam with its actuators, read by
+eq. 4.18 - which, as eq. 3.14, is the volume displacement itself - so the
+secondary's voltage is the one that cancels the volume displacement:
+
+    Δφ^a2 = -Δφ^a1 D^a1 / D^a2,
+
+D^a being the volume displacement each actuator gives on its own (eq. 3.9).
+Where D^a2 is small the secondary has no authority and its voltage soars.
+
+Two of the thesis's results are worked out for the beam chosen:
+
+- each bending mode's radiation efficiency over the non-dimensional frequency
+  k₀L_x, Figures 4.2 and 4.7 - monopole modes rise as (k₀L_x)², multipole ones
+  faster, and volume displacement control can only reach the first kind;
+- the power the beam radiates over the band, before and after control,
+  Figures 4.3 and 4.8 (radiationService).
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from dataclasses import dataclass, replace
+
+import numpy as np
+
+from activeControlBeamPlate.models.activeControl import ActiveControlChoice, ControlBeam
+from activeControlBeamPlate.services import beamActuationService, settingsService
+from activeControlBeamPlate.services.beamResponseService import BeamInputs, bandFrequencies
+from activeControlBeamPlate.services.radiationService import Air, Radiator
+from activeControlBeamPlate.services.thesisBeams import ThesisBeam, table32Beam, table34Beam
+
+logger = logging.getLogger(__name__)
+settingsGroup = "beam/activeControl"
+modeCount = 5  # Figures 4.2 and 4.7 draw the first five
+nondimensionalPoints = 241
+lowestNondimensional = 0.1
+highestNondimensional = 10.0  # at least; more when the band reaches further
+
+
+@dataclass(frozen=True)
+class ActiveControl:
+    frequencies: np.ndarray  # Hz
+    powerBefore: np.ndarray  # W, the primary alone at 1 V
+    powerAfter: np.ndarray  # W, with the secondary at its optimal voltage
+    secondaryVoltage: np.ndarray  # complex V, eq. 4.19, for 1 V on the primary
+    nondimensional: np.ndarray  # k₀L_x
+    modalEfficiencies: np.ndarray  # one row per mode, over k₀L_x (eq. 4.14)
+    modeFrequencies: np.ndarray  # Hz, of the modes drawn
+    seconds: float
+    leftOutZero: bool
+
+    def isFinite(self) -> bool:
+        return all(np.all(np.isfinite(values)) for values in (
+            self.powerBefore, self.powerAfter, self.modalEfficiencies))
+
+
+def beamFor(choice: ControlBeam) -> ThesisBeam:
+    return table32Beam() if choice is ControlBeam.table32 else table34Beam()
+
+
+def computeActiveControl(choice: ControlBeam, inputs: BeamInputs, air: Air = Air()
+                         ) -> ActiveControl:
+    """Figures 4.2 and 4.3 (or 4.7 and 4.8) for the beam chosen, over the band on Actuation."""
+    started = time.perf_counter()
+    actuation = inputs.actuation
+    terms = (actuation.axialTerms, actuation.transverseTerms)
+    beam = beamFor(choice)
+    primary = beam.drivenBy(beam.primary, *terms)
+    secondary = beam.drivenBy(beam.secondary, *terms)
+    frequencies = bandFrequencies(actuation)
+    leftOutZero = bool(frequencies.size and frequencies[0] <= 0)
+    frequencies = frequencies[frequencies > 0]
+
+    # Eq. 4.3: k₀ = ω / c₀, here as k₀L_x.
+    toNondimensional = 2 * np.pi * primary.length / air.soundSpeed
+    top = max(highestNondimensional, float(frequencies.max()) * toNondimensional
+              if frequencies.size else highestNondimensional)
+    nondimensional = np.geomspace(lowestNondimensional, top, nondimensionalPoints)
+    modalFrequencies = nondimensional / toNondimensional
+    radiator = Radiator(primary, float(modalFrequencies.max()), air)
+
+    # Figure 4.2: each mode moving alone, at the same amplitude at every frequency.
+    modeFrequencies, modes, _ = primary.transverseModes()
+    count = min(modeCount, modes.shape[1])
+    efficiencies = np.array([
+        radiator.efficiency(modalFrequencies, np.tile(modes[:, n], (modalFrequencies.size, 1)))
+        for n in range(count)
+    ])
+
+    # Figure 4.3: the beam driven by the primary, and with the secondary cancelling D.
+    P = primary.axialTerms
+    fromPrimary = primary.coefficients(frequencies)[:, P:]
+    fromSecondary = secondary.coefficients(frequencies)[:, P:]
+    integral = primary.transverseIntegral()
+    voltage = -(fromPrimary @ integral) / (fromSecondary @ integral)  # eq. 4.19
+    before, after = radiator.powers(
+        frequencies, [fromPrimary, fromPrimary + voltage[:, None] * fromSecondary])
+    return ActiveControl(frequencies, before, after, voltage, nondimensional, efficiencies,
+                         modeFrequencies[:count], time.perf_counter() - started, leftOutZero)
+
+
+def problemsWith(inputs: BeamInputs) -> list[str]:
+    """What stops the curves: only the band and terms on Actuation are used."""
+    driven = replace(inputs.actuation, voltageAmplitude=1.0)
+    return [problem for problem in beamActuationService.problemsWith(driven, inputs.geometry)
+            if "symmetric" not in problem.lower()]
+
+
+def loadChoice() -> ActiveControlChoice:
+    """The beam last shown, the default if missing or unreadable."""
+    value = settingsService.openSettings().value(f"{settingsGroup}/beam")
+    if value is None:
+        return ActiveControlChoice()
+    try:
+        return ActiveControlChoice(ControlBeam(str(value)))
+    except ValueError:
+        logger.warning("Ignoring unknown saved control beam: %r", value)
+        return ActiveControlChoice()
+
+
+def saveChoice(choice: ActiveControlChoice) -> None:
+    settingsService.writeValue(f"{settingsGroup}/beam", choice.beam.value)
