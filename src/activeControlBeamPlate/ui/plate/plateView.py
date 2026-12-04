@@ -1,14 +1,16 @@
-"""The Plate tab: a second-level tab control with the three parts of a plate study.
+"""The Plate tab: a second-level tab control with the four parts of a plate study.
 
 Configuration describes the plate itself, in a Parameters tab and a Schematic
-tab; Actuation is how it is driven, and Sensing how its response is
-measured. Each is a view of its own in this folder.
+tab; Actuation is how it is driven, Sensing how its response is measured,
+and Active Control how its sound is controlled. Each is a view of its own in
+this folder.
 """
 
 from __future__ import annotations
 
 from PySide6.QtWidgets import QWidget
 
+from activeControlBeamPlate.ui.plate.plateActiveControlView import PlateActiveControlView
 from activeControlBeamPlate.ui.plate.plateActuationView import PlateActuationView
 from activeControlBeamPlate.ui.plate.plateConfigurationView import PlateConfigurationView
 from activeControlBeamPlate.ui.plate.plateSensingView import PlateSensingView
@@ -21,6 +23,8 @@ class PlateView(TabbedView):
         self.configurationView = PlateConfigurationView()
         self.actuationView = PlateActuationView()
         self.sensingView = PlateSensingView()
+        self.activeControlView = PlateActiveControlView()
         self.addPage("Configuration", self.configurationView)
         self.addPage("Actuation", self.actuationView)
         self.addPage("Sensing", self.sensingView)
+        self.addPage("Active Control", self.activeControlView)

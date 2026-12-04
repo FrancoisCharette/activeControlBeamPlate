@@ -1,5 +1,5 @@
 """Tests for the tabs under Beam and Plate: Configuration (Parameters, Schematic),
-Actuation and Sensing."""
+Actuation, Sensing and Active Control."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from activeControlBeamPlate.ui.beam.beamParametersView import BeamParametersView
 from activeControlBeamPlate.ui.beam.beamSchematicView import BeamSchematicView
 from activeControlBeamPlate.ui.beam.beamSensingView import BeamSensingView
 from activeControlBeamPlate.ui.beam.beamView import BeamView
+from activeControlBeamPlate.ui.plate.plateActiveControlView import PlateActiveControlView
 from activeControlBeamPlate.ui.plate.plateActuationView import PlateActuationView
 from activeControlBeamPlate.ui.plate.plateConfigurationView import PlateConfigurationView
 from activeControlBeamPlate.ui.plate.plateParametersView import PlateParametersView
@@ -31,24 +32,22 @@ structures = [
     ),
     pytest.param(
         PlateView, "plate",
-        (PlateConfigurationView, PlateActuationView, PlateSensingView), id="plate",
+        (PlateConfigurationView, PlateActuationView, PlateSensingView, PlateActiveControlView),
+        id="plate",
     ),
 ]
 
 
 @pytest.mark.parametrize(("viewClass", "name", "pageClasses"), structures)
-def testItHasConfigurationActuationAndSensingInThatOrder(
+def testItHasConfigurationActuationSensingAndActiveControlInThatOrder(
     qtbot, viewClass, name: str, pageClasses
 ) -> None:
-    """And, under Beam, Active Control after them."""
     view = viewClass()
     qtbot.addWidget(view)
 
-    pages = [view.configurationView, view.actuationView, view.sensingView]
-    titles = ["Configuration", "Actuation", "Sensing"]
-    if viewClass is BeamView:
-        pages.append(view.activeControlView)
-        titles.append("Active Control")
+    pages = [view.configurationView, view.actuationView, view.sensingView,
+             view.activeControlView]
+    titles = ["Configuration", "Actuation", "Sensing", "Active Control"]
     assert view.pageTitles() == titles
     assert [view.tabs.widget(index) for index in range(len(pages))] == pages
     assert [type(page) for page in pages] == list(pageClasses)
@@ -69,12 +68,14 @@ def testItsTabControlIsHighlighted(qtbot, viewClass, name: str, pageClasses) -> 
 def testThePagesStillToComeSayTheyAreEmptyAndCanTakeChildTabs(
     qtbot, viewClass, name: str, pageClasses
 ) -> None:
-    """Actuation and Sensing under Plate - the beam's tabs have their own tests."""
+    """Actuation, Sensing and Active Control under Plate - the beam's have their own tests."""
     view = viewClass()
     qtbot.addWidget(view)
     view.show()
 
-    pending = [] if viewClass is BeamView else [view.actuationView, view.sensingView]
+    pending = [] if viewClass is BeamView else [
+        view.actuationView, view.sensingView, view.activeControlView
+    ]
     for page in pending:
         view.tabs.setCurrentWidget(page)
         assert isinstance(page, TabbedView)

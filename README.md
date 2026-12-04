@@ -8,8 +8,8 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
 ## What it does today
 
 - A **Beam** tab and a **Plate** tab — the most basic parameter, so it is chosen first.
-- Under each, a second row of tabs: **Configuration**, **Actuation** and **Sensing**, and under
-  Beam a fourth, **Active Control**, with two tabs of its own: **Acoustic Radiation** and
+- Under each, a second row of tabs: **Configuration**, **Actuation**, **Sensing** and
+  **Active Control**. Beam's Active Control has two tabs of its own: **Acoustic Radiation** and
   **Side View**.
 - Under each Configuration, a third row: **Parameters**, then **Schematic** for reference.
 - **Beam > Configuration > Schematic** shows Figure 2.1 of the thesis, the beam with its
@@ -92,7 +92,8 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   1.2 m above it, drawn as the thesis draws it between its two baffles, and its transverse
   deflection. Any frequency from 1 Hz to 5 kHz on either controlled beam, or one of the thesis's
   six examples from a popup.
-- Plate > Actuation and Plate > Sensing have no content yet, and each says so.
+- Plate > Actuation, Plate > Sensing and Plate > Active Control have no content yet, and each
+  says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
 - Every tab control, at any depth, is highlighted the way 26wagerBook's are: the tabs share the
@@ -187,12 +188,13 @@ MainWindow
     │   └── BeamActiveControlView  Acoustic Radiation | Side View
     │       ├── BeamAcousticRadiationView  Figures 4.2 to 4.6: radiation, before and after control
     │       └── BeamSideView               Figures 4.17 to 4.22: the beam at one frequency
-    └── PlateView                  Configuration | Actuation | Sensing
+    └── PlateView                  Configuration | Actuation | Sensing | Active Control
         ├── PlateConfigurationView Parameters | Schematic
         │   ├── PlateSchematicView  Figure 5.1
         │   └── PlateParametersView Table 5.1 and the edge springs
         ├── PlateActuationView     empty for now
-        └── PlateSensingView       empty for now
+        ├── PlateSensingView       empty for now
+        └── PlateActiveControlView empty for now
 ```
 
 Every view under Beam and Plate is a `TabbedView` with its own file in `ui/beam/` or
@@ -273,7 +275,7 @@ A test fails if the drawing was changed and the icon not redrawn.
 | UI | `src/activeControlBeamPlate/ui/mainWindow.py` | Menus, status bar, hosts the Beam / Plate switch |
 | | `src/activeControlBeamPlate/ui/structureTabsView.py` | The Beam / Plate switch |
 | | `src/activeControlBeamPlate/ui/beam/` | The Beam tab and its Configuration, Actuation, Sensing and Active Control tabs |
-| | `src/activeControlBeamPlate/ui/plate/` | The Plate tab and its Configuration, Actuation and Sensing tabs |
+| | `src/activeControlBeamPlate/ui/plate/` | The Plate tab and its Configuration, Actuation, Sensing and Active Control tabs |
 | | `src/activeControlBeamPlate/ui/widgets/tabbedView.py` | `TabbedView`, the building block described above |
 | | `src/activeControlBeamPlate/ui/widgets/fullWidthTabWidget.py` | The highlighted tab control every level uses |
 | | `src/activeControlBeamPlate/ui/widgets/tabStyling.py`, `ui/tabTheme.py` | How the open tab is marked, and the accent colours |
