@@ -1,4 +1,4 @@
-"""Tests for volume displacement control and the sound it changes (Figures 4.2, 4.3, 4.7, 4.8)."""
+"""Tests for volume displacement control and the sound it changes (Figures 4.2-4.5, 4.7-4.10)."""
 
 from __future__ import annotations
 
@@ -153,3 +153,54 @@ def testTheChoiceIsKept() -> None:
 
 def testItStartsOnFigures42And43() -> None:
     assert activeControlService.loadChoice() == ActiveControlChoice(ControlBeam.table32)
+
+
+def valuesAt(control, values: np.ndarray, frequency: float) -> float:
+    return float(values[np.argmin(np.abs(control.frequencies - frequency))])
+
+
+def testTheRadiationEfficiencyIsThatOfFigure44(simplySupported) -> None:
+    """Read off Figure 4.4: control turns the monopole's slope into a dipole's below 250 Hz."""
+    before = [valuesAt(simplySupported, simplySupported.efficiencyBefore, f)
+              for f in (16, 100, 250, 1000)]
+    after = [valuesAt(simplySupported, simplySupported.efficiencyAfter, f)
+             for f in (20, 100, 1100)]
+
+    assert before == pytest.approx([4e-5, 1.5e-3, 5e-4, 2e-2], rel=0.2)
+    assert after == pytest.approx([1e-8, 8e-6, 3e-3], rel=0.3)
+    low = slice(19, 59)  # 20 to 60 Hz
+    beforeSlope, afterSlope = (
+        np.polyfit(np.log(simplySupported.frequencies[low]), np.log(values[low]), 1)[0]
+        for values in (simplySupported.efficiencyBefore, simplySupported.efficiencyAfter))
+    assert beforeSlope == pytest.approx(2.0, abs=0.15)  # 6 dB per octave
+    assert afterSlope == pytest.approx(4.0, abs=0.15)  # 12 dB per octave
+
+
+def testTheMeanSquareVelocityIsThatOfFigure45(simplySupported) -> None:
+    """In (m/s)² for 1 V on the primary, read off Figure 4.5 between the peaks."""
+    before = [valuesAt(simplySupported, simplySupported.velocityBefore, f) for f in (500, 1200)]
+    after = [valuesAt(simplySupported, simplySupported.velocityAfter, f) for f in (700, 2000)]
+
+    assert before == pytest.approx([3.5e-9, 1.8e-9], rel=0.2)
+    assert after == pytest.approx([1.3e-9, 7e-9], rel=0.2)
+
+
+def testTheEfficiencyIsThePowerOverThePistonsAtTheSameVelocity(simplySupported) -> None:
+    """Eq. 4.14 ties the three graphs on the right and below together."""
+    beam = table32Beam()
+    area = beam.length * beam.width
+    air = Air()
+
+    piston = air.density * air.soundSpeed * area * simplySupported.velocityAfter
+
+    assert simplySupported.efficiencyAfter == pytest.approx(simplySupported.powerAfter / piston)
+
+
+def testOnTheClampedFreeBeamControlCutsTheEfficiencyAsInFigure49(clampedFree) -> None:
+    """Figure 4.9: by two to five decades below 300 Hz; Figure 4.10: the velocity soars at 600."""
+    before = [valuesAt(clampedFree, clampedFree.efficiencyBefore, f) for f in (10, 40, 300)]
+    after = [valuesAt(clampedFree, clampedFree.efficiencyAfter, f) for f in (100, 300)]
+
+    assert before == pytest.approx([9e-6, 3.5e-4, 5e-3], rel=0.2)
+    assert after == pytest.approx([5e-7, 2e-5], rel=0.3)
+    assert valuesAt(clampedFree, clampedFree.velocityAfter, 600) > 1e-6

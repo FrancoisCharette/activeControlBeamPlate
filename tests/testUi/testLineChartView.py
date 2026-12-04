@@ -42,6 +42,20 @@ def testNoMoreThanEightDecadesAreShown(qtbot) -> None:
     assert chart.yAxis.min() == 1e-12 and chart.yAxis.max() == 1e-4
 
 
+def testDecadesTooCloseForTheirLabelsAreLabelledEveryOtherOne(qtbot) -> None:
+    """Twelve decades in a short graph: Qt would print each label as "..."."""
+    chart = LineChartView("Frequency (Hz)", "Value", decades=12)
+    qtbot.addWidget(chart)
+    chart.resize(500, 320)
+    chart.show()
+    chart.setCurve(np.array([1.0, 2.0]), np.array([1e-16, 1e-4]))
+    qtbot.waitUntil(lambda: chart.yAxis.base() == 100.0)
+
+    chart.resize(500, 1000)
+
+    qtbot.waitUntil(lambda: chart.yAxis.base() == 10.0)
+
+
 def testZerosDoNotBreakTheLogAxis(qtbot) -> None:
     chart = newChart(qtbot)
 

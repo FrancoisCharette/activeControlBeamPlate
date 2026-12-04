@@ -17,8 +17,8 @@ class ControlBeam(Enum):
     @property
     def label(self) -> str:
         return {
-            ControlBeam.table32: "Table 3.2, Simply Supported (Figures 4.2 and 4.3)",
-            ControlBeam.table34: "Table 3.4, Clamped-Free (Figures 4.7 and 4.8)",
+            ControlBeam.table32: "Table 3.2, Simply Supported (Figures 4.2 to 4.5)",
+            ControlBeam.table34: "Table 3.4, Clamped-Free (Figures 4.7 to 4.10)",
         }[self]
 
 

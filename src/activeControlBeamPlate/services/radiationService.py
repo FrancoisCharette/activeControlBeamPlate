@@ -101,12 +101,19 @@ class Radiator:
                 result[part] = scale * (spectrum @ self.weights)
         return results
 
-    def efficiency(self, frequencies: np.ndarray, bending: np.ndarray) -> np.ndarray:
-        """ζ, eq. 4.14: Π / (ρ₀ c₀ L_x L_y ⟨ẇ²⟩), with ⟨ẇ²⟩ of eq. 2.30."""
-        frequencies = np.asarray(frequencies, dtype=float)
-        omega = 2 * np.pi * frequencies
+    def meanSquareVelocity(self, frequencies: np.ndarray, bending: np.ndarray) -> np.ndarray:
+        """⟨ẇ²⟩ in m²/s², eq. 2.30: ω²/(2L_x) ∫|w|² dx, averaged over the beam and in time."""
+        omega = 2 * np.pi * np.asarray(frequencies, dtype=float)
         model = self.model
         spatial = np.einsum("fi,ij,fj->f", bending.conj(), model.gram, bending).real
-        meanSquare = omega**2 / (2 * model.length) * spatial
-        piston = self.air.density * self.air.soundSpeed * model.length * model.width * meanSquare
-        return self.power(frequencies, bending) / piston
+        return omega**2 / (2 * model.length) * spatial
+
+    def efficiencyOf(self, power: np.ndarray, meanSquare: np.ndarray) -> np.ndarray:
+        """ζ, eq. 4.14, from a power already worked out and its mean square velocity."""
+        air, model = self.air, self.model
+        return power / (air.density * air.soundSpeed * model.length * model.width * meanSquare)
+
+    def efficiency(self, frequencies: np.ndarray, bending: np.ndarray) -> np.ndarray:
+        """ζ, eq. 4.14: Π / (ρ₀ c₀ L_x L_y ⟨ẇ²⟩), with ⟨ẇ²⟩ of eq. 2.30."""
+        return self.efficiencyOf(self.power(frequencies, bending),
+                                 self.meanSquareVelocity(frequencies, bending))

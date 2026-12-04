@@ -20,6 +20,11 @@ graph was left drawing a dark theme's grid on a light page.
 Moving the mouse over the plot shows a cursor (ChartCursor) at the x of the
 curves nearest the pointer, labelled with their values by `readout`; it goes
 when the pointer leaves the plot.
+
+A logarithmic vertical axis labels every decade while there is room, and
+every second one when its decades are packed too close for their labels -
+Qt would otherwise print each as "...", as Figure 4.3's twelve did in half a
+tab.
 """
 
 from __future__ import annotations
@@ -38,7 +43,7 @@ from PySide6.QtCharts import (
     QValueAxis,
 )
 from PySide6.QtCore import QEvent, QMargins, QPointF, Qt
-from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPalette, QPen
+from PySide6.QtGui import QColor, QFontMetricsF, QMouseEvent, QPainter, QPalette, QPen
 from PySide6.QtWidgets import QApplication, QWidget
 
 from activeControlBeamPlate.ui.tabTheme import accentFor
@@ -47,6 +52,8 @@ from activeControlBeamPlate.ui.widgets.tabStyling import blend
 
 # The most decades the vertical axis spans below the curves' highest point.
 maximumDecades = 8
+# The least room, in label heights, between a logarithmic axis's labels.
+labelSpacing = 1.4
 # The colours after the accent's, (light page, dark page): orange, aqua, yellow and
 # magenta, each apart from the one before it for colour-blind readers in both themes.
 otherColours = (
@@ -157,6 +164,7 @@ class LineChartView(QChartView):
             series.attachAxis(self.yAxis)
             self.seriesList.append(series)
         self.series = self.seriesList[0]
+        chart.plotAreaChanged.connect(self.fitLogLabels)
         # The curves as drawn, for the cursor to find points on: x, and one row per curve.
         self.xValues = np.empty(0)
         self.yValues = np.empty((len(curveNames), 0))
@@ -215,6 +223,20 @@ class LineChartView(QChartView):
         highDecade = math.ceil(math.log10(float(rows.max())))
         lowDecade = max(math.floor(math.log10(float(rows.min()))), highDecade - self.decades)
         self.yAxis.setRange(10.0**lowDecade, 10.0 ** max(highDecade, lowDecade + 1))
+        self.fitLogLabels()
+
+    def fitLogLabels(self, *_args: object) -> None:
+        """Label every decade if they fit, else every second one (base 100)."""
+        if not self.logarithmic:
+            return
+        decades = math.log10(self.yAxis.max() / self.yAxis.min())
+        height = self.chart().plotArea().height()
+        if decades <= 0 or height <= 0:
+            return
+        lineHeight = QFontMetricsF(self.yAxis.labelsFont()).height()
+        base = 10.0 if height / decades >= labelSpacing * lineHeight else 100.0
+        if self.yAxis.base() != base:
+            self.yAxis.setBase(base)
 
     def setLinearRange(self, rows: np.ndarray) -> None:
         """From a round number below the curves to one above, with ticks on round numbers."""

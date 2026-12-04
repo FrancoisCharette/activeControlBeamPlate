@@ -11,13 +11,18 @@ secondary's voltage is the one that cancels the volume displacement:
 D^a being the volume displacement each actuator gives on its own (eq. 3.9).
 Where D^a2 is small the secondary has no authority and its voltage soars.
 
-Two of the thesis's results are worked out for the beam chosen:
+Four of the thesis's results are worked out for the beam chosen:
 
 - each bending mode's radiation efficiency over the non-dimensional frequency
   k₀L_x, Figures 4.2 and 4.7 - monopole modes rise as (k₀L_x)², multipole ones
   faster, and volume displacement control can only reach the first kind;
 - the power the beam radiates over the band, before and after control,
-  Figures 4.3 and 4.8 (radiationService).
+  Figures 4.3 and 4.8 (radiationService);
+- the beam's radiation efficiency over the band, before and after control,
+  Figures 4.4 and 4.9 - control leaves the multipole modes, which radiate
+  poorly, so at low frequency it falls;
+- its mean square velocity, before and after, Figures 4.5 and 4.10 - where the
+  power falls with it, control has cut the vibration rather than the efficiency.
 """
 
 from __future__ import annotations
@@ -48,6 +53,10 @@ class ActiveControl:
     powerBefore: np.ndarray  # W, the primary alone at 1 V
     powerAfter: np.ndarray  # W, with the secondary at its optimal voltage
     secondaryVoltage: np.ndarray  # complex V, eq. 4.19, for 1 V on the primary
+    efficiencyBefore: np.ndarray  # eq. 4.14, over the band
+    efficiencyAfter: np.ndarray
+    velocityBefore: np.ndarray  # (m/s)², mean square velocity, eq. 2.30, for 1 V
+    velocityAfter: np.ndarray
     nondimensional: np.ndarray  # k₀L_x
     modalEfficiencies: np.ndarray  # one row per mode, over k₀L_x (eq. 4.14)
     modeFrequencies: np.ndarray  # Hz, of the modes drawn
@@ -56,7 +65,8 @@ class ActiveControl:
 
     def isFinite(self) -> bool:
         return all(np.all(np.isfinite(values)) for values in (
-            self.powerBefore, self.powerAfter, self.modalEfficiencies))
+            self.powerBefore, self.powerAfter, self.modalEfficiencies, self.efficiencyBefore,
+            self.efficiencyAfter, self.velocityBefore, self.velocityAfter))
 
 
 def beamFor(choice: ControlBeam) -> ThesisBeam:
@@ -65,7 +75,7 @@ def beamFor(choice: ControlBeam) -> ThesisBeam:
 
 def computeActiveControl(choice: ControlBeam, inputs: BeamInputs, air: Air = Air()
                          ) -> ActiveControl:
-    """Figures 4.2 and 4.3 (or 4.7 and 4.8) for the beam chosen, over the band on Actuation."""
+    """Figures 4.2 to 4.5 (or 4.7 to 4.10) for the beam chosen, over the band on Actuation."""
     started = time.perf_counter()
     actuation = inputs.actuation
     terms = (actuation.axialTerms, actuation.transverseTerms)
@@ -92,16 +102,21 @@ def computeActiveControl(choice: ControlBeam, inputs: BeamInputs, air: Air = Air
         for n in range(count)
     ])
 
-    # Figure 4.3: the beam driven by the primary, and with the secondary cancelling D.
+    # Figures 4.3 to 4.5: the beam driven by the primary, and with the secondary cancelling D.
     P = primary.axialTerms
     fromPrimary = primary.coefficients(frequencies)[:, P:]
     fromSecondary = secondary.coefficients(frequencies)[:, P:]
     integral = primary.transverseIntegral()
     voltage = -(fromPrimary @ integral) / (fromSecondary @ integral)  # eq. 4.19
-    before, after = radiator.powers(
-        frequencies, [fromPrimary, fromPrimary + voltage[:, None] * fromSecondary])
-    return ActiveControl(frequencies, before, after, voltage, nondimensional, efficiencies,
-                         modeFrequencies[:count], time.perf_counter() - started, leftOutZero)
+    controlled = fromPrimary + voltage[:, None] * fromSecondary
+    before, after = radiator.powers(frequencies, [fromPrimary, controlled])
+    velocityBefore = radiator.meanSquareVelocity(frequencies, fromPrimary)
+    velocityAfter = radiator.meanSquareVelocity(frequencies, controlled)
+    return ActiveControl(
+        frequencies, before, after, voltage,
+        radiator.efficiencyOf(before, velocityBefore), radiator.efficiencyOf(after, velocityAfter),
+        velocityBefore, velocityAfter, nondimensional, efficiencies, modeFrequencies[:count],
+        time.perf_counter() - started, leftOutZero)
 
 
 def problemsWith(inputs: BeamInputs) -> list[str]:

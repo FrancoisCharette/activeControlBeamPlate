@@ -1,10 +1,11 @@
 """The Active Control tab under Beam: volume displacement control (chapter 4).
 
-A popup chooses the beam - Table 3.2's simply supported one (Figures 4.2 and
-4.3) or Table 3.4's clamped-free one (Figures 4.7 and 4.8), each with a
+A popup chooses the beam - Table 3.2's simply supported one (Figures 4.2 to
+4.5) or Table 3.4's clamped-free one (Figures 4.7 to 4.10), each with a
 primary actuator exciting it and a secondary one controlling it - and the
-group below (BeamActiveControlBox) graphs its modal radiation efficiencies
-and the sound power it radiates before and after control.
+group below (BeamActiveControlBox) graphs its modal radiation efficiencies,
+and the sound power it radiates, its radiation efficiency and its mean square
+velocity before and after control.
 
 It is handed the beam and its actuation by Beam (`setInputs`), from the
 Actuation tab; only the band and the polynomial terms are used. The radiated
@@ -42,7 +43,6 @@ class BeamActiveControlView(ReportingView):
         form.addRow("Beam", self.beamBox)
         layout.addLayout(form)
         self.controlBox = BeamActiveControlBox(self.choice.beam)
-        self.controlBox.setBeam(self.choice.beam)
         layout.addWidget(self.controlBox, 1)
         self.beamBox.currentIndexChanged.connect(self.onBeamChosen)
 

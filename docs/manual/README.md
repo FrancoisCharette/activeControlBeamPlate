@@ -412,8 +412,8 @@ The choices of beam and signal are kept for the next time. Both graphs have a cu
 displacement while a primary one excites it, and the sound the beam radiates is compared before
 and after. **Beam** chooses one of the thesis's two controlled beams:
 
-- **Table 3.2, Simply Supported (Figures 4.2 and 4.3)** - the beam of Figure 3.7;
-- **Table 3.4, Clamped-Free (Figures 4.7 and 4.8)** - the beam of Figure 3.11. Set **End** on
+- **Table 3.2, Simply Supported (Figures 4.2 to 4.5)** - the beam of Figure 3.7;
+- **Table 3.4, Clamped-Free (Figures 4.7 to 4.10)** - the beam of Figure 3.11. Set **End** on
   Actuation to **1600 Hz** for the figures' band.
 
 Only the frequency band and the polynomial terms on Actuation are used: the beams are the
@@ -421,7 +421,11 @@ thesis's own, and the primary actuator always gets 1 V. The graphs are worked ou
 time the tab is shown - a few seconds' work - and again when the band, the terms or the beam
 change.
 
-**Modal Radiation Efficiencies** (upper graph, Figures 4.2 and 4.7) shows, for each of the
+There are four graphs, in the thesis's order: two by two when the window is wide enough - the
+efficiencies on the left, power and velocity on the right - and one above another when it is
+not. A graph short of room for a label at every decade labels every second one.
+
+**Modal Radiation Efficiencies** (Figures 4.2 and 4.7) shows, for each of the
 first five bending modes, how well it radiates sound: the power it radiates over what a piston
 of the beam's size moving as fast would radiate (equation 4.14), against k₀Lₓ, the beam's
 length measured in acoustic wavenumbers, on log scales. A mode with a volume displacement rises
@@ -431,7 +435,7 @@ the odd modes are monopoles and the even ones dipoles, so control works at low f
 where the curves cross, near k₀Lₓ = 1.4 (section 4.4.1); on the clamped-free beam all the modes
 are monopoles.
 
-**Radiated Power Before and After Control** (lower graph, Figures 4.3 and 4.8) is the sound
+**Radiated Power Before and After Control** (Figures 4.3 and 4.8) is the sound
 power the beam radiates into the half-space above it (equation 4.6), in W for 1 V on the
 primary actuator - before control, and with the secondary actuator at the voltage that cancels
 the volume displacement (equation 4.19). The cursor gives both and the reduction in dB. The
@@ -440,10 +444,24 @@ out after (mode 4, near 1340 Hz, on the simply supported beam). Where the second
 can hardly change the volume displacement, it needs a large voltage and control fails - near
 600 Hz on the clamped-free beam.
 
+The last two graphs tell why the power changed, since it is the radiation efficiency times the
+mean square velocity, times what a piston of the beam's size radiates (equation 4.14).
+**Radiation Efficiency Before and After Control** (Figures 4.4 and 4.9) is the beam's own
+efficiency over the band, against frequency on log scales; **Mean Square Velocity Before and
+After Control** (Figures 4.5 and 4.10) is how hard it vibrates, averaged over its length
+(equation 2.30), in m²/s² for 1 V. Where the power falls with the efficiency, control has
+left the beam moving in modes that radiate poorly: on the simply supported beam, below about
+250 Hz, the efficiency's slope turns from a monopole's 6 dB per octave to a dipole's 12, as
+section 4.4.1 says. Where the power falls with the velocity, control has cut the vibration -
+between 480 and 1200 Hz on that beam. On the clamped-free beam the efficiency falls by two to
+five decades below 300 Hz, and near 600 Hz the velocity soars, from the large voltage
+the secondary actuator needs there.
+
 The beam is taken as set in an infinite baffle, radiating into air at 20 °C, 1.21 kg/m³ and
 343 m/s; the thesis does not give the air it used. With these, the app gives Figures 4.2 and
 4.7's efficiencies within about 15 %, Figure 4.3's power between the peaks within about 20 %,
-and Figure 4.8's within about a factor of two. The peaks' heights depend on how finely the band
+and Figure 4.8's within about a factor of two. Figures 4.4 and 4.5 come within about 20 %, and
+Figure 4.9 too; Figure 4.10's velocities, like Figure 4.8's power, within about a factor of two. The peaks' heights depend on how finely the band
 is sampled, as for Figure 2.8.
 
 The choice of beam is kept for the next time.

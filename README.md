@@ -78,11 +78,12 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   film's own integral, where the bare beam's shape turns out the better volume displacement
   sensor. Below it, as Figure 3.12, the beam's volume displacement (eq. 3.9) and the one each
   film reports.
-- **Beam > Active Control** recreates Figures 4.2 and 4.3 (Table 3.2's simply supported beam)
-  or 4.7 and 4.8 (Table 3.4's clamped-free one): the first five modes' radiation efficiencies
-  over k₀Lₓ (eq. 4.14), and the sound power the baffled beam radiates (eq. 4.6) before and after
-  a secondary actuator cancels its volume displacement (eq. 4.19). Worked out the first time
-  the tab is shown.
+- **Beam > Active Control** recreates Figures 4.2 to 4.5 (Table 3.2's simply supported beam)
+  or 4.7 to 4.10 (Table 3.4's clamped-free one): the first five modes' radiation efficiencies
+  over k₀Lₓ (eq. 4.14), and, before and after a secondary actuator cancels the volume
+  displacement (eq. 4.19), the sound power the baffled beam radiates (eq. 4.6), its radiation
+  efficiency and its mean square velocity (eq. 2.30). Two by two when the window is wide
+  enough, one above another when not. Worked out the first time the tab is shown.
 - Plate > Actuation and Plate > Sensing have no content yet, and each says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
@@ -175,7 +176,7 @@ MainWindow
     │   │   └── BeamVolumeDisplacementView Shaped PVDF Sensor | PVDF Sensor Output
     │   │       ├── BeamShapedPvdfSensorView   Figures 3.3 to 3.6, with an odd mode popup
     │   │       └── BeamPvdfSensorOutputView   Figures 3.9 and 3.12: two shaped films compared
-    │   └── BeamActiveControlView  Figures 4.2 and 4.3: radiation, before and after control
+    │   └── BeamActiveControlView  Figures 4.2 to 4.5: radiation, before and after control
     └── PlateView                  Configuration | Actuation | Sensing
         ├── PlateConfigurationView Parameters | Schematic
         │   ├── PlateSchematicView  Figure 5.1
@@ -273,7 +274,7 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/beam/beamShapedPvdfSensorView.py` | The Shaped PVDF Sensor tab: strain × filter = filtered strain (Figures 3.3-3.6) |
 | | `src/activeControlBeamPlate/ui/beam/beamPvdfSensorOutputView.py` | The PVDF Sensor Output tab: its Beam and Signal popups |
 | | `src/activeControlBeamPlate/ui/beam/beamActiveControlView.py` | The Active Control tab: its Beam popup; works out only once shown |
-| | `src/activeControlBeamPlate/ui/beam/beamActiveControlBox.py` | Its group: modal radiation efficiencies and radiated power (Figures 4.2, 4.3) |
+| | `src/activeControlBeamPlate/ui/beam/beamActiveControlBox.py` | Its group: efficiencies, radiated power and velocity (Figures 4.2-4.5), two by two or stacked |
 | | `src/activeControlBeamPlate/ui/beam/beamPvdfOutputBox.py` | Its Sensor Output group: the two films' voltages (Figure 3.9) and the volume displacement they read (Figure 3.12) |
 | | `src/activeControlBeamPlate/ui/widgets/lineChartView.py` | A line graph of one to three curves, on a log or a linear scale, in the window's colours (QtCharts) |
 | | `src/activeControlBeamPlate/ui/widgets/chartCursor.py` | Its cursor: a line, a dot on each curve and a label with the values |
@@ -305,8 +306,8 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/services/beamSensingService.py` | The sensor's voltage and its axial and transverse parts over the band |
 | | `src/activeControlBeamPlate/services/shapedSensorService.py` | The volume displacement sensor's shape and the modes' strains (section 3.2), and the tab's saved choices |
 | | `src/activeControlBeamPlate/services/thesisBeams.py` | Table 3.2's and Table 3.4's beams, layer by layer, driven by either actuator or bare |
-| | `src/activeControlBeamPlate/services/radiationService.py` | The power a baffled beam radiates and its radiation efficiency (section 4.2) |
-| | `src/activeControlBeamPlate/services/activeControlService.py` | Volume displacement control (eq. 4.19) and Figures 4.2-4.3's curves |
+| | `src/activeControlBeamPlate/services/radiationService.py` | The power a baffled beam radiates, its radiation efficiency and mean square velocity (section 4.2) |
+| | `src/activeControlBeamPlate/services/activeControlService.py` | Volume displacement control (eq. 4.19) and Figures 4.2-4.5's curves |
 | | `src/activeControlBeamPlate/services/pvdfOutputService.py` | Two shaped films' voltages on one beam, by eq. 3.14 and eq. 3.10, and the volume displacement (sections 3.3.2 and 3.4) |
 | | `src/activeControlBeamPlate/services/beamResponseWorker.py` | Runs either off the interface thread |
 | | `src/activeControlBeamPlate/services/beamMaterialsService.py` | Checks the beam materials, and saves and loads them |
