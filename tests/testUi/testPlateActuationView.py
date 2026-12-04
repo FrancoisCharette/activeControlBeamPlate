@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from PySide6.QtCore import QPointF
 from PySide6.QtWidgets import QGroupBox
 
 from activeControlBeamPlate.models.plateActuation import DrivenActuator, PlateActuation
@@ -9,6 +10,7 @@ from activeControlBeamPlate.services import plateActuationService
 from activeControlBeamPlate.ui.plate.plateActuationView import PlateActuationView
 from activeControlBeamPlate.ui.plate.plateResponseBox import (
     modelNames,
+    staticLeftOut,
     velocityReadout,
     volumeReadout,
 )
@@ -108,8 +110,46 @@ def testItFollowsTheParametersTab(qtbot) -> None:
     assert "not worked out" in actuation.responseBox.statusLabel.text()
 
 
+def testTheStaticCurveIsDrawnOnlyWhileAllFourEdgesAreSimplySupported(qtbot) -> None:
+    plate = PlateView()
+    qtbot.addWidget(plate)
+    plate.show()
+    plate.tabs.setCurrentWidget(plate.actuationView)
+    box = plate.actuationView.responseBox
+    conditions = plate.configurationView.parametersView.edgesBox.conditionButtons
+    waitForCurves(qtbot, plate.actuationView)
+    for chart in (box.velocityChart, box.volumeChart):
+        assert chart.shownNames() == list(modelNames)
+        assert chart.chart().legend().isVisible()
+
+    menuAction(conditions["edgeXNegative"], "Clamped").trigger()
+    qtbot.waitUntil(lambda: staticLeftOut in box.statusLabel.text(), timeout=20_000)
+
+    for chart in (box.velocityChart, box.volumeChart):
+        assert chart.shownNames() == ["P.A.E.P. Model"]
+        assert not chart.chart().legend().isVisible()
+        assert chart.seriesList[0].count() == 0
+        assert chart.seriesList[1].count() == 800
+    chart = box.volumeChart
+    middle = chart.mapFromScene(chart.chart().mapToScene(chart.chart().plotArea().center()))
+    assert chart.moveCursorTo(QPointF(middle))
+    assert "Static" not in chart.cursor.text()
+    assert "P.A.E.P." in chart.cursor.text()
+
+    menuAction(conditions["all"], "Simply Supported").trigger()
+    qtbot.waitUntil(lambda: staticLeftOut not in box.statusLabel.text()
+                    and "Worked out" in box.statusLabel.text(), timeout=20_000)
+    assert box.velocityChart.shownNames() == list(modelNames)
+
+
+def menuAction(button, text: str):
+    return next(action for action in button.menu().actions() if action.text() == text)
+
+
 def testTheCursorsSayBothModels() -> None:
     assert velocityReadout(77.0, 9.6e-7, 6.9e-7) == (
         "77 Hz\nStatic = 9.600e-07 (m/s)²\nP.A.E.P. = 6.900e-07 (m/s)²")
     assert volumeReadout(10.0, 3.1e-9, 3.09e-9) == (
         "10 Hz\nStatic = 3.100e-09 m³\nP.A.E.P. = 3.090e-09 m³")
+    # The static model left out: its value comes as NaN, and only P.A.E.P.'s is said.
+    assert volumeReadout(10.0, float("nan"), 3.09e-9) == "10 Hz\nP.A.E.P. = 3.090e-09 m³"

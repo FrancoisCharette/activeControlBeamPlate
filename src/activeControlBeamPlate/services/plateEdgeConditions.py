@@ -129,6 +129,15 @@ def conditionOf(
     return None
 
 
+def allSimplySupported(supports: PlateSupports, plate: PlateProperties) -> bool:
+    """Whether every edge holds this app's Simply Supported springs (any damping).
+
+    The static model of [KIM et al. 1991] is of such a plate and no other.
+    """
+    return all(conditionOf(supports, edge, plate) is EdgeCondition.simplySupported
+               for edge in edges)
+
+
 def withCondition(
     supports: PlateSupports, edge: str, condition: EdgeCondition, plate: PlateProperties
 ) -> PlateSupports:

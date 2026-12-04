@@ -190,29 +190,37 @@ class LineChartView(QChartView):
         """Draw y against x, for a graph of one curve."""
         self.setCurves(x, [y])
 
-    def setCurves(self, x: np.ndarray, ys: Sequence[np.ndarray]) -> None:
-        """Draw each y against x.
+    def setCurves(self, x: np.ndarray, ys: Sequence[np.ndarray | None]) -> None:
+        """Draw each y against x; a y of None is a curve left out, legend and all.
 
         A log axis cannot show zero: there, a value of zero or less is drawn along
         the axis's bottom - as the thesis draws the volume displacement control
-        leaves, Figure 4.6 - and the cursor still reads it as it is.
+        leaves, Figure 4.6 - and the cursor still reads it as it is. A curve left
+        out reads as NaN, which the readout is handed and the cursor gives no dot.
         """
         x = np.asarray(x, dtype=float)
         if len(ys) != len(self.seriesList):
             raise ValueError(f"This graph draws {len(self.seriesList)} curves, not {len(ys)}.")
-        if x.size == 0:
+        if x.size == 0 or all(y is None for y in ys):
             self.clear()
             return
-        values = np.array([np.asarray(y, dtype=float) for y in ys])
+        shown = [y is not None for y in ys]
+        values = np.array([np.full(x.size, np.nan) if y is None else np.asarray(y, dtype=float)
+                           for y in ys])
+        drawn = values[shown]
         if self.logarithmic:
-            positive = values[values > 0]
+            positive = drawn[drawn > 0]
             self.setLogRange(positive if positive.size else np.array([1e-30]))
-            rows = np.where(values > 0, values, self.yAxis.min())
+            rows = np.where(np.isnan(values) | (values > 0), values, self.yAxis.min())
         else:
-            self.setLinearRange(values)
+            self.setLinearRange(drawn)
             rows = values
-        for series, row in zip(self.seriesList, rows, strict=True):
-            series.replaceNp(x, row)
+        for series, row, isShown in zip(self.seriesList, rows, shown, strict=True):
+            if isShown:
+                series.replaceNp(x, row)
+            else:
+                series.clear()
+            self.showSeries(series, isShown)
         self.xValues, self.yValues, self.readValues = x, rows, values
         self.cursor.hide()  # it marked points of the curves just replaced
         if self.logarithmicX:
@@ -266,6 +274,17 @@ class LineChartView(QChartView):
         for count in range(first, last + 1):
             axis.append(linearLabel(count, step), count * step)
         axis.setRange(first * step, last * step)
+
+    def showSeries(self, series: QLineSeries, shown: bool) -> None:
+        series.setVisible(shown)
+        for marker in self.chart().legend().markers(series):
+            marker.setVisible(shown)
+        self.chart().legend().setVisible(
+            sum(other.isVisible() for other in self.seriesList) > 1)
+
+    def shownNames(self) -> list[str]:
+        """The names of the curves drawn, as the legend lists them."""
+        return [series.name() for series in self.seriesList if series.isVisible()]
 
     def tickLabels(self) -> list[str]:
         """The vertical axis's labels, bottom to top, when it is linear."""

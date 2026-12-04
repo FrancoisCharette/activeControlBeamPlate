@@ -9,9 +9,10 @@ import pytest
 
 from activeControlBeamPlate.models.plateActuation import DrivenActuator, PlateActuation
 from activeControlBeamPlate.models.plateConfiguration import PlateSupports
-from activeControlBeamPlate.services import staticPlateModel
+from activeControlBeamPlate.services import plateEdgeConditions, staticPlateModel
 from activeControlBeamPlate.services.paepModel import PaepModel
 from activeControlBeamPlate.services.plateConfigurationService import tableConfiguration
+from activeControlBeamPlate.services.plateEdgeConditions import EdgeCondition
 from activeControlBeamPlate.services.plateResponseService import (
     PlateInputs,
     bandOf,
@@ -90,14 +91,38 @@ def testTheLineMomentIsTheForcePairsAtLeadingOrder() -> None:
     assert moment == pytest.approx(expected, rel=1e-3)
 
 
-def testTheStaticModelIgnoresTheEdgesButPaepFollowsThem() -> None:
-    free = replace(tableConfiguration(), supports=PlateSupports())
+def edgesSetTo(condition: EdgeCondition, edges=plateEdgeConditions.edges, lossFactor=0.0):
+    configuration = tableConfiguration()
+    supports = configuration.supports
+    for edge in edges:
+        supports = plateEdgeConditions.withCondition(supports, edge, condition,
+                                                     configuration.plate)
+        supports = plateEdgeConditions.withLossFactor(supports, edge, lossFactor)
+    return replace(configuration, supports=supports)
+
+
+@pytest.mark.parametrize("configuration", [
+    replace(tableConfiguration(), supports=PlateSupports()),
+    edgesSetTo(EdgeCondition.clamped),
+    edgesSetTo(EdgeCondition.clamped, edges=("edgeYPositive",)),
+], ids=["free", "clamped", "oneEdgeClamped"])
+def testTheStaticModelIsLeftOutUnlessAllFourEdgesAreSimplySupported(configuration) -> None:
     actuation = PlateActuation(frequencyStart=100.0, frequencyEnd=110.0)
     supported = computePlateResponse(PlateInputs(tableConfiguration(), actuation))
-    loose = computePlateResponse(PlateInputs(free, actuation))
+    other = computePlateResponse(PlateInputs(configuration, actuation))
 
-    assert loose.staticVelocity == pytest.approx(supported.staticVelocity)
-    assert not np.allclose(loose.paepVelocity, supported.paepVelocity, rtol=0.1)
+    assert supported.hasStatic
+    assert not other.hasStatic
+    assert other.staticVelocity is None and other.staticVolume is None
+    assert other.isFinite()
+    assert not np.allclose(other.paepVelocity, supported.paepVelocity, rtol=0.1, atol=0)
+
+
+def testDampedSimplySupportedEdgesAreStillSimplySupported() -> None:
+    damped = edgesSetTo(EdgeCondition.simplySupported, lossFactor=0.01)
+    response = computePlateResponse(PlateInputs(damped, PlateActuation(frequencyEnd=20.0)))
+
+    assert response.hasStatic
 
 
 def testTheSecondaryActuatorDrivesItToo() -> None:
@@ -107,7 +132,7 @@ def testTheSecondaryActuatorDrivesItToo() -> None:
                                                replace(actuation, actuator=DrivenActuator.primary)))
 
     assert np.all(secondary.paepVelocity > 0)
-    assert not np.allclose(secondary.paepVolume, primary.paepVolume, rtol=0.05)
+    assert not np.allclose(secondary.paepVolume, primary.paepVolume, rtol=0.05, atol=0)
 
 
 def testTheResponseGrowsAsTheVoltageSquared() -> None:

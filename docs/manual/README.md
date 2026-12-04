@@ -618,9 +618,13 @@ At the bottom, two graphs over the band, on logarithmic scales: **Mean Square Ve
 Displacement** (Figure 5.3), the size of the volume the plate sweeps (equation 5.13). Each has
 two curves, the two models the thesis compares:
 
-- **Static Model [Kim et al. 1991]**: the plate always simply supported, whatever its edges on
-  the Parameters tab, and the actuators weightless - they only bend it, with a moment worked
-  out from a static balance (equations 5.15 to 5.17, using d<sub>zx</sub>).
+- **Static Model [Kim et al. 1991]**: a plate simply supported on all four edges, the actuators
+  weightless - they only bend it, with a moment worked out from a static balance (equations
+  5.15 to 5.17, using d<sub>zx</sub>). That model holds for no other plate, so its curve is
+  drawn only while all four edges on the Parameters tab are **Simply Supported**, damped or not
+  - as they start. Set any edge to anything else, by its Condition button or by typing a
+  spring, and the curve, its legend entry and its value under the cursor go; the line under
+  the graphs says why. Set the four back to Simply Supported and it returns.
 - **P.A.E.P. Model**: the thesis's own (equation 5.10 and appendix B, using e<sub>zx</sub>). The
   plate is as the Parameters tab describes it, edge springs included, and both actuators add
   their mass and stiffness where they sit. Its displacement is a sum of polynomials:

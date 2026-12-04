@@ -9,6 +9,7 @@ curve's colour, the label on the page's colour.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 
 from PySide6.QtCharts import QChart, QXYSeries
@@ -58,13 +59,15 @@ class ChartCursor:
         plot = self.chart.plotArea()
         points = [self.chart.mapToPosition(QPointF(x, y), series)
                   for series, y in zip(self.series, ys, strict=True)]
-        at = points[0]
+        # Beside the first curve drawn: a curve left out (NaN) has no point.
+        at = next((point for point, y in zip(points, ys, strict=True) if math.isfinite(y)),
+                  self.chart.mapToPosition(QPointF(x, 0.0), self.series[0]))
         self.line.setLine(at.x(), plot.top(), at.x(), plot.bottom())
         for dot, point in zip(self.dots, points, strict=True):
             dot.setRect(QRectF(point.x() - dotRadius, point.y() - dotRadius,
                                2 * dotRadius, 2 * dotRadius))
             # A point clipped off the log axis - below its lowest decade - gets no dot.
-            dot.setVisible(plot.contains(point))
+            dot.setVisible(math.isfinite(point.y()) and plot.contains(point))
         self.label.setText(text)
         self.label.setFont(self.chart.font())
         size = self.label.boundingRect().size()

@@ -10,7 +10,8 @@ sin(mπ(2x + L_x)/2L_x)·sin(nπ(2y + L_y)/2L_y), eq. 5.15 (after
 
 Damping enters as the plate's: each ω_mn² is multiplied by 1 + jη, η the
 loss factor of the plate's Young's modulus. The edge springs on the
-Parameters tab do not enter - the model only knows simply supported edges.
+Parameters tab do not enter: the model knows only simply supported edges, so
+plateResponseService uses it only when all four are.
 
 The mean square velocity and the volume displacement are eqs. 5.11 and 5.13
 applied to eq. 5.15: each mode's sines integrate on their own, so

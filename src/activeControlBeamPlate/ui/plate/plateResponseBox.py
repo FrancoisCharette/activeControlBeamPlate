@@ -2,8 +2,9 @@
 
 Two graphs over the frequency band, on logarithmic scales as the thesis draws
 them: the plate's mean square velocity (eq. 5.11, Figure 5.2) and its volume
-displacement (eq. 5.13, Figure 5.3), each from the static model of
-[KIM et al. 1991] and from P.A.E.P. - worked out by plateResponseService from
+displacement (eq. 5.13, Figure 5.3), each from P.A.E.P. and - only when all
+four edges are simply supported, the one plate it describes - from the static
+model of [KIM et al. 1991]: worked out by plateResponseService from
 everything the Configuration and Actuation tabs hold, off the interface
 thread (WorkBox), each time any of it changes. Side by side when there is
 room, one above the other when not (ResponsiveGrid).
@@ -13,6 +14,9 @@ only matters to the graphs; it is kept with the rest of the actuation.
 """
 
 from __future__ import annotations
+
+import math
+from functools import partial
 
 from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QSpinBox, QVBoxLayout, QWidget
@@ -33,10 +37,11 @@ volumeTitle = "Volume Displacement (Figure 5.3)"
 caption = (
     "The plate's mean square velocity ⟨ẇ²⟩ (eq. 5.11) and volume displacement |D| (eq. 5.13), "
     "with the actuator chosen above driven at the voltage above - per volt at 1 V, the "
-    "thesis's (m²/s²)/V² and m³/V. Static model: the plate simply supported whatever its "
-    "edges, the actuators weightless (eqs. 5.15-5.17, using d_zx). P.A.E.P.: the plate as "
-    "Configuration > Parameters describes it, edge springs and both actuators' mass and "
-    "stiffness included (eq. 5.10 and appendix B, using e_zx)."
+    "thesis's (m²/s²)/V² and m³/V. Static model: a plate simply supported on all four edges, "
+    "the actuators weightless (eqs. 5.15-5.17, using d_zx) - drawn only when every edge on "
+    "Configuration > Parameters is Simply Supported. P.A.E.P.: the plate as that tab "
+    "describes it, edge springs and both actuators' mass and stiffness included (eq. 5.10 "
+    "and appendix B, using e_zx)."
 )
 blockedText = (
     "The curves are not worked out while a value on this tab or on Configuration > Parameters "
@@ -48,17 +53,28 @@ unsolvableText = (
 )
 termsTip = (
     "The polynomials of eq. 5.9 along each side of the plate: P along its length x, Q along "
-    "its width y. Twelve each put the natural frequencies to 800 Hz within 0.1 Hz of where "
+    "its width y. Twelve each put the natural frequencies to 800 Hz within 0.15 Hz of where "
     "more would."
 )
 
 
-def velocityReadout(frequency: float, static: float, paep: float) -> str:
-    return f"{frequency:g} Hz\nStatic = {static:.3e} (m/s)²\nP.A.E.P. = {paep:.3e} (m/s)²"
+staticLeftOut = (
+    "The static model is not drawn: it is of a plate simply supported on all four edges, "
+    "and these edges are not."
+)
 
 
-def volumeReadout(frequency: float, static: float, paep: float) -> str:
-    return f"{frequency:g} Hz\nStatic = {static:.3e} m³\nP.A.E.P. = {paep:.3e} m³"
+def readout(unit: str, frequency: float, static: float, paep: float) -> str:
+    """Both models' values; the static one only where it is drawn (NaN where it is not)."""
+    lines = [f"{frequency:g} Hz"]
+    if not math.isnan(static):
+        lines.append(f"Static = {static:.3e} {unit}")
+    lines.append(f"P.A.E.P. = {paep:.3e} {unit}")
+    return "\n".join(lines)
+
+
+velocityReadout = partial(readout, "(m/s)²")
+volumeReadout = partial(readout, "m³")
 
 
 class PlateResponseBox(WorkBox):
@@ -123,6 +139,8 @@ class PlateResponseBox(WorkBox):
         )
         if response.leftOutZero:
             text += " 0 Hz is left out: at rest there is no velocity."
+        if not response.hasStatic:
+            text += " " + staticLeftOut
         if response.naturalFrequencies.size:
             listed = ", ".join(f"{value:.1f}" for value in response.naturalFrequencies[:12])
             more = " ..." if response.naturalFrequencies.size > 12 else ""

@@ -51,7 +51,8 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
 - **Plate > Actuation** recreates Figures 5.2 and 5.3: the plate's mean square velocity
   (eq. 5.11) and volume displacement (eq. 5.13) over a band, with the primary or the secondary
   actuator driven, by the static model of Kim et al. (a simply supported plate, weightless
-  actuators, eqs. 5.15-5.17) and by the P.A.E.P. model (Rayleigh-Ritz with the edge springs and
+  actuators, eqs. 5.15-5.17 - drawn only while all four edges are Simply Supported, the one
+  plate it holds for) and by the P.A.E.P. model (Rayleigh-Ritz with the edge springs and
   both actuators' mass and stiffness, eq. 5.10 and appendix B). Two side by side, or one above
   the other in a narrow window.
 - **Beam > Actuation** is how the actuator is driven (chapter 2): the **Excitation** -
@@ -300,7 +301,7 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/widgets/polarPressureView.py` | Levels over a quarter circle above a baffled beam, drawn with its ends, with a cursor |
 | | `src/activeControlBeamPlate/ui/widgets/responsiveGrid.py` | Widgets two by two when there is room, one above another when not |
 | | `src/activeControlBeamPlate/ui/beam/beamPvdfOutputBox.py` | Its Sensor Output group: the two films' voltages (Figure 3.9) and the volume displacement they read (Figure 3.12) |
-| | `src/activeControlBeamPlate/ui/widgets/lineChartView.py` | A line graph of one to three curves, on a log or a linear scale, in the window's colours (QtCharts) |
+| | `src/activeControlBeamPlate/ui/widgets/lineChartView.py` | A line graph of one to five curves, any of them left out, on a log or a linear scale, in the window's colours (QtCharts) |
 | | `src/activeControlBeamPlate/ui/widgets/chartCursor.py` | Its cursor: a line, a dot on each curve and a label with the values |
 | | `src/activeControlBeamPlate/ui/beam/beamMaterialsBox.py` | The Materials group of Beam > Parameters |
 | | `src/activeControlBeamPlate/ui/beam/beamSupportsBox.py` | The End Supports group of Beam > Parameters |
@@ -320,7 +321,7 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/models/beamSupports.py` | `BeamSupports`: the six complex end springs, defaulting to free ends |
 | Services | `src/activeControlBeamPlate/services/beamGeometryService.py` | Checks the beam dimensions, and saves and loads them |
 | | `src/activeControlBeamPlate/services/springDamping.py` | Loss-factor damping of support springs, shared by beam ends and plate edges |
-| | `src/activeControlBeamPlate/services/plateEdgeConditions.py` | The recommended plate edge springs for Free / Simply Supported / Clamped; the Ritz check behind 10<sup>6</sup> is in its docstring |
+| | `src/activeControlBeamPlate/services/plateEdgeConditions.py` | The recommended plate edge springs for Free / Simply Supported / Clamped, and whether all four are simply supported; the Ritz check behind 10<sup>6</sup> is in its docstring |
 | | `src/activeControlBeamPlate/services/beamEndConditions.py` | The recommended end springs for Free / Pinned / Roller / Clamped, and loss-factor damping; why 10<sup>6</sup> is in its docstring |
 | | `src/activeControlBeamPlate/models/beamActuation.py` | `BeamActuation` and `Excitation`: how the beam is driven |
 | | `src/activeControlBeamPlate/models/shapedSensor.py` | `SensorBeam` and `ShapedSensorChoice`: the beam and odd mode the Shaped PVDF Sensor tab shows |

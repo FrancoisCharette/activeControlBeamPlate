@@ -4,8 +4,11 @@ For the plate of Plate > Configuration > Parameters, driven as Plate >
 Actuation says: the mean square velocity (eq. 5.11) and the volume
 displacement (eq. 5.13), each from the P.A.E.P. model (paepModel, with the
 actuators' mass and stiffness and the edges' springs) and from the static
-model of [KIM et al. 1991] (staticPlateModel, simply supported, actuators
-weightless). The thesis plots both per volt; at 1 V these are its units.
+model of [KIM et al. 1991] (staticPlateModel, actuators weightless). That
+model is of a plate simply supported on all four edges and nothing else, so
+it is worked out only when every edge holds the Simply Supported springs
+(plateEdgeConditions); otherwise its curves are None. The thesis plots both
+per volt; at 1 V these are its units.
 
 0 Hz is left out of the band: the plate does not move at rest, and a
 logarithmic graph has no place for zero. The frequencies are worked out a
@@ -21,7 +24,7 @@ import numpy as np
 
 from activeControlBeamPlate.models.plateActuation import PlateActuation
 from activeControlBeamPlate.models.plateConfiguration import PlateConfiguration
-from activeControlBeamPlate.services import staticPlateModel
+from activeControlBeamPlate.services import plateEdgeConditions, staticPlateModel
 from activeControlBeamPlate.services.beamActuationService import frequencyCount
 from activeControlBeamPlate.services.paepModel import PaepModel
 
@@ -37,17 +40,23 @@ class PlateInputs:
 @dataclass(frozen=True)
 class PlateResponse:
     frequencies: np.ndarray  # Hz
-    staticVelocity: np.ndarray  # ⟨ẇ²⟩, (m/s)²
+    staticVelocity: np.ndarray | None  # ⟨ẇ²⟩, (m/s)²; None unless simply supported
     paepVelocity: np.ndarray
-    staticVolume: np.ndarray  # |D|, m³
+    staticVolume: np.ndarray | None  # |D|, m³; None unless simply supported
     paepVolume: np.ndarray
     naturalFrequencies: np.ndarray  # Hz, P.A.E.P., undamped, within the band
     seconds: float
     leftOutZero: bool = False
 
+    @property
+    def hasStatic(self) -> bool:
+        """Whether the static model applies: the plate simply supported on all four edges."""
+        return self.staticVelocity is not None
+
     def isFinite(self) -> bool:
         return all(np.all(np.isfinite(values)) for values in (
-            self.staticVelocity, self.paepVelocity, self.staticVolume, self.paepVolume))
+            self.staticVelocity, self.paepVelocity, self.staticVolume, self.paepVolume)
+            if values is not None)
 
 
 def bandOf(actuation: PlateActuation) -> tuple[np.ndarray, bool]:
@@ -66,6 +75,7 @@ def computePlateResponse(inputs: PlateInputs) -> PlateResponse:
     voltage = actuation.voltageAmplitude
     model = PaepModel(configuration, actuation.xTerms, actuation.yTerms)
     force = model.force(actuator, voltage)
+    static = plateEdgeConditions.allSimplySupported(configuration.supports, configuration.plate)
     parts: dict[str, list[np.ndarray]] = {name: [] for name in (
         "staticVelocity", "paepVelocity", "staticVolume", "paepVolume")}
     for start in range(0, frequencies.size, blockSize):
@@ -73,12 +83,15 @@ def computePlateResponse(inputs: PlateInputs) -> PlateResponse:
         coefficients = model.coefficients(block, force)
         parts["paepVelocity"].append(model.meanSquareVelocity(block, coefficients))
         parts["paepVolume"].append(np.abs(model.volumeDisplacement(coefficients)))
-        velocity, volume = staticPlateModel.response(configuration.plate, actuator, voltage,
-                                                     block)
-        parts["staticVelocity"].append(velocity)
-        parts["staticVolume"].append(np.abs(volume))
+        if static:
+            velocity, volume = staticPlateModel.response(configuration.plate, actuator, voltage,
+                                                         block)
+            parts["staticVelocity"].append(velocity)
+            parts["staticVolume"].append(np.abs(volume))
     joined = {name: np.concatenate(values) if values else np.empty(0)
               for name, values in parts.items()}
+    if not static:
+        joined["staticVelocity"] = joined["staticVolume"] = None
     natural = model.naturalFrequencies()
     inBand = natural[(natural >= frequencies.min()) & (natural <= frequencies.max())] \
         if frequencies.size else np.empty(0)
