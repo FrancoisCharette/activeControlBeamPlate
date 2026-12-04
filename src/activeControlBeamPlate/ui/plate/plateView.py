@@ -28,3 +28,8 @@ class PlateView(TabbedView):
         self.addPage("Actuation", self.actuationView)
         self.addPage("Sensing", self.sensingView)
         self.addPage("Active Control", self.activeControlView)
+        # Actuation works out the response of the plate as Configuration >
+        # Parameters describes it, so it follows that tab as it is typed.
+        parameters = self.configurationView.parametersView
+        self.actuationView.setConfiguration(parameters.configuration())
+        parameters.configurationChanged.connect(self.actuationView.setConfiguration)

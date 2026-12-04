@@ -43,11 +43,17 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   the centre position (x<sub>a</sub>, y<sub>a</sub>) from the plate's centre. Under it, the
   transverse and rotational edge springs of Figure 5.1 for each of the four edges, per metre of
   edge, complex. Table 5.1's plate is simply supported but the thesis gives no spring values,
-  so they start at 0. Each edge, and All Edges at once, has a **Condition** button (Free,
+  so they start at the app's Simply Supported springs. Each edge, and All Edges at once, has a **Condition** button (Free,
   Simply Supported, Clamped) - a held spring is 10<sup>6</sup> times the plate's own D/L³ or
   D/L across that edge, within 0.1 % of ideal edges on the first six modes - and a
   **Damping** button, as on the beam. Kept as typed, checked (an actuator past an edge, two overlapping), and
   restorable to Table 5.1.
+- **Plate > Actuation** recreates Figures 5.2 and 5.3: the plate's mean square velocity
+  (eq. 5.11) and volume displacement (eq. 5.13) over a band, with the primary or the secondary
+  actuator driven, by the static model of Kim et al. (a simply supported plate, weightless
+  actuators, eqs. 5.15-5.17) and by the P.A.E.P. model (Rayleigh-Ritz with the edge springs and
+  both actuators' mass and stiffness, eq. 5.10 and appendix B). Two side by side, or one above
+  the other in a narrow window.
 - **Beam > Actuation** is how the actuator is driven (chapter 2): the **Excitation** -
   Asymmetric, the one actuator of Figure 2.1, or Symmetric with a second identical actuator
   facing it on the lower surface, for Pure Bending (180°) or Pure Extension (0°); the **Applied
@@ -92,8 +98,7 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   1.2 m above it, drawn as the thesis draws it between its two baffles, and its transverse
   deflection. Any frequency from 1 Hz to 5 kHz on either controlled beam, or one of the thesis's
   six examples from a popup.
-- Plate > Actuation, Plate > Sensing and Plate > Active Control have no content yet, and each
-  says so.
+- Plate > Sensing and Plate > Active Control have no content yet, and each says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
 - Every tab control, at any depth, is highlighted the way 26wagerBook's are: the tabs share the
@@ -159,6 +164,7 @@ runs without windows, and skips the few tests that need a real light / dark swit
 | `beam/materials/<field>` | The Table 2.2 materials, one key per number of `BeamMaterials` (`beamYoungsModulus/imag`) | When one is changed |
 | `beam/supports/<spring>/real`, `.../imag` | The six end springs, real and imaginary parts, one pair per field of `BeamSupports` | When one is changed |
 | `plate/<path>` | The Plate > Parameters values, one key per number of `PlateConfiguration` by its path (`plate/primaryActuator/positionX`, `plate/supports/edgeXNegative/transverse/real`) | When one is changed |
+| `plateActuation/<field>` | The Plate > Actuation values: `actuator` by name, the voltage, the band and the terms as numbers | When one is changed |
 | `window/openTabs` | The open tab of every tab control, as JSON: `{"": "Plate", "Beam": "Actuation", ...}` | When the window closes |
 
 A tab control's key is the titles of the tabs above it, joined with `/` (`""` for Beam / Plate,
@@ -192,7 +198,7 @@ MainWindow
         ├── PlateConfigurationView Parameters | Schematic
         │   ├── PlateSchematicView  Figure 5.1
         │   └── PlateParametersView Table 5.1 and the edge springs
-        ├── PlateActuationView     empty for now
+        ├── PlateActuationView     Figures 5.2 and 5.3: static model and P.A.E.P.
         ├── PlateSensingView       empty for now
         └── PlateActiveControlView empty for now
 ```
@@ -282,7 +288,8 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/beam/beamActuationView.py` | Beam > Actuation |
 | | `src/activeControlBeamPlate/ui/beam/beamResponseBox.py` | Its Mean Square Velocity group: the graph, P and Q |
 | | `src/activeControlBeamPlate/ui/beam/beamSensingBox.py` | Beam > Sensing > Voltage Output's group: the sensor's voltage and its two parts (Figure 2.12) |
-| | `src/activeControlBeamPlate/ui/beam/beamWorkBox.py` | What both graph groups share: working out off the interface thread, a moment after a change |
+| | `src/activeControlBeamPlate/ui/widgets/workBox.py` | What every graph group shares, beam or plate: working out off the interface thread, a moment after a change |
+| | `src/activeControlBeamPlate/ui/beam/beamWorkBox.py` | The beam's graph groups: a work box that names Beam > Actuation's P and Q |
 | | `src/activeControlBeamPlate/ui/beam/beamShapedPvdfSensorView.py` | The Shaped PVDF Sensor tab: strain × filter = filtered strain (Figures 3.3-3.6) |
 | | `src/activeControlBeamPlate/ui/beam/beamPvdfSensorOutputView.py` | The PVDF Sensor Output tab: its Beam and Signal popups |
 | | `src/activeControlBeamPlate/ui/beam/beamActiveControlView.py` | The Active Control tab: Acoustic Radiation and Side View |
@@ -304,6 +311,8 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/resources/plateSchematic.png` | Figure 5.1, cropped from page 110 the same way |
 | | `src/activeControlBeamPlate/resources/activeControlBeamPlate.ico`, `.png` | The app icon, drawn by `tools/makeIcons.py` |
 | | `src/activeControlBeamPlate/ui/plate/plateParametersView.py`, `plateEdgesBox.py` | Plate > Parameters: Table 5.1 and the Edge Supports group |
+| | `src/activeControlBeamPlate/ui/plate/plateActuationView.py` | Plate > Actuation: the driven actuator, the voltage and the band |
+| | `src/activeControlBeamPlate/ui/plate/plateResponseBox.py` | Its group: the two graphs of Figures 5.2 and 5.3, P and Q |
 | | `src/activeControlBeamPlate/ui/widgets/reportingView.py` | Base for a page that reports status and failures |
 | | `src/activeControlBeamPlate/ui/dialogs/` | About and error dialogs |
 | Models | `src/activeControlBeamPlate/models/beamGeometry.py` | `BeamGeometry`: the dimensions of Figure 2.1, defaulting to Table 2.2 |
@@ -328,11 +337,16 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/services/activeControlService.py` | Volume displacement control (eq. 4.19) and Figures 4.2-4.6's curves |
 | | `src/activeControlBeamPlate/services/sideViewService.py` | One frequency before and after control: the deflection, the far-field pressure and the levels (section 4.5) |
 | | `src/activeControlBeamPlate/services/pvdfOutputService.py` | Two shaped films' voltages on one beam, by eq. 3.14 and eq. 3.10, and the volume displacement (sections 3.3.2 and 3.4) |
-| | `src/activeControlBeamPlate/services/beamResponseWorker.py` | Runs either off the interface thread |
+| | `src/activeControlBeamPlate/services/responseWorker.py` | Runs any of them off the interface thread, beam or plate |
 | | `src/activeControlBeamPlate/services/beamMaterialsService.py` | Checks the beam materials, and saves and loads them |
 | | `src/activeControlBeamPlate/services/beamSupportsService.py` | Checks the end springs, and saves and loads them |
 | | `src/activeControlBeamPlate/models/plateConfiguration.py` | `PlateConfiguration`: the plate, its two actuators and its edge springs, defaulting to Table 5.1 |
-| | `src/activeControlBeamPlate/services/plateConfigurationService.py` | Checks the plate configuration, and saves and loads it |
+| | `src/activeControlBeamPlate/services/plateConfigurationService.py` | Checks the plate configuration, saves and loads it, and gives Table 5.1 simply supported |
+| | `src/activeControlBeamPlate/models/plateActuation.py` | `PlateActuation` and `DrivenActuator`: how Plate > Actuation drives the plate |
+| | `src/activeControlBeamPlate/services/plateActuationService.py` | Checks the plate's actuation, and saves and loads it |
+| | `src/activeControlBeamPlate/services/paepModel.py` | The P.A.E.P. model: eq. 5.10 assembled with Legendre polynomials and solved through its modes; the energies are in its docstring |
+| | `src/activeControlBeamPlate/services/staticPlateModel.py` | The static model of Kim et al. (eqs. 5.15-5.17): a simply supported plate, a sum over its modes |
+| | `src/activeControlBeamPlate/services/plateResponseService.py` | Both models' mean square velocity and volume displacement over the band (Figures 5.2 and 5.3) |
 | | `src/activeControlBeamPlate/services/flatValues.py` | Nested dataclasses as flat `a/b/c` keys and back: one name for a setting and its input |
 | | `src/activeControlBeamPlate/services/windowStateService.py` | Saves and loads the window's position and open tabs |
 | | `src/activeControlBeamPlate/services/` | Business logic (no Qt widgets) |

@@ -11,7 +11,11 @@ from activeControlBeamPlate.models.plateConfiguration import (
     PlateProperties,
     PlateSupports,
 )
-from activeControlBeamPlate.services import plateConfigurationService, settingsService
+from activeControlBeamPlate.services import (
+    plateConfigurationService,
+    plateEdgeConditions,
+    settingsService,
+)
 
 
 def withPrimary(**changes: float) -> PlateConfiguration:
@@ -34,9 +38,21 @@ def testTheDefaultsAreTable51() -> None:
                                                             positionY=-35.6)
 
 
-def testTheEdgesStartFreeBecauseTheThesisGivesNoValues() -> None:
+def testTheModelsEdgesAreFreeBecauseTheThesisGivesNoValues() -> None:
     assert PlateConfiguration().supports == PlateSupports()
     assert EdgeSupport() == EdgeSupport(transverse=0j, rotational=0j)
+
+
+def testTable51IsSimplySupportedOnAllFourEdges() -> None:
+    configuration = plateConfigurationService.tableConfiguration()
+
+    assert configuration.plate == PlateConfiguration().plate
+    assert configuration.primaryActuator == PlateConfiguration().primaryActuator
+    for edge in plateEdgeConditions.edges:
+        assert plateEdgeConditions.conditionOf(
+            configuration.supports, edge, configuration.plate
+        ) is plateEdgeConditions.EdgeCondition.simplySupported, edge
+    assert plateConfigurationService.problemsWith(configuration) == []
 
 
 def testTable51DescribesAPlateThatCanBeBuilt() -> None:
@@ -96,7 +112,8 @@ def testANegativeEdgeSpringIsNamedWithItsEdge() -> None:
 
 
 def testNothingSavedMeansTable51() -> None:
-    assert plateConfigurationService.loadConfiguration() == PlateConfiguration()
+    assert (plateConfigurationService.loadConfiguration()
+            == plateConfigurationService.tableConfiguration())
 
 
 def testTheConfigurationComesBackAsSaved() -> None:

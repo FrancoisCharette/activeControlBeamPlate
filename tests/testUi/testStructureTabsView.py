@@ -68,7 +68,7 @@ def testAChildTabAddedUnderASecondLevelTabIsHighlighted(qtbot) -> None:
     assert isinstance(sensing.tabs, FullWidthTabWidget)
     assert sensing.tabs.styleSheet() == view.tabs.styleSheet()
     # Its neighbour, the same kind of page, is untouched.
-    assert view.plateView.actuationView.pageTitles() == []
+    assert view.plateView.activeControlView.pageTitles() == []
 
 
 def testTheSwitchRunsEdgeToEdgeAndChildControlsAreSetIn(qtbot) -> None:

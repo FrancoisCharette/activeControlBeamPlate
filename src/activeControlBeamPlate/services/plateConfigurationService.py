@@ -9,13 +9,14 @@ plate that can be built; the checks say what is wrong.
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 
 from activeControlBeamPlate.models.plateConfiguration import (
     PlateActuator,
     PlateConfiguration,
     PlateProperties,
 )
-from activeControlBeamPlate.services import settingsService
+from activeControlBeamPlate.services import plateEdgeConditions, settingsService
 from activeControlBeamPlate.services.flatValues import flatten, rebuild
 
 logger = logging.getLogger(__name__)
@@ -109,6 +110,22 @@ def problemsWith(configuration: PlateConfiguration) -> list[str]:
     return problems
 
 
+def tableConfiguration() -> PlateConfiguration:
+    """Table 5.1's plate and actuators, its four edges simply supported as the table says.
+
+    The thesis gives no stiffness for them, so they are this app's recommended
+    springs (plateEdgeConditions), worked out for Table 5.1's plate.
+    """
+    configuration = PlateConfiguration()
+    supports = configuration.supports
+    for edge in edgeNames:
+        supports = plateEdgeConditions.withCondition(
+            supports, edge, plateEdgeConditions.EdgeCondition.simplySupported,
+            configuration.plate,
+        )
+    return replace(configuration, supports=supports)
+
+
 def loadConfiguration() -> PlateConfiguration:
     """The configuration last saved, with Table 5.1's value for anything missing or unreadable."""
     settings = settingsService.openSettings()
@@ -123,7 +140,7 @@ def loadConfiguration() -> PlateConfiguration:
             logger.warning("Ignoring unreadable saved plate value %s: %r", path, value)
             return None
 
-    return rebuild(PlateConfiguration(), read)
+    return rebuild(tableConfiguration(), read)
 
 
 def saveConfiguration(configuration: PlateConfiguration) -> None:

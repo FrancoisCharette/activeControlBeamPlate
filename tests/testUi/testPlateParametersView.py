@@ -13,6 +13,7 @@ from activeControlBeamPlate.models.plateConfiguration import (
 )
 from activeControlBeamPlate.services import plateConfigurationService
 from activeControlBeamPlate.services.flatValues import flatten
+from activeControlBeamPlate.services.plateConfigurationService import tableConfiguration
 from activeControlBeamPlate.ui.plate.plateConfigurationView import PlateConfigurationView
 from activeControlBeamPlate.ui.plate.plateParametersView import PlateParametersView
 
@@ -35,8 +36,8 @@ def testItShowsTable51ExactlyTheFirstTime(qtbot) -> None:
     view = newView(qtbot)
     view.show()
 
-    assert view.configuration() == PlateConfiguration()
-    for path, value in flatten(PlateConfiguration()).items():
+    assert view.configuration() == tableConfiguration()
+    for path, value in flatten(tableConfiguration()).items():
         assert view.inputs[path].value() == value, path
     assert not view.problemLabel.isVisible()
 
@@ -86,7 +87,7 @@ def testAChangeIsKeptAndAnnounced(qtbot) -> None:
 
     view.inputs["secondaryActuator/positionX"].setValue(100.0)
 
-    expected = PlateConfiguration()
+    expected = tableConfiguration()
     expected = replace(expected, secondaryActuator=replace(expected.secondaryActuator,
                                                            positionX=100.0))
     assert announced == [expected]
@@ -113,10 +114,10 @@ def testRestoreBringsBackTable51(qtbot) -> None:
 
     view.restoreButton.click()
 
-    assert view.configuration() == PlateConfiguration()
-    assert plateConfigurationService.loadConfiguration() == PlateConfiguration()
+    assert view.configuration() == tableConfiguration()
+    assert plateConfigurationService.loadConfiguration() == tableConfiguration()
     assert not view.problemLabel.isVisible()
-    assert statuses == ["Plate parameters set to Table 5.1, with free edges."]
+    assert statuses == ["Plate parameters set to Table 5.1, simply supported."]
 
 
 def testItIsTheParametersTabOfThePlateConfiguration(qtbot) -> None:
@@ -143,7 +144,7 @@ def testEachEdgeAndAllEdgesHaveAConditionAndADampingButton(qtbot) -> None:
         assert conditions == ["Free", "Simply Supported", "Clamped"]
         levels = [action.text() for action in box.dampingButtons[key].menu().actions()]
         assert levels[:7] == ["0 %", "0.1 %", "0.2 %", "0.4 %", "0.8 %", "1 %", "2 %"]
-        assert box.conditionButtons[key].text() == "Condition: Free"
+        assert box.conditionButtons[key].text() == "Condition: Simply Supported"
         assert box.dampingButtons[key].text() == "Damping: 0 %"
 
 
@@ -217,5 +218,5 @@ def testAConditionNeedsAPlateToScaleFrom(qtbot) -> None:
 
     menuAction(view.edgesBox.conditionButtons["all"], "Clamped").trigger()
 
-    assert view.configuration().supports == PlateSupports()
+    assert view.configuration().supports == tableConfiguration().supports
     assert "must be greater than zero" in statuses[-1]

@@ -19,7 +19,7 @@ Under each structure is a second row of tabs, marked the same way:
 | **Sensing** | How its response is measured |
 | **Active Control** | How its sound is controlled. Under Beam, through its volume displacement, in two tabs of its own: **Acoustic Radiation** and **Side View** |
 
-A page with no content yet says so - Plate > Actuation, Plate > Sensing and Plate > Active Control, for now. As the thesis's configurations are added, more pages may carry a further row
+A page with no content yet says so - Plate > Sensing and Plate > Active Control, for now. As the thesis's configurations are added, more pages may carry a further row
 of tabs of their own, as Configuration does. Reading down the rows of open
 tabs tells you where you are: the structure, then the part of the study, then the detail.
 
@@ -568,7 +568,8 @@ Under the table, **Edge Supports** holds the springs Figure 5.1 draws along each
 plate: a transverse one (N/m²), which resists the edge moving out of the plane, and a rotational
 one (N/rad), which resists it turning, both per metre of edge and both complex. Table 5.1's
 plate is simply supported - held transversely and free to rotate - but the thesis does not give
-the stiffness values, so they start at 0, free edges.
+the stiffness values, so they start at this app's Simply Supported springs (below) on all four
+edges.
 
 As on the beam, each edge has two buttons above its springs, and **All Edges**, at the top, does
 the same to the four edges at once:
@@ -587,11 +588,64 @@ The buttons say what the values are now: Custom once you change a value by hand,
 the values were worked out for, and Mixed on All Edges when the edges differ.
 
 As on the beam's page, what you type is kept and comes back next time, **Restore Table 5.1
-Values** puts the table back (with free edges), and a line in red says when the values do not
+Values** puts the table back (simply supported), and a line in red says when the values do not
 describe a plate that can be built: an actuator past an edge, two actuators overlapping, a size
 of zero, a Poisson's ratio outside -1 to 0.5.
 
-Plate > Actuation, Sensing and Active Control have no content yet.
+Plate > Sensing and Active Control have no content yet.
+
+## Driving the plate
+
+**Plate > Actuation** drives the plate of the Parameters tab and shows how it responds, as
+Figures 5.2 and 5.3 of the thesis do. The actuators themselves, their size, place and material,
+stay on Configuration > Parameters.
+
+- **Driven Actuator**: **Primary** or **Secondary**. Each is a pair of piezoceramics, one on
+  each face, driven 180° apart, so the plate only bends. The other stays on the plate, undriven.
+  Figures 5.2 and 5.3 drive the primary.
+- **Applied Voltage**: the amplitude across each piezoceramic, in volts. It starts at 1 V, so
+  the graphs read per volt, as the thesis's do.
+- **Frequency Band**: start, end and step, in Hz. It starts at 1 to 800 Hz in 1 Hz steps, the
+  band of the figures; 0 Hz is left out, as on the beam.
+
+A line in red says what cannot be used, **Restore Default Values** puts the starting values back,
+and what you choose is kept for the next time.
+
+### The two graphs
+
+At the bottom, two graphs over the band, on logarithmic scales: **Mean Square Velocity**
+(Figure 5.2), ⟨ẇ²⟩ averaged over the plate and over time (equation 5.11), and **Volume
+Displacement** (Figure 5.3), the size of the volume the plate sweeps (equation 5.13). Each has
+two curves, the two models the thesis compares:
+
+- **Static Model [Kim et al. 1991]**: the plate always simply supported, whatever its edges on
+  the Parameters tab, and the actuators weightless - they only bend it, with a moment worked
+  out from a static balance (equations 5.15 to 5.17, using d<sub>zx</sub>).
+- **P.A.E.P. Model**: the thesis's own (equation 5.10 and appendix B, using e<sub>zx</sub>). The
+  plate is as the Parameters tab describes it, edge springs included, and both actuators add
+  their mass and stiffness where they sit. Its displacement is a sum of polynomials:
+  **Terms Along x, P** and **Terms Along y, Q** set how many. Twelve each, to start with, put
+  the natural frequencies to 800 Hz within 0.15 Hz of where more would.
+
+They are worked out a moment after anything on this tab or the Parameters tab changes, in a
+fraction of a second. The line under the graphs lists the P.A.E.P. natural frequencies in the
+band. Point at a graph for both models' values at that frequency. In a narrow window the graphs
+stand one above the other.
+
+As in the thesis, the two models agree on the mean square velocity: the actuators are too light
+and too small to move the plate's natural frequencies. The volume displacement is more
+sensitive. The static model sees only the modes odd in both directions, which displace a volume;
+P.A.E.P., with the actuators' mass and stiffness, also shows small peaks at the others - (2,1),
+(1,2), (2,2), (4,1) and (4,2) - as Figure 5.3 does.
+
+With the starting values, the app's natural frequencies are Table 5.2's P.A.E.P. column within
+1.1 % for the first, 76.7 Hz against 77.5 Hz, and within 0.5 % for the next eleven. Between the
+peaks both curves lie within 15 % of Figures 5.2 and 5.3. The models part by up to 45 % near
+the (3,3) mode, about 690 Hz, as the figure's do. The peaks' heights depend on how finely the
+band is sampled, as for Figure 2.8: the plate's damping is the imaginary part of its Young's
+modulus, 0.5 % in Table 5.1.
+
+Nothing is drawn while a value on this tab or on the Parameters tab has a problem.
 
 ## Light and dark
 

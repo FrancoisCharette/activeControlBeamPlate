@@ -174,7 +174,7 @@ class PlateParametersView(ReportingView):
     def buildButtonRow(self) -> QHBoxLayout:
         self.restoreButton = QPushButton("Restore Table 5.1 Values")
         self.restoreButton.setToolTip(
-            "The plate and actuators of Table 5.1 of the thesis, with every edge spring at 0"
+            "The plate and actuators of Table 5.1 of the thesis, its four edges simply supported"
         )
         self.restoreButton.clicked.connect(self.onRestoreClicked)
         row = QHBoxLayout()
@@ -258,10 +258,10 @@ class PlateParametersView(ReportingView):
         self.applyConfiguration(configuration)
 
     def onRestoreClicked(self) -> None:
-        configuration = PlateConfiguration()
+        configuration = plateConfigurationService.tableConfiguration()
         self.showConfiguration(configuration)
         self.applyConfiguration(configuration)
-        self.reportStatus("Plate parameters set to Table 5.1, with free edges.")
+        self.reportStatus("Plate parameters set to Table 5.1, simply supported.")
 
     def applyConfiguration(self, configuration: PlateConfiguration) -> None:
         """Keep it, say what is wrong with it if anything, and tell whoever listens."""

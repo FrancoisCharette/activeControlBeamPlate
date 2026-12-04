@@ -12,7 +12,9 @@ its width L_y. Lengths are in mm, density in kg/m³, Young's modulus in N/m²
 
 The defaults are Table 5.1, the simply supported plate of chapter 5 with its
 primary and secondary actuators. The thesis gives no values for the edge
-springs, so they start at 0 - free edges - and the reader sets them.
+springs, so here they are 0 - free edges; the app starts from
+plateConfigurationService.tableConfiguration, which simply supports all four
+with its own recommended springs (plateEdgeConditions).
 """
 
 from __future__ import annotations

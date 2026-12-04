@@ -17,11 +17,11 @@ from PySide6.QtWidgets import QMainWindow, QMessageBox
 from activeControlBeamPlate import appConfig
 from activeControlBeamPlate.services import themeService, windowStateService
 from activeControlBeamPlate.services.manualWorker import ManualWorker
-from activeControlBeamPlate.ui.beam.beamWorkBox import BeamWorkBox
 from activeControlBeamPlate.ui.dialogs.aboutDialog import showAbout
 from activeControlBeamPlate.ui.dialogs.errorDialog import showError
 from activeControlBeamPlate.ui.structureTabsView import StructureTabsView
 from activeControlBeamPlate.ui.widgets.reportingView import ReportingView
+from activeControlBeamPlate.ui.widgets.workBox import WorkBox
 
 
 class MainWindow(QMainWindow):
@@ -182,7 +182,7 @@ class MainWindow(QMainWindow):
         self.saveWindowState()
         # A response being worked out on its own thread must finish first: a
         # thread running into interpreter shutdown turns a clean exit into a crash.
-        for box in self.findChildren(BeamWorkBox):
+        for box in self.findChildren(WorkBox):
             box.waitForWork(10_000)
         if self.manualWorker is not None:
             # Short, but a thread running into interpreter shutdown turns a
