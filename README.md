@@ -70,16 +70,16 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   Actuation changes. It reproduces Table 2.3's free-free natural frequencies within 0.1 %,
   Table 2.1's simply supported ones within 0.3 %, and Figure 2.8's levels off resonance.
   Moving the mouse along it shows a cursor with the frequency and value at that point.
-- **Beam > Sensing** has two tabs. **Voltage Output** shows the sensor's voltage over the
-  same band (eq. 2.35) and its two parts - the integrals of the surface strain from the axial
-  and from the transverse displacement - as Figure 2.12 draws them: solid, dotted and dashed,
-  in a legend, with a cursor reading all three. Its anti-resonances fall where Figures 2.12
-  and 2.13 have them; its levels are about 1.37 times under the thesis's, a constant sensor
-  scale the manual discusses. **Volume Displacement Output** has two tabs of its own.
-  **Shaped PVDF Sensor** recreates Figures 3.3 to 3.6: an odd mode's strain, times the shape
-  of a PVDF film cut to measure volume displacement (eqs. 3.16-3.18), equals the strain the
-  film integrates - with a popup for the odd mode and one for the beam (homogeneous and simply
-  supported as the figures, or as configured). **PVDF Sensor Output** recreates Figure 3.9:
+- **Beam > Sensing** has three tabs. **Shaped PVDF Sensor** recreates Figures 3.3 to 3.6: an
+  odd mode's strain, times the shape of a PVDF film cut to measure volume displacement (eqs.
+  3.16-3.18), equals the strain the film integrates - with a popup for the odd mode and one
+  for the beam (homogeneous and simply supported as the figures, or as configured). **Surface
+  Strains** shows the sensor's voltage over the same band as Actuation (eq. 2.35) and its two
+  parts - the integrals of the surface strain from the axial and from the transverse
+  displacement - as Figure 2.12 draws them: solid, dotted and dashed, in a legend, with a
+  cursor reading all three. Its anti-resonances fall where Figures 2.12 and 2.13 have them;
+  its levels are about 1.37 times under the thesis's, a constant sensor scale the manual
+  discusses. **PVDF Sensor Output** recreates Figure 3.9:
   two such films on Table 3.2's two-actuator beam (or Table 3.4's clamped-free one, or the
   configured one), one shaped for the beam with its actuators and one for the beam alone,
   their voltages over the band - worked out by eq. 3.14 as the thesis did, or by eq. 3.10, the
@@ -187,11 +187,10 @@ MainWindow
     │   │   ├── BeamSchematicView  Figure 2.1
     │   │   └── BeamParametersView the dimensions of Figure 2.1
     │   ├── BeamActuationView      excitation, voltage, frequency band, mean square velocity
-    │   ├── BeamSensingView        Voltage Output | Volume Displacement Output
-    │   │   ├── BeamVoltageOutputView      the sensor's voltage and its two parts
-    │   │   └── BeamVolumeDisplacementView Shaped PVDF Sensor | PVDF Sensor Output
-    │   │       ├── BeamShapedPvdfSensorView   Figures 3.3 to 3.6, with an odd mode popup
-    │   │       └── BeamPvdfSensorOutputView   Figures 3.9 and 3.12: two shaped films compared
+    │   ├── BeamSensingView        Shaped PVDF Sensor | Surface Strains | PVDF Sensor Output
+    │   │   ├── BeamShapedPvdfSensorView   Figures 3.3 to 3.6, with an odd mode popup
+    │   │   ├── BeamSurfaceStrainsView     Figure 2.12: the sensor's voltage and its two parts
+    │   │   └── BeamPvdfSensorOutputView   Figures 3.9 and 3.12: two shaped films compared
     │   └── BeamActiveControlView  Acoustic Radiation | Side View
     │       ├── BeamAcousticRadiationView  Figures 4.2 to 4.6: radiation, before and after control
     │       └── BeamSideView               Figures 4.17 to 4.22: the beam at one frequency
@@ -288,7 +287,9 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/widgets/tabStyling.py`, `ui/tabTheme.py` | How the open tab is marked, and the accent colours |
 | | `src/activeControlBeamPlate/ui/beam/beamActuationView.py` | Beam > Actuation |
 | | `src/activeControlBeamPlate/ui/beam/beamResponseBox.py` | Its Mean Square Velocity group: the graph, P and Q |
-| | `src/activeControlBeamPlate/ui/beam/beamSensingBox.py` | Beam > Sensing > Voltage Output's group: the sensor's voltage and its two parts (Figure 2.12) |
+| | `src/activeControlBeamPlate/ui/beam/beamSensingView.py` | Beam > Sensing: Shaped PVDF Sensor, Surface Strains and PVDF Sensor Output |
+| | `src/activeControlBeamPlate/ui/beam/beamSurfaceStrainsView.py` | The Surface Strains tab |
+| | `src/activeControlBeamPlate/ui/beam/beamSensingBox.py` | Its group: the sensor's voltage and its two parts (Figure 2.12) |
 | | `src/activeControlBeamPlate/ui/widgets/workBox.py` | What every graph group shares, beam or plate: working out off the interface thread, a moment after a change |
 | | `src/activeControlBeamPlate/ui/beam/beamWorkBox.py` | The beam's graph groups: a work box that names Beam > Actuation's P and Q |
 | | `src/activeControlBeamPlate/ui/beam/beamShapedPvdfSensorView.py` | The Shaped PVDF Sensor tab: strain × filter = filtered strain (Figures 3.3-3.6) |

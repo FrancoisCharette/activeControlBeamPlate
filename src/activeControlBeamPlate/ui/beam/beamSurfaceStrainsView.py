@@ -1,4 +1,4 @@
-"""The Voltage Output tab under Beam > Sensing: the voltage of the sensor of Figure 2.1.
+"""The Surface Strains tab under Beam > Sensing: the voltage of the sensor of Figure 2.1.
 
 The sensor itself - its length, thickness, position and material - is on
 Configuration > Parameters, and how the beam is driven is on Actuation. This
@@ -19,7 +19,7 @@ from activeControlBeamPlate.ui.beam.beamSensingBox import BeamSensingBox
 from activeControlBeamPlate.ui.widgets.reportingView import ReportingView
 
 
-class BeamVoltageOutputView(ReportingView):
+class BeamSurfaceStrainsView(ReportingView):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         content = QWidget()

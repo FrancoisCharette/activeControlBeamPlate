@@ -1,4 +1,4 @@
-"""The Shaped PVDF Sensor tab under Beam > Sensing > Volume Displacement Output.
+"""The Shaped PVDF Sensor tab under Beam > Sensing.
 
 How a PVDF film cut to measure the beam's volume displacement filters each
 mode's strain, as Figures 3.3 to 3.6 show it for the odd modes 1 to 7: the

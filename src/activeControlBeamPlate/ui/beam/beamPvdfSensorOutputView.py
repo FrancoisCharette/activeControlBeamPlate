@@ -1,4 +1,4 @@
-"""The PVDF Sensor Output tab under Beam > Sensing > Volume Displacement Output.
+"""The PVDF Sensor Output tab under Beam > Sensing.
 
 What two volume displacement sensors put out on one beam, as Figure 3.9
 compares them (BeamPvdfOutputBox). A popup above the graph chooses the beam -
@@ -6,8 +6,8 @@ Table 3.2's, with its two actuators, or the one on Configuration > Parameters
 driven as on Actuation - and another how the voltage is worked out: eq. 3.14,
 as the thesis did, or eq. 3.10, the film's own integral.
 
-It is handed the beam and its actuation by Volume Displacement Output
-(`setInputs`); for the thesis's beams only the band and terms are used.
+It is handed the beam and its actuation by Sensing (`setInputs`); for the
+thesis's beams only the band and terms are used.
 """
 
 from __future__ import annotations

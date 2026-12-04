@@ -1,4 +1,4 @@
-"""Tests for Beam > Sensing > Volume Displacement Output > Shaped PVDF Sensor (Figs. 3.3-3.6)."""
+"""Tests for Beam > Sensing > Shaped PVDF Sensor (Figs. 3.3-3.6)."""
 
 from __future__ import annotations
 
@@ -18,15 +18,15 @@ def newBeam(qtbot) -> BeamView:
 
 
 def shapedView(beam: BeamView) -> BeamShapedPvdfSensorView:
-    return beam.sensingView.volumeDisplacementView.shapedSensorView
+    return beam.sensingView.shapedSensorView
 
 
-def testItIsTheFirstTabOfVolumeDisplacementOutput(qtbot) -> None:
+def testItIsTheFirstTabOfSensing(qtbot) -> None:
     beam = newBeam(qtbot)
-    volume = beam.sensingView.volumeDisplacementView
+    sensing = beam.sensingView
 
-    assert isinstance(volume.shapedSensorView, BeamShapedPvdfSensorView)
-    assert volume.tabs.widget(0) is volume.shapedSensorView
+    assert isinstance(sensing.shapedSensorView, BeamShapedPvdfSensorView)
+    assert sensing.tabs.widget(0) is sensing.shapedSensorView
 
 
 def testItOpensOnFigure33(qtbot) -> None:

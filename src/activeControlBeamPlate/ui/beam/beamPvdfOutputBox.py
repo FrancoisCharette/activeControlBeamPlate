@@ -1,4 +1,4 @@
-"""The Sensor Output group on Beam > Sensing > Volume Displacement Output (Figs. 3.9, 3.12).
+"""The Sensor Output group on Beam > Sensing (Figs. 3.9, 3.12).
 
 Two PVDF films shaped to measure volume displacement, on one beam: one shaped
 for the beam with its actuators, one for the beam alone. The upper graph is

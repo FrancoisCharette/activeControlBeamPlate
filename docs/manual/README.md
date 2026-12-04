@@ -213,10 +213,10 @@ would be of a beam that cannot be built.
 
 ## What the sensor measures
 
-**Beam > Sensing** has two tabs. **Voltage Output** shows what the sensor on the beam's lower
-surface picks up across the frequency band, like Figure 2.12 of the thesis. **Volume
-Displacement Output** has two tabs of its own, **Shaped PVDF Sensor** and **PVDF Sensor
-Output**, described in the next two sections.
+**Beam > Sensing** has three tabs: **Shaped PVDF Sensor**, **Surface Strains** and **PVDF Sensor
+Output**. **Surface Strains** shows what the sensor on the beam's lower surface picks up across
+the frequency band, like Figure 2.12 of the thesis; it is described here. The other two are
+described in the next two sections.
 
 The sensor's voltage is the integral, over its length, of how much the beam's surface stretches
 under it (equation 2.35). That stretching has two causes, and the graph draws each one apart:
@@ -262,8 +262,8 @@ fall, do not depend on that scale.
 
 ## A sensor shaped to measure volume displacement
 
-**Beam > Sensing > Volume Displacement Output > Shaped PVDF Sensor** shows how a PVDF film cut
-to a particular shape measures the beam's volume displacement - chapter 3, Figures 3.3 to 3.6.
+**Beam > Sensing > Shaped PVDF Sensor** shows how a PVDF film cut to a particular shape measures
+the beam's volume displacement - chapter 3, Figures 3.3 to 3.6.
 
 A PVDF film's voltage is the sum of the strain under it. Cut to a shape - wide in some places,
 narrow in others - it counts the strain more where it is wide: the shape is a filter. Chapter 3
@@ -311,9 +311,9 @@ is kept for the next time.
 
 ## Two shaped sensors compared
 
-**Beam > Sensing > Volume Displacement Output > PVDF Sensor Output** puts two of those films on
-one beam and graphs, across the frequency band, their voltages, as Figure 3.9 does, and below
-that the volume displacement each one reports, as Figure 3.12 does:
+**Beam > Sensing > PVDF Sensor Output** puts two of those films on one beam and graphs, across
+the frequency band, their voltages, as Figure 3.9 does, and below that the volume displacement
+each one reports, as Figure 3.12 does:
 
 | Curve | Line | The film's shape is designed for |
 |-------|------|----------------------------------|

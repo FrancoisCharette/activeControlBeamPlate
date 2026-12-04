@@ -1,4 +1,4 @@
-"""Tests for Beam > Sensing > Volume Displacement Output > PVDF Sensor Output (Figure 3.9)."""
+"""Tests for Beam > Sensing > PVDF Sensor Output (Figure 3.9)."""
 
 from __future__ import annotations
 
@@ -19,19 +19,19 @@ def newBeam(qtbot) -> BeamView:
 
 
 def outputView(beam: BeamView) -> BeamPvdfSensorOutputView:
-    return beam.sensingView.volumeDisplacementView.sensorOutputView
+    return beam.sensingView.sensorOutputView
 
 
 def waitForCurves(qtbot, view: BeamPvdfSensorOutputView, text: str = "Worked out") -> None:
     qtbot.waitUntil(lambda: text in view.outputBox.statusLabel.text(), timeout=10_000)
 
 
-def testItIsTheSecondTabOfVolumeDisplacementOutput(qtbot) -> None:
+def testItIsTheThirdTabOfSensing(qtbot) -> None:
     beam = newBeam(qtbot)
-    volume = beam.sensingView.volumeDisplacementView
+    sensing = beam.sensingView
 
-    assert isinstance(volume.sensorOutputView, BeamPvdfSensorOutputView)
-    assert volume.tabs.widget(1) is volume.sensorOutputView
+    assert isinstance(sensing.sensorOutputView, BeamPvdfSensorOutputView)
+    assert sensing.tabs.widget(2) is sensing.sensorOutputView
 
 
 def testItOpensOnFigure39(qtbot) -> None:
