@@ -9,7 +9,8 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
 
 - A **Beam** tab and a **Plate** tab — the most basic parameter, so it is chosen first.
 - Under each, a second row of tabs: **Configuration**, **Actuation** and **Sensing**, and under
-  Beam a fourth, **Active Control**.
+  Beam a fourth, **Active Control**, with two tabs of its own: **Acoustic Radiation** and
+  **Side View** (no content yet).
 - Under each Configuration, a third row: **Parameters**, then **Schematic** for reference.
 - **Beam > Configuration > Schematic** shows Figure 2.1 of the thesis, the beam with its
   actuator and sensor, rendered at 600 dpi from the drawing in the original PDF. It is drawn
@@ -78,7 +79,7 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   film's own integral, where the bare beam's shape turns out the better volume displacement
   sensor. Below it, as Figure 3.12, the beam's volume displacement (eq. 3.9) and the one each
   film reports.
-- **Beam > Active Control** recreates Figures 4.2 to 4.6 (Table 3.2's simply supported beam)
+- **Beam > Active Control > Acoustic Radiation** recreates Figures 4.2 to 4.6 (Table 3.2's simply supported beam)
   or 4.7 to 4.11 (Table 3.4's clamped-free one): the first five modes' radiation efficiencies
   over k₀Lₓ (eq. 4.14), and, before and after a secondary actuator cancels the volume
   displacement (eq. 4.19), the sound power the baffled beam radiates (eq. 4.6), its radiation
@@ -177,7 +178,9 @@ MainWindow
     │   │   └── BeamVolumeDisplacementView Shaped PVDF Sensor | PVDF Sensor Output
     │   │       ├── BeamShapedPvdfSensorView   Figures 3.3 to 3.6, with an odd mode popup
     │   │       └── BeamPvdfSensorOutputView   Figures 3.9 and 3.12: two shaped films compared
-    │   └── BeamActiveControlView  Figures 4.2 to 4.6: radiation, before and after control
+    │   └── BeamActiveControlView  Acoustic Radiation | Side View
+    │       ├── BeamAcousticRadiationView  Figures 4.2 to 4.6: radiation, before and after control
+    │       └── TabbedView                 Side View, empty for now
     └── PlateView                  Configuration | Actuation | Sensing
         ├── PlateConfigurationView Parameters | Schematic
         │   ├── PlateSchematicView  Figure 5.1
@@ -274,7 +277,8 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/beam/beamWorkBox.py` | What both graph groups share: working out off the interface thread, a moment after a change |
 | | `src/activeControlBeamPlate/ui/beam/beamShapedPvdfSensorView.py` | The Shaped PVDF Sensor tab: strain × filter = filtered strain (Figures 3.3-3.6) |
 | | `src/activeControlBeamPlate/ui/beam/beamPvdfSensorOutputView.py` | The PVDF Sensor Output tab: its Beam and Signal popups |
-| | `src/activeControlBeamPlate/ui/beam/beamActiveControlView.py` | The Active Control tab: its Beam popup; works out only once shown |
+| | `src/activeControlBeamPlate/ui/beam/beamActiveControlView.py` | The Active Control tab: Acoustic Radiation and Side View |
+| | `src/activeControlBeamPlate/ui/beam/beamAcousticRadiationView.py` | The Acoustic Radiation tab: its Beam popup; works out only once shown |
 | | `src/activeControlBeamPlate/ui/beam/beamActiveControlBox.py` | Its group: efficiencies, power, velocity, volume displacements (Figures 4.2-4.6), two by two or stacked |
 | | `src/activeControlBeamPlate/ui/beam/beamPvdfOutputBox.py` | Its Sensor Output group: the two films' voltages (Figure 3.9) and the volume displacement they read (Figure 3.12) |
 | | `src/activeControlBeamPlate/ui/widgets/lineChartView.py` | A line graph of one to three curves, on a log or a linear scale, in the window's colours (QtCharts) |
@@ -299,7 +303,7 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/services/beamEndConditions.py` | The recommended end springs for Free / Pinned / Roller / Clamped, and loss-factor damping; why 10<sup>6</sup> is in its docstring |
 | | `src/activeControlBeamPlate/models/beamActuation.py` | `BeamActuation` and `Excitation`: how the beam is driven |
 | | `src/activeControlBeamPlate/models/shapedSensor.py` | `SensorBeam` and `ShapedSensorChoice`: the beam and odd mode the Shaped PVDF Sensor tab shows |
-| | `src/activeControlBeamPlate/models/activeControl.py` | `ControlBeam` and `ActiveControlChoice`: which beam the Active Control tab shows |
+| | `src/activeControlBeamPlate/models/activeControl.py` | `ControlBeam` and `ActiveControlChoice`: which beam Acoustic Radiation shows |
 | | `src/activeControlBeamPlate/models/pvdfOutput.py` | `OutputBeam`, `SignalMethod`, `PvdfOutputChoice`, `Table32` and `Table34`: what the PVDF Sensor Output tab compares |
 | | `src/activeControlBeamPlate/services/beamActuationService.py` | Checks the actuation (band, voltage, a symmetric actuator on the sensor), and saves and loads it |
 | | `src/activeControlBeamPlate/services/acpaModel.py` | The A.C.P.A. model: eq. 2.29 assembled and solved with polynomials; the derivation is in its docstring |

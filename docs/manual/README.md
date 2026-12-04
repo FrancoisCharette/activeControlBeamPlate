@@ -17,9 +17,9 @@ Under each structure is a second row of tabs, marked the same way:
 | **Configuration** | The structure itself, in two tabs of its own: **Parameters**, its geometry, materials and boundary conditions, and **Schematic**, the thesis's drawing of it, to look up what a symbol means |
 | **Actuation** | How the structure is driven |
 | **Sensing** | How its response is measured |
-| **Active Control** | Beam only: how its sound is controlled through its volume displacement |
+| **Active Control** | Beam only: how its sound is controlled through its volume displacement, in two tabs of its own: **Acoustic Radiation** and **Side View** |
 
-A page with no content yet says so - Plate > Actuation and Plate > Sensing, for now. As the thesis's configurations are added, more pages may carry a further row
+A page with no content yet says so - Beam > Active Control > Side View, Plate > Actuation and Plate > Sensing, for now. As the thesis's configurations are added, more pages may carry a further row
 of tabs of their own, as Configuration does. Reading down the rows of open
 tabs tells you where you are: the structure, then the part of the study, then the detail.
 
@@ -393,7 +393,7 @@ times the figure's at every frequency - 8.5×10⁻¹¹ against 8×10⁻¹² m³ 
 instance. A constant factor like that is a scale outside the model, such as how the primary
 voltage was taken; the thesis does not say, so compare shapes and frequencies, not levels.
 Figure 4.11, from the same beam and model, agrees with the app's volume displacement within
-about 40 % (see Active Control), so the factor is Figure 3.12's own.
+about 40 % (see Active Control > Acoustic Radiation), so the factor is Figure 3.12's own.
 
 ### Levels
 
@@ -408,8 +408,11 @@ The choices of beam and signal are kept for the next time. Both graphs have a cu
 ## Active control of the volume displacement
 
 **Beam > Active Control** is chapter 4: a secondary actuator cancels the beam's volume
-displacement while a primary one excites it, and the sound the beam radiates is compared before
-and after. **Beam** chooses one of the thesis's two controlled beams:
+displacement while a primary one excites it. It has two tabs of its own: **Acoustic
+Radiation**, where the sound the beam radiates is compared before and after, and **Side View**,
+which has no content yet and says so.
+
+On **Acoustic Radiation**, **Beam** chooses one of the thesis's two controlled beams:
 
 - **Table 3.2, Simply Supported (Figures 4.2 to 4.6)** - the beam of Figure 3.7;
 - **Table 3.4, Clamped-Free (Figures 4.7 to 4.11)** - the beam of Figure 3.11. Set **End** on
@@ -417,7 +420,7 @@ and after. **Beam** chooses one of the thesis's two controlled beams:
 
 Only the frequency band and the polynomial terms on Actuation are used: the beams are the
 thesis's own, and the primary actuator always gets 1 V. The graphs are worked out the first
-time the tab is shown - a few seconds' work - and again when the band, the terms or the beam
+time Acoustic Radiation is shown - a few seconds' work - and again when the band, the terms or the beam
 change.
 
 There are five graphs, in the thesis's order: two by two when the window is wide enough - the

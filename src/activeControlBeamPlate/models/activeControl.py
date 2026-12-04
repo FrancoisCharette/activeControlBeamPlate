@@ -1,4 +1,4 @@
-"""What the Active Control tab shows: which of the thesis's two controlled beams."""
+"""Which of the thesis's two controlled beams Beam > Active Control > Acoustic Radiation shows."""
 
 from __future__ import annotations
 

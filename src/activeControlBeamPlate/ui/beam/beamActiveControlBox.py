@@ -1,4 +1,4 @@
-"""The Volume Displacement Control group on Beam > Active Control (Figures 4.2 to 4.6).
+"""The Volume Displacement Control group on Active Control > Acoustic Radiation (Figs 4.2-4.6).
 
 Five graphs in the thesis's order (or Figures 4.7 to 4.11), two by two with
 the last across both columns - or one above another, in that order, when the
