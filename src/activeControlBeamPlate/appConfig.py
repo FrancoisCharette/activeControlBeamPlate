@@ -34,8 +34,12 @@ beamSchematicImage = resourcesDir / "beamSchematic.png"
 # Figure 5.1, "Diagram of the plate-actuator configuration considered" (page
 # 110): the plate with its edge springs and one actuator, in plan and in
 # section A-A. Rendered the same way. It has no sensor; the thesis adds the
-# PVDF sensors to the plate later.
+# PVDF strips to the plate in chapter 6 (Figure 6.3, below).
 plateSchematicImage = resourcesDir / "plateSchematic.png"
+# Figure 6.3, "Typical configuration of the PVDF strips" (page 135): the two
+# shaped PVDF strips on the plate, one along x at y_ct and one along y at x_ct,
+# with the symbols of eqs. 6.11 to 6.17. Rendered the same way.
+plateSensorSchematicImage = resourcesDir / "plateSensorSchematic.png"
 # Drawn by tools/makeIcons.py. The app runs without one if it is missing.
 iconFile = resourcesDir / "activeControlBeamPlate.ico"
 # Windows groups taskbar buttons by this ID. Without one, a window started by

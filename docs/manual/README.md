@@ -19,7 +19,8 @@ Under each structure is a second row of tabs, marked the same way:
 | **Sensing** | How its response is measured |
 | **Active Control** | How its sound is controlled. Under Beam, through its volume displacement, in two tabs of its own: **Acoustic Radiation** and **Side View** |
 
-A page with no content yet says so - Plate > Sensing and Plate > Active Control, for now. As the thesis's configurations are added, more pages may carry a further row
+A page with no content yet says so - Plate > Active Control and Plate > Sensing > Volume
+Displacement, for now. As the thesis's configurations are added, more pages may carry a further row
 of tabs of their own, as Configuration does. Reading down the rows of open
 tabs tells you where you are: the structure, then the part of the study, then the detail.
 
@@ -543,7 +544,8 @@ Like the beam's figure, it is drawn in the window's own colours, and the key und
 English for its French labels (Plaque: plate, Actionneur: actuator, Conditions limites:
 boundary conditions, Coupe A-A: section A-A).
 
-The figure has no sensor; the plate's sensor will be added later.
+The figure has no sensor; the plate's PVDF strips are on Plate > Sensing > Schematic (see
+*The plate's sensors*).
 
 **Plate > Configuration > Parameters** is Table 5.1 of the thesis, laid out as it is printed: a
 column each for the primary actuator, the secondary actuator and the plate.
@@ -592,7 +594,7 @@ Values** puts the table back (simply supported), and a line in red says when the
 describe a plate that can be built: an actuator past an edge, two actuators overlapping, a size
 of zero, a Poisson's ratio outside -1 to 0.5.
 
-Plate > Sensing and Active Control have no content yet.
+Plate > Active Control has no content yet.
 
 ## Driving the plate
 
@@ -650,6 +652,28 @@ band is sampled, as for Figure 2.8: the plate's damping is the imaginary part of
 modulus, 0.5 % in Table 5.1.
 
 Nothing is drawn while a value on this tab or on the Parameters tab has a problem.
+
+## The plate's sensors
+
+**Plate > Sensing** has two tabs, **Schematic** and **Volume Displacement**.
+
+**Schematic** shows Figure 6.3 of the thesis: two strips of PVDF film on the plate, shaped so
+that together they measure its volume displacement. One runs along x, the other along y, and
+each is narrower or wider along its length. The figure is there to look up what the symbols in
+the strips' equations (6.11 to 6.17) stand for, and the key under its caption says it in words:
+
+| Symbol | What it is |
+|--------|------------|
+| x, y | Positions on the plate, from its corner, along its length L<sub>x</sub> and its width L<sub>y</sub> |
+| y<sub>ct</sub> | Where the strip along x runs: its axis of symmetry |
+| x<sub>ct</sub> | Where the strip along y runs: its axis of symmetry |
+| 2μ<sub>x</sub>, 2μ<sub>y</sub> | The widest each strip may be |
+| F̂(x), F̂(y) | Each strip's shape, between -1 and 1; the strip along x is 2μ<sub>x</sub>F̂(x) wide at x (eq. 6.11), the strip along y 2μ<sub>y</sub>F̂(y) at y (eq. 6.17) |
+
+Like the other figures it is drawn in the window's own colours, and a second key gives the
+English for its French labels (Plaque: plate, Bandes de film PVDF: PVDF film strips).
+
+**Volume Displacement**, for what the strips put out, has no content yet and says so.
 
 ## Light and dark
 

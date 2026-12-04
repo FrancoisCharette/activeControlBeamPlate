@@ -57,18 +57,18 @@ def testAChildTabAddedUnderASecondLevelTabIsHighlighted(qtbot) -> None:
     qtbot.addWidget(view)
     view.show()
     view.tabs.setCurrentWidget(view.plateView)
-    sensing = view.plateView.sensingView
-    view.plateView.tabs.setCurrentWidget(sensing)
+    control = view.plateView.activeControlView
+    view.plateView.tabs.setCurrentWidget(control)
 
-    sensing.addPage("Sample Sensor", QWidget())
+    control.addPage("Sample Controller", QWidget())
 
-    assert sensing.pageTitles() == ["Sample Sensor"]
-    assert sensing.tabs.isVisible()
-    assert not sensing.emptyLabel.isVisible()
-    assert isinstance(sensing.tabs, FullWidthTabWidget)
-    assert sensing.tabs.styleSheet() == view.tabs.styleSheet()
+    assert control.pageTitles() == ["Sample Controller"]
+    assert control.tabs.isVisible()
+    assert not control.emptyLabel.isVisible()
+    assert isinstance(control.tabs, FullWidthTabWidget)
+    assert control.tabs.styleSheet() == view.tabs.styleSheet()
     # Its neighbour, the same kind of page, is untouched.
-    assert view.plateView.activeControlView.pageTitles() == []
+    assert view.plateView.sensingView.pageTitles() == ["Schematic", "Volume Displacement"]
 
 
 def testTheSwitchRunsEdgeToEdgeAndChildControlsAreSetIn(qtbot) -> None:

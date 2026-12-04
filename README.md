@@ -36,7 +36,7 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   describe a beam that can be built.
 - **Plate > Configuration > Schematic** shows Figure 5.1, the plate with its edge springs and
   one actuator, in plan and in section A-A, rendered and themed the same way. The figure has no
-  sensor; the plate's sensor properties are still to be added.
+  sensor; Plate > Sensing > Schematic shows the plate's PVDF strips.
 - **Plate > Configuration > Parameters** is Table 5.1 laid out as printed - the primary
   actuator, the secondary actuator and the plate side by side: dimensions, density, complex
   Young's modulus, Poisson's ratio, and for the actuators e<sub>zx</sub>, d<sub>zx</sub> and
@@ -99,7 +99,12 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   1.2 m above it, drawn as the thesis draws it between its two baffles, and its transverse
   deflection. Any frequency from 1 Hz to 5 kHz on either controlled beam, or one of the thesis's
   six examples from a popup.
-- Plate > Sensing and Plate > Active Control have no content yet, and each says so.
+- **Plate > Sensing** has two tabs. **Schematic** shows Figure 6.3, the plate's two PVDF
+  strips shaped to measure its volume displacement, rendered and themed like the other figures,
+  with a key under it to the symbols of their equations (y<sub>ct</sub>, x<sub>ct</sub>,
+  2μ<sub>x</sub>, 2μ<sub>y</sub>, F̂(x), F̂(y); eqs. 6.11-6.17). **Volume Displacement** has no
+  content yet, and says so.
+- Plate > Active Control has no content yet, and says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
 - Every tab control, at any depth, is highlighted the way 26wagerBook's are: the tabs share the
@@ -199,7 +204,9 @@ MainWindow
         │   ├── PlateSchematicView  Figure 5.1
         │   └── PlateParametersView Table 5.1 and the edge springs
         ├── PlateActuationView     Figures 5.2 and 5.3: static model and P.A.E.P.
-        ├── PlateSensingView       empty for now
+        ├── PlateSensingView       Schematic | Volume Displacement
+        │   ├── PlateSensorSchematicView    Figure 6.3: the two PVDF strips and their symbols
+        │   └── PlateVolumeDisplacementView empty for now
         └── PlateActiveControlView empty for now
 ```
 
@@ -307,13 +314,17 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/beam/beamMaterialsBox.py` | The Materials group of Beam > Parameters |
 | | `src/activeControlBeamPlate/ui/beam/beamSupportsBox.py` | The End Supports group of Beam > Parameters |
 | | `src/activeControlBeamPlate/ui/widgets/scientificSpinBox.py` | A number box that reads and writes `1e12`, stepping by tens |
-| | `src/activeControlBeamPlate/ui/widgets/figureView.py` | A page showing one thesis figure with its caption and a key to its French labels; both Schematic tabs are one |
+| | `src/activeControlBeamPlate/ui/widgets/figureView.py` | A page showing one thesis figure with its caption, a key to its symbols if it has one, and a key to its French labels; all three Schematic tabs are one |
 | | `src/activeControlBeamPlate/ui/widgets/scaledImageView.py` | An image scaled to fit its page, for the thesis figures; line art can follow the theme |
 | | `src/activeControlBeamPlate/resources/beamSchematic.png` | Figure 2.1, cropped from page 21 of `PhD thesis.pdf` at 600 dpi |
 | | `src/activeControlBeamPlate/resources/plateSchematic.png` | Figure 5.1, cropped from page 110 the same way |
+| | `src/activeControlBeamPlate/resources/plateSensorSchematic.png` | Figure 6.3, cropped from page 135 the same way |
 | | `src/activeControlBeamPlate/resources/activeControlBeamPlate.ico`, `.png` | The app icon, drawn by `tools/makeIcons.py` |
 | | `src/activeControlBeamPlate/ui/plate/plateParametersView.py`, `plateEdgesBox.py` | Plate > Parameters: Table 5.1 and the Edge Supports group |
 | | `src/activeControlBeamPlate/ui/plate/plateActuationView.py` | Plate > Actuation: the driven actuator, the voltage and the band |
+| | `src/activeControlBeamPlate/ui/plate/plateSensingView.py` | Plate > Sensing: Schematic and Volume Displacement |
+| | `src/activeControlBeamPlate/ui/plate/plateSensorSchematicView.py` | Its Schematic tab: Figure 6.3 and the key to its symbols |
+| | `src/activeControlBeamPlate/ui/plate/plateVolumeDisplacementView.py` | Its Volume Displacement tab, empty for now |
 | | `src/activeControlBeamPlate/ui/plate/plateResponseBox.py` | Its group: the two graphs of Figures 5.2 and 5.3, P and Q |
 | | `src/activeControlBeamPlate/ui/widgets/reportingView.py` | Base for a page that reports status and failures |
 | | `src/activeControlBeamPlate/ui/dialogs/` | About and error dialogs |

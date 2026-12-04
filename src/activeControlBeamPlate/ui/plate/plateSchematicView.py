@@ -3,8 +3,9 @@
 The figure is the plate system of chapter 5 - a rectangular plate held at its
 edges by distributed springs, with one actuator at (X_a, Y_a) - in plan and
 in section A-A, where the actuator shows as a pair of piezoceramics, one on
-each face. It has no sensor: the thesis adds the plate's PVDF sensors later,
-and so will this app. How the figure is shown is in FigureView.
+each face. It has no sensor: the thesis adds the plate's PVDF strips in
+chapter 6, and Plate > Sensing > Schematic shows them (Figure 6.3). How the
+figure is shown is in FigureView.
 """
 
 from __future__ import annotations

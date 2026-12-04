@@ -347,6 +347,7 @@ def testTheFirstRunUsesTheDefaultSizeAndTabs(qtbot, monkeypatch) -> None:
         "Beam/Sensing": "Shaped PVDF Sensor",
         "Beam/Active Control": "Acoustic Radiation",
         "Plate": "Configuration", "Plate/Configuration": "Parameters",
+        "Plate/Sensing": "Schematic",
     }
 
 
