@@ -1,4 +1,4 @@
-"""Tests for volume displacement control and the sound it changes (Figures 4.2-4.5, 4.7-4.10)."""
+"""Tests for volume displacement control and the sound it changes (Figures 4.2-4.6, 4.7-4.11)."""
 
 from __future__ import annotations
 
@@ -204,3 +204,52 @@ def testOnTheClampedFreeBeamControlCutsTheEfficiencyAsInFigure49(clampedFree) ->
     assert before == pytest.approx([9e-6, 3.5e-4, 5e-3], rel=0.2)
     assert after == pytest.approx([5e-7, 2e-5], rel=0.3)
     assert valuesAt(clampedFree, clampedFree.velocityAfter, 600) > 1e-6
+
+
+def testTheVolumeDisplacementsAreThoseOfFigure46(simplySupported) -> None:
+    """In m³ for 1 V on each actuator alone, read off Figure 4.6 between the peaks."""
+    primary = [valuesAt(simplySupported, simplySupported.volumeFromPrimary, f)
+               for f in (10, 300, 1600, 2800)]
+    secondary = [valuesAt(simplySupported, simplySupported.volumeFromSecondary, f)
+                 for f in (10, 400, 2800)]
+
+    assert primary == pytest.approx([2.5e-10, 2e-11, 8.5e-12, 1.5e-12], rel=0.2)
+    assert secondary == pytest.approx([3e-10, 3e-11, 4.5e-12], rel=0.2)
+
+
+def testEachActuatorsVolumeDisplacementDipsWhereFigure46Shows(simplySupported) -> None:
+    """The primary's near 400 and 2620 Hz; the secondary's near 3100 Hz, where it loses control."""
+    frequencies = simplySupported.frequencies
+
+    def dipBetween(values: np.ndarray, low: float, high: float) -> float:
+        inside = (frequencies > low) & (frequencies < high)
+        return float(frequencies[inside][np.argmin(values[inside])])
+
+    assert 370 < dipBetween(simplySupported.volumeFromPrimary, 300, 500) < 420
+    assert 2600 < dipBetween(simplySupported.volumeFromPrimary, 2400, 2800) < 2680
+    assert 3080 < dipBetween(simplySupported.volumeFromSecondary, 3000, 3200) < 3150
+
+
+def testAfterControlNoVolumeDisplacementIsLeft(simplySupported, clampedFree) -> None:
+    """Eq. 4.19 cancels it exactly; Figures 4.6 and 4.11 draw it along the bottom."""
+    assert np.all(simplySupported.volumeAfter == 0.0)
+    assert np.all(clampedFree.volumeAfter == 0.0)
+
+
+def testTheClampedFreeVolumeDisplacementsAreThoseOfFigure411(clampedFree) -> None:
+    """Within 40 % of Figure 4.11 between the peaks, the secondary's dip near 600 Hz."""
+    primary = [valuesAt(clampedFree, clampedFree.volumeFromPrimary, f) for f in (100, 760, 1350)]
+    secondary = [valuesAt(clampedFree, clampedFree.volumeFromSecondary, f) for f in (100, 760)]
+
+    assert primary == pytest.approx([8e-11, 4e-11, 1.8e-11], rel=0.4)
+    assert secondary == pytest.approx([2e-10, 2e-11], rel=0.4)
+    near600 = (clampedFree.frequencies > 550) & (clampedFree.frequencies < 650)
+    dip = clampedFree.frequencies[near600][np.argmin(clampedFree.volumeFromSecondary[near600])]
+    assert 590 < dip < 615
+
+
+def testRoundOffIsReportedAsTheZeroItIs() -> None:
+    before = np.array([1e-9, 1e-9, 1e-9])
+    after = np.array([1e-25, -3e-24j, 1e-12])
+
+    assert list(activeControlService.volumeLeft(after, before)) == [0.0, 0.0, 1e-12]

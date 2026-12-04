@@ -168,6 +168,7 @@ class LineChartView(QChartView):
         # The curves as drawn, for the cursor to find points on: x, and one row per curve.
         self.xValues = np.empty(0)
         self.yValues = np.empty((len(curveNames), 0))
+        self.readValues = self.yValues  # as given, for the cursor to read
         self.readout = readout
         self.cursor = ChartCursor(chart, self.seriesList)
         self.viewport().setMouseTracking(True)
@@ -181,21 +182,29 @@ class LineChartView(QChartView):
         self.setCurves(x, [y])
 
     def setCurves(self, x: np.ndarray, ys: Sequence[np.ndarray]) -> None:
-        """Draw each y against x; on a log axis values are kept above zero, which it cannot show."""
+        """Draw each y against x.
+
+        A log axis cannot show zero: there, a value of zero or less is drawn along
+        the axis's bottom - as the thesis draws the volume displacement control
+        leaves, Figure 4.6 - and the cursor still reads it as it is.
+        """
         x = np.asarray(x, dtype=float)
         if len(ys) != len(self.seriesList):
             raise ValueError(f"This graph draws {len(self.seriesList)} curves, not {len(ys)}.")
         if x.size == 0:
             self.clear()
             return
-        rows = np.array([np.asarray(y, dtype=float) for y in ys])
+        values = np.array([np.asarray(y, dtype=float) for y in ys])
         if self.logarithmic:
-            positive = rows[rows > 0]
-            floor = positive.min() if positive.size else 1e-30
-            rows = np.where(rows > 0, rows, floor)
+            positive = values[values > 0]
+            self.setLogRange(positive if positive.size else np.array([1e-30]))
+            rows = np.where(values > 0, values, self.yAxis.min())
+        else:
+            self.setLinearRange(values)
+            rows = values
         for series, row in zip(self.seriesList, rows, strict=True):
             series.replaceNp(x, row)
-        self.xValues, self.yValues = x, rows
+        self.xValues, self.yValues, self.readValues = x, rows, values
         self.cursor.hide()  # it marked points of the curves just replaced
         if self.logarithmicX:
             # From a whole decade, as Figure 4.2 is drawn, to the curves' end: a decade
@@ -211,10 +220,6 @@ class LineChartView(QChartView):
             xStep = niceStep((end - start) / 8)
             self.xAxis.setTickInterval(xStep)
             self.xAxis.setLabelFormat(labelFormatFor(xStep))
-        if self.logarithmic:
-            self.setLogRange(rows)
-        else:
-            self.setLinearRange(rows)
 
     def setLogRange(self, rows: np.ndarray) -> None:
         # Whole decades, as the thesis's figures are drawn, and no more of them
@@ -264,6 +269,7 @@ class LineChartView(QChartView):
             series.clear()
         self.xValues = np.empty(0)
         self.yValues = np.empty((len(self.seriesList), 0))
+        self.readValues = self.yValues
         self.cursor.hide()
 
     def pointCount(self) -> int:
@@ -291,7 +297,8 @@ class LineChartView(QChartView):
             index -= 1
         x = float(self.xValues[index])
         ys = [float(value) for value in self.yValues[:, index]]
-        self.cursor.showAt(x, ys, self.readout(x, *ys))
+        read = [float(value) for value in self.readValues[:, index]]
+        self.cursor.showAt(x, ys, self.readout(x, *read))
         return True
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:

@@ -56,6 +56,20 @@ def testDecadesTooCloseForTheirLabelsAreLabelledEveryOtherOne(qtbot) -> None:
     qtbot.waitUntil(lambda: chart.yAxis.base() == 10.0)
 
 
+def testOnALogAxisZerosAreDrawnAlongTheBottomAndReadAsZeros(qtbot) -> None:
+    """As Figure 4.6 draws the volume displacement control leaves."""
+    chart = LineChartView("Frequency (Hz)", "Value", curveNames=("Before", "After"),
+                          readout=lambda x, *ys: " ".join(f"{y:g}" for y in ys))
+    qtbot.addWidget(chart)
+
+    chart.setCurves(np.array([1.0, 2.0]), [np.array([3e-12, 2e-9]), np.zeros(2)])
+
+    assert chart.yAxis.min() == pytest.approx(1e-12)
+    after = chart.seriesList[1]
+    assert [after.at(i).y() for i in range(2)] == pytest.approx([1e-12, 1e-12])
+    assert list(chart.readValues[1]) == [0.0, 0.0]
+
+
 def testZerosDoNotBreakTheLogAxis(qtbot) -> None:
     chart = newChart(qtbot)
 

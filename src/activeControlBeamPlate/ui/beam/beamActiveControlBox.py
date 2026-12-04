@@ -1,18 +1,20 @@
-"""The Volume Displacement Control group on Beam > Active Control (Figures 4.2 to 4.5).
+"""The Volume Displacement Control group on Beam > Active Control (Figures 4.2 to 4.6).
 
-Four graphs, two by two in the thesis's order (or Figures 4.7 to 4.10) - or
-one above another, in that order, when the tab is too narrow for two columns:
+Five graphs in the thesis's order (or Figures 4.7 to 4.11), two by two with
+the last across both columns - or one above another, in that order, when the
+tab is too narrow for two columns:
 
-- upper left, each of the beam's first five bending modes' radiation
-  efficiency over the non-dimensional frequency k₀L_x, on log scales;
-- upper right, the sound power it radiates over the band, before control and
-  after the secondary actuator cancels its volume displacement;
-- lower left, its radiation efficiency over the band, before and after, on
-  log scales;
-- lower right, its mean square velocity over the band, before and after.
+- each of the beam's first five bending modes' radiation efficiency over the
+  non-dimensional frequency k₀L_x, on log scales;
+- the sound power it radiates over the band, before control and after the
+  secondary actuator cancels its volume displacement;
+- its radiation efficiency over the band, before and after, on log scales;
+- its mean square velocity over the band, before and after;
+- its volume displacement with either actuator alone at 1 V, and after
+  control - zero, drawn along the bottom of the axis, as the thesis does.
 
-So the efficiencies are in the left column and what is driven by 1 V in the
-right one. Worked out off the interface thread (BeamWorkBox) by
+Two by two, the efficiencies are in the left column and what is driven by
+1 V in the right one. Worked out off the interface thread (BeamWorkBox) by
 activeControlService, for the beam chosen above.
 """
 
@@ -35,13 +37,15 @@ from activeControlBeamPlate.ui.widgets.lineChartView import LineChartView
 
 modeNames = tuple(f"Mode {mode}" for mode in range(1, modeCount + 1))
 controlNames = ("Before Control", "After Control")
+volumeNames = ("From Primary (1 V)", "From Secondary (1 V)", "After Control")
 # The group's width, in pixels, from which the graphs go two by two; narrower, each
 # would be too cramped to read, so they go one above another.
 twoColumnWidth = 1100
-# Figure numbers for each beam: modal efficiencies, power, efficiency, mean square velocity.
+# Figure numbers for each beam: modal efficiencies, power, efficiency, mean square
+# velocity, volume displacements.
 figureNumbers = {
-    ControlBeam.table32: ("4.2", "4.3", "4.4", "4.5"),
-    ControlBeam.table34: ("4.7", "4.8", "4.9", "4.10"),
+    ControlBeam.table32: ("4.2", "4.3", "4.4", "4.5", "4.6"),
+    ControlBeam.table34: ("4.7", "4.8", "4.9", "4.10", "4.11"),
 }
 caption = (
     "Modal radiation efficiencies: how well each bending mode radiates sound - the power it "
@@ -53,14 +57,17 @@ caption = (
     "actuator at the voltage that cancels the volume displacement (eq. 4.19). Radiation "
     "efficiency and mean square velocity: the beam's own (eqs. 4.14 and 2.30), before and "
     "after. Where the power falls with the efficiency, control has left modes that radiate "
-    "poorly; where it falls with the velocity, control has cut the vibration. The beam is "
-    "baffled, in air at 20 °C (1.21 kg/m³, 343 m/s)."
+    "poorly; where it falls with the velocity, control has cut the vibration. Volume "
+    "displacements: each actuator's alone at 1 V (eq. 3.9), and the beam's after control, "
+    "which is zero and drawn along the bottom; where the secondary's dips far below the "
+    "primary's, it lacks the authority to cancel it. The beam is baffled, in air at 20 °C "
+    "(1.21 kg/m³, 343 m/s)."
 )
 blockedText = "The curves are not worked out while the band or terms on Actuation have a problem."
 
 
 def efficiencyReadout(nondimensional: float, *efficiencies: float) -> str:
-    """The upper cursor's label: k₀Lₓ and each mode's radiation efficiency there."""
+    """The modal efficiencies' cursor label: k₀Lₓ and each mode's radiation efficiency there."""
     lines = [f"k₀Lₓ = {nondimensional:.3g}"]
     lines += [f"Mode {mode} = {value:.3e}" for mode, value in enumerate(efficiencies, start=1)]
     return "\n".join(lines)
@@ -73,11 +80,20 @@ def controlReadout(unit: str, frequency: float, before: float, after: float) -> 
 
 
 def powerReadout(frequency: float, before: float, after: float) -> str:
-    """The lower cursor's label: the frequency, both powers and the reduction."""
+    """The radiated power's cursor label: the frequency, both powers and the reduction."""
     reduction = 10 * np.log10(before / after) if before > 0 and after > 0 else float("nan")
     return (
         f"{frequency:g} Hz\nBefore = {before:.3e} W\nAfter = {after:.3e} W\n"
         f"Reduction = {reduction:.1f} dB"
+    )
+
+
+def volumeReadout(frequency: float, primary: float, secondary: float, after: float) -> str:
+    """The volume displacements' cursor label: each actuator's alone, and what control leaves."""
+    left = "0" if after == 0 else f"{after:.3e}"
+    return (
+        f"{frequency:g} Hz\nPrimary = {primary:.3e} m³\nSecondary = {secondary:.3e} m³\n"
+        f"After = {left} m³"
     )
 
 
@@ -105,9 +121,13 @@ class BeamActiveControlBox(BeamWorkBox):
             readout=partial(controlReadout, "m²/s²"), curveNames=controlNames,
             decades=8,  # as Figures 4.5 and 4.10
         )
+        self.volumeChart = LineChartView(
+            "Frequency (Hz)", "Volume Displacement (m³)", readout=volumeReadout,
+            curveNames=volumeNames,
+        )
         self.setBeam(beam)
         self.charts = (self.efficiencyChart, self.powerChart, self.bandEfficiencyChart,
-                       self.velocityChart)
+                       self.velocityChart, self.volumeChart)
         self.grid = QGridLayout()
         self.columns = 0
         self.arrangeCharts(1)
@@ -119,12 +139,18 @@ class BeamActiveControlBox(BeamWorkBox):
         layout.addWidget(self.statusLabel)
 
     def arrangeCharts(self, columns: int) -> None:
-        """The graphs in the thesis's order, in `columns` columns (1 or 2)."""
+        """The graphs in the thesis's order, in `columns` columns (1 or 2).
+
+        A last graph alone on its row spans both columns.
+        """
         if columns == self.columns:
             return
         self.columns = columns
         for index, chart in enumerate(self.charts):
-            self.grid.addWidget(chart, index // columns, index % columns)
+            self.grid.removeWidget(chart)
+            alone = index == len(self.charts) - 1 and index % columns == 0
+            self.grid.addWidget(chart, index // columns, index % columns,
+                                1, columns if alone else 1)
         rows = -(-len(self.charts) // columns)
         for row in range(len(self.charts)):
             self.grid.setRowStretch(row, 1 if row < rows else 0)
@@ -138,7 +164,7 @@ class BeamActiveControlBox(BeamWorkBox):
     def setBeam(self, beam: ControlBeam) -> None:
         """Work the curves out for another beam, from the next request on."""
         self.compute = partial(computeActiveControl, beam)
-        modal, power, efficiency, velocity = figureNumbers[beam]
+        modal, power, efficiency, velocity, volume = figureNumbers[beam]
         self.efficiencyChart.chart().setTitle(f"Modal Radiation Efficiencies (Figure {modal})")
         self.powerChart.chart().setTitle(
             f"Radiated Power Before and After Control (Figure {power})")
@@ -146,10 +172,10 @@ class BeamActiveControlBox(BeamWorkBox):
             f"Radiation Efficiency Before and After Control (Figure {efficiency})")
         self.velocityChart.chart().setTitle(
             f"Mean Square Velocity Before and After Control (Figure {velocity})")
+        self.volumeChart.chart().setTitle(f"Volume Displacements (Figure {volume})")
 
     def clearGraph(self) -> None:
-        for chart in (self.efficiencyChart, self.powerChart, self.bandEfficiencyChart,
-                      self.velocityChart):
+        for chart in self.charts:
             chart.clear()
 
     def draw(self, control: ActiveControl) -> None:
@@ -163,6 +189,8 @@ class BeamActiveControlBox(BeamWorkBox):
             control.frequencies, [control.efficiencyBefore, control.efficiencyAfter])
         self.velocityChart.setCurves(
             control.frequencies, [control.velocityBefore, control.velocityAfter])
+        self.volumeChart.setCurves(control.frequencies, [
+            control.volumeFromPrimary, control.volumeFromSecondary, control.volumeAfter])
         modes = ", ".join(f"{value:.1f}" for value in control.modeFrequencies)
         text = (
             f"Worked out at {len(control.frequencies):,} frequencies in {control.seconds:.2f} s, "

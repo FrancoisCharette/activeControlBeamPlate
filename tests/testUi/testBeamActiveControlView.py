@@ -1,7 +1,8 @@
-"""Tests for the Beam > Active Control tab (Figures 4.2 to 4.5)."""
+"""Tests for the Beam > Active Control tab (Figures 4.2 to 4.6)."""
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
 from activeControlBeamPlate.models.activeControl import ActiveControlChoice, ControlBeam
@@ -10,6 +11,7 @@ from activeControlBeamPlate.ui.beam.beamActiveControlBox import (
     controlReadout,
     efficiencyReadout,
     powerReadout,
+    volumeReadout,
 )
 from activeControlBeamPlate.ui.beam.beamActiveControlView import BeamActiveControlView
 from activeControlBeamPlate.ui.beam.beamView import BeamView
@@ -77,6 +79,14 @@ def testItOpensOnFigures42And43(qtbot) -> None:
     assert box.bandEfficiencyChart.xAxis.max() == pytest.approx(3200.0)
     assert "Figure 4.4" in box.bandEfficiencyChart.chart().title()
     assert "Figure 4.5" in box.velocityChart.chart().title()
+    assert [series.name() for series in box.volumeChart.seriesList] == [
+        "From Primary (1 V)", "From Secondary (1 V)", "After Control"
+    ]
+    assert "Figure 4.6" in box.volumeChart.chart().title()
+    # What control leaves is zero: drawn along the bottom, read as zero.
+    after = box.volumeChart.seriesList[2]
+    assert {after.at(i).y() for i in range(after.count())} == {box.volumeChart.yAxis.min()}
+    assert np.all(box.volumeChart.readValues[2] == 0.0)
     assert "84.5, 337.9, 760.6" in box.statusLabel.text()
 
 
@@ -91,6 +101,7 @@ def testTheClampedFreeBeamCanBeChosenAndIsKept(qtbot) -> None:
     assert "Figure 4.8" in view.controlBox.powerChart.chart().title()
     assert "Figure 4.9" in view.controlBox.bandEfficiencyChart.chart().title()
     assert "Figure 4.10" in view.controlBox.velocityChart.chart().title()
+    assert "Figure 4.11" in view.controlBox.volumeChart.chart().title()
     assert activeControlService.loadChoice().beam is ControlBeam.table34
 
 
@@ -120,13 +131,16 @@ def testTheGraphsGoTwoByTwoWhenThereIsRoomAndOneAboveAnotherWhenNot(qtbot) -> No
     box = beam.activeControlView.controlBox
     grid = box.grid
 
-    def places() -> list[tuple[int, int]]:
-        return [grid.getItemPosition(grid.indexOf(chart))[:2] for chart in box.charts]
+    def places() -> list[tuple[int, int, int]]:
+        """Row, column and columns spanned of each graph."""
+        return [tuple(grid.getItemPosition(grid.indexOf(chart))[i] for i in (0, 1, 3))
+                for chart in box.charts]
 
     box.arrangeCharts(2)
-    assert places() == [(0, 0), (0, 1), (1, 0), (1, 1)]  # Figures 4.2 4.3 / 4.4 4.5
+    # Figures 4.2 4.3 / 4.4 4.5 / 4.6 across both columns.
+    assert places() == [(0, 0, 1), (0, 1, 1), (1, 0, 1), (1, 1, 1), (2, 0, 2)]
     box.arrangeCharts(1)
-    assert places() == [(0, 0), (1, 0), (2, 0), (3, 0)]
+    assert places() == [(0, 0, 1), (1, 0, 1), (2, 0, 1), (3, 0, 1), (4, 0, 1)]
 
     beam.resize(1600, 1000)
     beam.show()
@@ -146,4 +160,7 @@ def testTheCursorsReadTheirGraphs() -> None:
     )
     assert controlReadout("", 100.0, 1.5e-3, 8e-6) == (
         "100 Hz\nBefore = 1.500e-03\nAfter = 8.000e-06"
+    )
+    assert volumeReadout(300.0, 1.74e-11, 4.09e-11, 0.0) == (
+        "300 Hz\nPrimary = 1.740e-11 m³\nSecondary = 4.090e-11 m³\nAfter = 0 m³"
     )

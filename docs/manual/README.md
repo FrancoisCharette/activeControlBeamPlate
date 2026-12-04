@@ -392,9 +392,8 @@ Table 3.4's beam resonates at 28, 182, 510 and 996 Hz, where Figure 3.12 peaks (
 times the figure's at every frequency - 8.5×10⁻¹¹ against 8×10⁻¹² m³ per volt at 330 Hz, for
 instance. A constant factor like that is a scale outside the model, such as how the primary
 voltage was taken; the thesis does not say, so compare shapes and frequencies, not levels.
-Figure 4.8, from the same beam and model, agrees with the app's radiated power within about a
-factor of two (see Active Control) - a tenfold error in the volume displacement would show
-there a hundredfold - so the factor looks to be Figure 3.12's own.
+Figure 4.11, from the same beam and model, agrees with the app's volume displacement within
+about 40 % (see Active Control), so the factor is Figure 3.12's own.
 
 ### Levels
 
@@ -412,8 +411,8 @@ The choices of beam and signal are kept for the next time. Both graphs have a cu
 displacement while a primary one excites it, and the sound the beam radiates is compared before
 and after. **Beam** chooses one of the thesis's two controlled beams:
 
-- **Table 3.2, Simply Supported (Figures 4.2 to 4.5)** - the beam of Figure 3.7;
-- **Table 3.4, Clamped-Free (Figures 4.7 to 4.10)** - the beam of Figure 3.11. Set **End** on
+- **Table 3.2, Simply Supported (Figures 4.2 to 4.6)** - the beam of Figure 3.7;
+- **Table 3.4, Clamped-Free (Figures 4.7 to 4.11)** - the beam of Figure 3.11. Set **End** on
   Actuation to **1600 Hz** for the figures' band.
 
 Only the frequency band and the polynomial terms on Actuation are used: the beams are the
@@ -421,9 +420,9 @@ thesis's own, and the primary actuator always gets 1 V. The graphs are worked ou
 time the tab is shown - a few seconds' work - and again when the band, the terms or the beam
 change.
 
-There are four graphs, in the thesis's order: two by two when the window is wide enough - the
-efficiencies on the left, power and velocity on the right - and one above another when it is
-not. A graph short of room for a label at every decade labels every second one.
+There are five graphs, in the thesis's order: two by two when the window is wide enough - the
+efficiencies on the left, power and velocity on the right, the volume displacements across the
+bottom - and one above another when it is not. A graph short of room for a label at every decade labels every second one.
 
 **Modal Radiation Efficiencies** (Figures 4.2 and 4.7) shows, for each of the
 first five bending modes, how well it radiates sound: the power it radiates over what a piston
@@ -457,12 +456,23 @@ between 480 and 1200 Hz on that beam. On the clamped-free beam the efficiency fa
 five decades below 300 Hz, and near 600 Hz the velocity soars, from the large voltage
 the secondary actuator needs there.
 
+**Volume Displacements** (Figures 4.6 and 4.11) shows why the secondary actuator needs it: the
+volume displacement (equation 3.9) each actuator gives on its own with 1 V, and the beam's after
+control, in m³. After control it is zero - equation 4.19 cancels it exactly - so, as in the
+thesis, that curve lies along the bottom of the graph, and the cursor reads it as 0. Where the
+secondary's curve dips far below the primary's, the secondary barely changes the volume
+displacement, and cancelling the primary's takes a large voltage: near 3100 Hz on the simply
+supported beam, near 600 Hz on the clamped-free one. Where the primary's dips, there is little
+to cancel.
+
 The beam is taken as set in an infinite baffle, radiating into air at 20 °C, 1.21 kg/m³ and
 343 m/s; the thesis does not give the air it used. With these, the app gives Figures 4.2 and
 4.7's efficiencies within about 15 %, Figure 4.3's power between the peaks within about 20 %,
 and Figure 4.8's within about a factor of two. Figures 4.4 and 4.5 come within about 20 %, and
-Figure 4.9 too; Figure 4.10's velocities, like Figure 4.8's power, within about a factor of two. The peaks' heights depend on how finely the band
-is sampled, as for Figure 2.8.
+Figure 4.9 too; Figure 4.10's velocities, like Figure 4.8's power, within about a factor of two.
+Figure 4.6's volume displacements come within about 20 %, with their dips where the figure has
+them, and Figure 4.11's within about 40 %. The peaks' heights depend on how finely the band is
+sampled, as for Figure 2.8.
 
 The choice of beam is kept for the next time.
 
