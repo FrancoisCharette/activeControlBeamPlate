@@ -17,9 +17,9 @@ Under each structure is a second row of tabs, marked the same way:
 | **Configuration** | The structure itself, in two tabs of its own: **Parameters**, its geometry, materials and boundary conditions, and **Schematic**, the thesis's drawing of it, to look up what a symbol means |
 | **Actuation** | How the structure is driven |
 | **Sensing** | How its response is measured |
-| **Active Control** | How its sound is controlled. Under Beam, through its volume displacement, in two tabs of its own: **Acoustic Radiation** and **Side View** |
+| **Active Control** | How its sound is controlled. Under Beam, through its volume displacement, in two tabs of its own: **Acoustic Radiation** and **Side View**; under Plate, **Acoustic Radiation** and **Structure Views** |
 
-A page with no content yet says so - Plate > Active Control, for now. As the thesis's configurations are added, more pages may carry a further row
+A page with no content yet says so - Plate > Active Control's two tabs, for now. As the thesis's configurations are added, more pages may carry a further row
 of tabs of their own, as Configuration does. Reading down the rows of open
 tabs tells you where you are: the structure, then the part of the study, then the detail.
 
@@ -593,7 +593,9 @@ Values** puts the table back (simply supported), and a line in red says when the
 describe a plate that can be built: an actuator past an edge, two actuators overlapping, a size
 of zero, a Poisson's ratio outside -1 to 0.5.
 
-Plate > Active Control has no content yet.
+Plate > Active Control has two tabs, **Acoustic Radiation** - the sound the plate radiates
+before and after control - and **Structure Views** - the controlled plate itself. Neither has
+content yet; each says so.
 
 ## Driving the plate
 

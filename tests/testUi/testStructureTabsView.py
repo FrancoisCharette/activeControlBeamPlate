@@ -57,8 +57,10 @@ def testAChildTabAddedUnderASecondLevelTabIsHighlighted(qtbot) -> None:
     qtbot.addWidget(view)
     view.show()
     view.tabs.setCurrentWidget(view.plateView)
-    control = view.plateView.activeControlView
-    view.plateView.tabs.setCurrentWidget(control)
+    activeControl = view.plateView.activeControlView
+    view.plateView.tabs.setCurrentWidget(activeControl)
+    control = activeControl.structureViewsView
+    activeControl.tabs.setCurrentWidget(control)
 
     control.addPage("Sample Controller", QWidget())
 
@@ -68,6 +70,7 @@ def testAChildTabAddedUnderASecondLevelTabIsHighlighted(qtbot) -> None:
     assert isinstance(control.tabs, FullWidthTabWidget)
     assert control.tabs.styleSheet() == view.tabs.styleSheet()
     # Its neighbour, the same kind of page, is untouched.
+    assert activeControl.acousticRadiationView.pageTitles() == []
     assert view.plateView.sensingView.pageTitles() == ["Schematic", "Volume Displacement"]
 
 

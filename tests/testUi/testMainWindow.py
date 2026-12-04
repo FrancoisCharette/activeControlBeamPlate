@@ -348,6 +348,7 @@ def testTheFirstRunUsesTheDefaultSizeAndTabs(qtbot, monkeypatch) -> None:
         "Beam/Active Control": "Acoustic Radiation",
         "Plate": "Configuration", "Plate/Configuration": "Parameters",
         "Plate/Sensing": "Schematic",
+        "Plate/Active Control": "Acoustic Radiation",
     }
 
 

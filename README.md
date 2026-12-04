@@ -10,7 +10,7 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
 - A **Beam** tab and a **Plate** tab — the most basic parameter, so it is chosen first.
 - Under each, a second row of tabs: **Configuration**, **Actuation**, **Sensing** and
   **Active Control**. Beam's Active Control has two tabs of its own: **Acoustic Radiation** and
-  **Side View**.
+  **Side View**; Plate's has **Acoustic Radiation** and **Structure Views**.
 - Under each Configuration, a third row: **Parameters**, then **Schematic** for reference.
 - **Beam > Configuration > Schematic** shows Figure 2.1 of the thesis, the beam with its
   actuator and sensor, rendered at 600 dpi from the drawing in the original PDF. It is drawn
@@ -113,7 +113,8 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   e<sub>zx</sub>. With these modes Figure 6.4's strips follow the volume displacement within
   a factor of two up to about 420 Hz, and closely at its resonances, where the thesis's
   measured ones do not.
-- Plate > Active Control has no content yet, and says so.
+- Plate > Active Control has two tabs, **Acoustic Radiation** and **Structure Views**; neither
+  has content yet, and each says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
 - Every tab control, at any depth, is highlighted the way 26wagerBook's are: the tabs share the
@@ -217,7 +218,9 @@ MainWindow
         ├── PlateSensingView       Schematic | Volume Displacement
         │   ├── PlateSensorSchematicView    Figure 6.3: the two PVDF strips and their symbols
         │   └── PlateVolumeDisplacementView Figure 6.4: the strips' shapes and their signal
-        └── PlateActiveControlView empty for now
+        └── PlateActiveControlView Acoustic Radiation | Structure Views
+            ├── PlateAcousticRadiationView  empty for now
+            └── PlateStructureViewsView     empty for now
 ```
 
 Every view under Beam and Plate is a `TabbedView` with its own file in `ui/beam/` or
@@ -335,6 +338,9 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/plate/plateSensingView.py` | Plate > Sensing: Schematic and Volume Displacement |
 | | `src/activeControlBeamPlate/ui/plate/plateSensorSchematicView.py` | Its Schematic tab: Figure 6.3 and the key to its symbols |
 | | `src/activeControlBeamPlate/ui/plate/plateVolumeDisplacementView.py` | Its Volume Displacement tab: the Plate popup and the strips' inputs |
+| | `src/activeControlBeamPlate/ui/plate/plateActiveControlView.py` | Plate > Active Control: Acoustic Radiation and Structure Views |
+| | `src/activeControlBeamPlate/ui/plate/plateAcousticRadiationView.py` | Its Acoustic Radiation tab: empty for now, and says so |
+| | `src/activeControlBeamPlate/ui/plate/plateStructureViewsView.py` | Its Structure Views tab: empty for now, and says so |
 | | `src/activeControlBeamPlate/ui/plate/plateVolumeSensorBox.py` | Its group: the two strips' shapes and their signal against the volume displacement (Figure 6.4) |
 | | `src/activeControlBeamPlate/ui/plate/plateResponseBox.py` | Its group: the two graphs of Figures 5.2 and 5.3, P and Q |
 | | `src/activeControlBeamPlate/ui/widgets/reportingView.py` | Base for a page that reports status and failures |
