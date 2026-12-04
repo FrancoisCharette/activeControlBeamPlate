@@ -119,7 +119,9 @@ def bendingStiffness(xAxis: Axis, yAxis: Axis, rigidity: complex, ratio: float,
 class PaepModel:
     """Equation 5.10 for a configuration, assembled once for any actuator and frequencies."""
 
-    def __init__(self, configuration: PlateConfiguration, xTerms: int, yTerms: int) -> None:
+    def __init__(self, configuration: PlateConfiguration, xTerms: int, yTerms: int,
+                 withActuators: bool = True) -> None:
+        """Without actuators (`withActuators` False), the bare plate on its edges."""
         plate = configuration.plate
         self.configuration = configuration
         self.thickness = plate.thickness * millimetre
@@ -130,8 +132,9 @@ class PaepModel:
         self.stiffness = self.stiffness + self.edgeStiffness()
         self.gram = np.kron(self.xAxis.products(0, 0), self.yAxis.products(0, 0))
         self.mass = plate.density * self.thickness * self.gram
-        for actuator in (configuration.primaryActuator, configuration.secondaryActuator):
-            self.addActuator(actuator)
+        if withActuators:
+            for actuator in (configuration.primaryActuator, configuration.secondaryActuator):
+                self.addActuator(actuator)
         self.volume = np.kron(self.xAxis.integrals(), self.yAxis.integrals())
         self.modes()
 

@@ -70,7 +70,6 @@ def testAChildTabAddedUnderASecondLevelTabIsHighlighted(qtbot) -> None:
     assert isinstance(control.tabs, FullWidthTabWidget)
     assert control.tabs.styleSheet() == view.tabs.styleSheet()
     # Its neighbour, the same kind of page, is untouched.
-    assert activeControl.acousticRadiationView.pageTitles() == []
     assert view.plateView.sensingView.pageTitles() == ["Schematic", "Volume Displacement"]
 
 

@@ -113,8 +113,16 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   e<sub>zx</sub>. With these modes Figure 6.4's strips follow the volume displacement within
   a factor of two up to about 420 Hz, and closely at its resonances, where the thesis's
   measured ones do not.
-- Plate > Active Control has two tabs, **Acoustic Radiation** and **Structure Views**; neither
-  has content yet, and each says so.
+- **Plate > Active Control > Acoustic Radiation** recreates Figures 7.1 and 7.2 for Table 5.3's
+  clamped plate (or the configured one): the first five modes' radiation efficiencies over
+  k₀L<sub>x</sub>, each named (m,n) by its half-waves, and the power the plate radiates from
+  10 to 500 Hz with 1 V on the primary actuator, before control and with the secondary at the
+  voltage that cancels the volume displacement (section 7.3). The modes of Figure 7.1 are the
+  bare plate's, without its actuators, which would otherwise mix the near-equal (3,1) and
+  (2,2). The power is the far field integrated over the half-space (`plateRadiation`) rather
+  than Berry's 12-term series (eq. 7.1); both figures come out as the thesis's: about 20 dB less
+  power below 200 Hz off resonance, 55 dB at the (1,1) mode, and a rise near 465 Hz where the
+  secondary lacks authority. **Structure Views** has no content yet, and says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
 - Every tab control, at any depth, is highlighted the way 26wagerBook's are: the tabs share the
@@ -181,6 +189,7 @@ runs without windows, and skips the few tests that need a real light / dark swit
 | `beam/supports/<spring>/real`, `.../imag` | The six end springs, real and imaginary parts, one pair per field of `BeamSupports` | When one is changed |
 | `plate/<path>` | The Plate > Parameters values, one key per number of `PlateConfiguration` by its path (`plate/primaryActuator/positionX`, `plate/supports/edgeXNegative/transverse/real`) | When one is changed |
 | `plateActuation/<field>` | The Plate > Actuation values: `actuator` by name, the voltage, the band and the terms as numbers | When one is changed |
+| `plateActiveControl/plate` | The plate Plate > Active Control > Acoustic Radiation shows, by name | When it is changed |
 | `plateVolumeSensor/<field>` | The Plate > Sensing > Volume Displacement values: `plate` by name, x<sub>ct</sub>, y<sub>ct</sub>, μ, R and S as numbers | When one is changed |
 | `window/openTabs` | The open tab of every tab control, as JSON: `{"": "Plate", "Beam": "Actuation", ...}` | When the window closes |
 
@@ -219,7 +228,7 @@ MainWindow
         │   ├── PlateSensorSchematicView    Figure 6.3: the two PVDF strips and their symbols
         │   └── PlateVolumeDisplacementView Figure 6.4: the strips' shapes and their signal
         └── PlateActiveControlView Acoustic Radiation | Structure Views
-            ├── PlateAcousticRadiationView  empty for now
+            ├── PlateAcousticRadiationView  Figures 7.1 and 7.2: radiation, before and after control
             └── PlateStructureViewsView     empty for now
 ```
 
@@ -339,7 +348,8 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/plate/plateSensorSchematicView.py` | Its Schematic tab: Figure 6.3 and the key to its symbols |
 | | `src/activeControlBeamPlate/ui/plate/plateVolumeDisplacementView.py` | Its Volume Displacement tab: the Plate popup and the strips' inputs |
 | | `src/activeControlBeamPlate/ui/plate/plateActiveControlView.py` | Plate > Active Control: Acoustic Radiation and Structure Views |
-| | `src/activeControlBeamPlate/ui/plate/plateAcousticRadiationView.py` | Its Acoustic Radiation tab: empty for now, and says so |
+| | `src/activeControlBeamPlate/ui/plate/plateAcousticRadiationView.py` | Its Acoustic Radiation tab: its Plate popup; works out only once shown |
+| | `src/activeControlBeamPlate/ui/plate/plateControlBox.py` | Its group: modal radiation efficiencies and radiated power before and after control (Figures 7.1 and 7.2) |
 | | `src/activeControlBeamPlate/ui/plate/plateStructureViewsView.py` | Its Structure Views tab: empty for now, and says so |
 | | `src/activeControlBeamPlate/ui/plate/plateVolumeSensorBox.py` | Its group: the two strips' shapes and their signal against the volume displacement (Figure 6.4) |
 | | `src/activeControlBeamPlate/ui/plate/plateResponseBox.py` | Its group: the two graphs of Figures 5.2 and 5.3, P and Q |
@@ -374,12 +384,15 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/services/plateConfigurationService.py` | Checks the plate configuration, saves and loads it, and gives Table 5.1 simply supported |
 | | `src/activeControlBeamPlate/models/plateActuation.py` | `PlateActuation` and `DrivenActuator`: how Plate > Actuation drives the plate |
 | | `src/activeControlBeamPlate/services/plateActuationService.py` | Checks the plate's actuation, and saves and loads it |
-| | `src/activeControlBeamPlate/services/paepModel.py` | The P.A.E.P. model: eq. 5.10 assembled with Legendre polynomials and solved through its modes; the energies are in its docstring |
+| | `src/activeControlBeamPlate/services/paepModel.py` | The P.A.E.P. model: eq. 5.10 assembled with Legendre polynomials and solved through its modes, with or without the actuators; the energies are in its docstring |
 | | `src/activeControlBeamPlate/services/staticPlateModel.py` | The static model of Kim et al. (eqs. 5.15-5.17): a simply supported plate, a sum over its modes |
 | | `src/activeControlBeamPlate/services/plateResponseService.py` | Both models' mean square velocity and volume displacement over the band (Figures 5.2 and 5.3) |
 | | `src/activeControlBeamPlate/models/plateVolumeSensor.py` | `PlateVolumeSensor`, `SensorPlate` and `PvdfFilm`: the strips Plate > Sensing > Volume Displacement shapes |
 | | `src/activeControlBeamPlate/services/plateStripSensor.py` | The strips' design (eq. 6.22) on P.A.E.P. modes, and their real charge (eqs. 6.13, 6.18) |
 | | `src/activeControlBeamPlate/services/plateVolumeSensorService.py` | Table 5.3's clamped plate, the strips' checks and settings, and Figure 6.4 over the band |
+| | `src/activeControlBeamPlate/models/plateActiveControl.py` | `ControlPlate` and `PlateControlChoice`: which plate Plate > Active Control > Acoustic Radiation shows |
+| | `src/activeControlBeamPlate/services/plateRadiation.py` | The power a baffled plate radiates and its radiation efficiency (section 7.2), from tabulated transforms of the Legendre polynomials |
+| | `src/activeControlBeamPlate/services/plateActiveControlService.py` | The secondary voltage that cancels the volume displacement (section 7.3), Figures 7.1 and 7.2, and the choice's settings |
 | | `src/activeControlBeamPlate/services/flatValues.py` | Nested dataclasses as flat `a/b/c` keys and back: one name for a setting and its input |
 | | `src/activeControlBeamPlate/services/windowStateService.py` | Saves and loads the window's position and open tabs |
 | | `src/activeControlBeamPlate/services/` | Business logic (no Qt widgets) |

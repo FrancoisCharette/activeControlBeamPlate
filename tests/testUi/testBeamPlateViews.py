@@ -68,14 +68,13 @@ def testItsTabControlIsHighlighted(qtbot, viewClass, name: str, pageClasses) -> 
 def testThePagesStillToComeSayTheyAreEmptyAndCanTakeChildTabs(
     qtbot, viewClass, name: str, pageClasses
 ) -> None:
-    """Plate > Active Control's two tabs - the others have their own tests."""
+    """Plate > Active Control > Structure Views - the others have their own tests."""
     view = viewClass()
     qtbot.addWidget(view)
     view.show()
 
     control = view.activeControlView
-    pending = [] if viewClass is BeamView else [control.acousticRadiationView,
-                                                control.structureViewsView]
+    pending = [] if viewClass is BeamView else [control.structureViewsView]
     view.tabs.setCurrentWidget(control)
     for page in pending:
         control.tabs.setCurrentWidget(page)

@@ -19,7 +19,7 @@ Under each structure is a second row of tabs, marked the same way:
 | **Sensing** | How its response is measured |
 | **Active Control** | How its sound is controlled. Under Beam, through its volume displacement, in two tabs of its own: **Acoustic Radiation** and **Side View**; under Plate, **Acoustic Radiation** and **Structure Views** |
 
-A page with no content yet says so - Plate > Active Control's two tabs, for now. As the thesis's configurations are added, more pages may carry a further row
+A page with no content yet says so - Plate > Active Control > Structure Views, for now. As the thesis's configurations are added, more pages may carry a further row
 of tabs of their own, as Configuration does. Reading down the rows of open
 tabs tells you where you are: the structure, then the part of the study, then the detail.
 
@@ -594,8 +594,8 @@ describe a plate that can be built: an actuator past an edge, two actuators over
 of zero, a Poisson's ratio outside -1 to 0.5.
 
 Plate > Active Control has two tabs, **Acoustic Radiation** - the sound the plate radiates
-before and after control - and **Structure Views** - the controlled plate itself. Neither has
-content yet; each says so.
+before and after control, *Active control of the plate's volume displacement* below - and
+**Structure Views** - the controlled plate itself, which has no content yet and says so.
 
 ## Driving the plate
 
@@ -728,6 +728,49 @@ volume displacement closely at its resonances and within a factor of two between
 about 420 Hz; the thesis found its strips, shaped from measured modes, did not.
 Equation 6.22 is sensitive to the mode shapes it is given, and measured ones differ from the
 model's: on the real plate the (2,2) mode comes before the (3,1) mode.
+
+## Active control of the plate's volume displacement
+
+**Plate > Active Control > Acoustic Radiation** is chapter 7: as on the beam, a secondary
+actuator cancels the plate's volume displacement while a primary one excites it with 1 V.
+
+**Plate** chooses the plate:
+
+- **Table 5.3, Clamped (Figures 7.1 and 7.2)** - the clamped plate of chapters 5 and 6, from
+  10 to 500 Hz in 0.5 Hz steps, with 12 × 12 polynomial terms;
+- **As on Configuration and Actuation** - the plate of Configuration > Parameters, over the band
+  and with the terms on Plate > Actuation. The primary actuator always excites it at 1 V and
+  the secondary controls it, whichever one Actuation drives. A problem on either tab stops the
+  graphs, and says so.
+
+The graphs are worked out the first time the tab is shown - a few seconds' work - and again
+when the plate changes. Side by side when the window is wide enough, one above the other when it
+is not:
+
+- **Modal Radiation Efficiencies** (Figure 7.1) - how well each of the plate's first five modes
+  radiates sound, against k₀L<sub>x</sub>, the plate's length in acoustic wavenumbers. Each mode
+  is named (m,n) by its half-waves along x and y. Modes with a volume displacement - (1,1),
+  (3,1) - rise as (k₀L<sub>x</sub>)², like monopoles; (2,1) and (1,2) rise as
+  (k₀L<sub>x</sub>)⁴ and (2,2) as (k₀L<sub>x</sub>)⁶. Where they cross, near
+  k₀L<sub>x</sub> = 2.5 - about 270 Hz here - is about where volume displacement control stops
+  working well.
+- **Radiated Power Before and After Control** (Figure 7.2) - the power the plate radiates into
+  the half-space above it, with the primary alone and with the secondary at the voltage that
+  cancels the volume displacement. The cursor reads both powers and the reduction in dB.
+
+The status line lists the modes drawn and their frequencies.
+
+How this differs from the thesis:
+
+- Figure 7.1's modes are the bare plate's, without its actuators. Table 5.3's actuators sit
+  off the plate's middle, so with them the (3,1) and (2,2) modes - 2.5 Hz apart - mix, and
+  (2,2) would radiate like a monopole. The thesis's figure shows them unmixed.
+- The thesis works the power out from Berry's series in k₀ of 12 terms (eq. 7.1); the app
+  integrates the far field over the half-space, which needs no truncation. Up to 500 Hz the
+  two agree, and the result is Figure 7.2's: about 20 dB less power off resonance below
+  200 Hz, more than 50 dB at the (1,1) mode, little above 200 Hz, and a rise near 465 Hz where
+  the secondary actuator lacks the authority to cancel the volume displacement.
+- The thesis does not say which air it used; air at 20 °C is taken (1.21 kg/m³, 343 m/s).
 
 ## Light and dark
 
