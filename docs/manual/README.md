@@ -19,8 +19,7 @@ Under each structure is a second row of tabs, marked the same way:
 | **Sensing** | How its response is measured |
 | **Active Control** | How its sound is controlled. Under Beam, through its volume displacement, in two tabs of its own: **Acoustic Radiation** and **Side View** |
 
-A page with no content yet says so - Plate > Active Control and Plate > Sensing > Volume
-Displacement, for now. As the thesis's configurations are added, more pages may carry a further row
+A page with no content yet says so - Plate > Active Control, for now. As the thesis's configurations are added, more pages may carry a further row
 of tabs of their own, as Configuration does. Reading down the rows of open
 tabs tells you where you are: the structure, then the part of the study, then the detail.
 
@@ -673,7 +672,60 @@ the strips' equations (6.11 to 6.17) stand for, and the key under its caption sa
 Like the other figures it is drawn in the window's own colours, and a second key gives the
 English for its French labels (Plaque: plate, Bandes de film PVDF: PVDF film strips).
 
-**Volume Displacement**, for what the strips put out, has no content yet and says so.
+**Volume Displacement** shapes those strips and shows what they put out, as Figure 6.4 does.
+
+At the top, **Plate** chooses the plate the strips go on:
+
+- **Table 5.3, Clamped (Figure 6.4)** - the plate of the thesis's chapter 6, clamped on all four
+  edges, driven by its secondary actuator at 1 V from 100 to 500 Hz, worked out with 12 × 12
+  terms. Its first seven natural frequencies are within 0.5 % of Table 5.4's P.A.E.P. column.
+- **As on Configuration and Actuation** - the plate of Configuration > Parameters, driven as
+  Plate > Actuation says: its actuator, voltage, band and terms. A problem on either of those
+  tabs then stops the graphs too.
+
+**PVDF Strips** places them, in mm from the plate's corner as Figure 6.3 does:
+
+| Input | What it is | Figure 6.4 |
+|-------|------------|-----------|
+| Strip Along x, at y<sub>ct</sub> | Where the strip along x runs | 180 mm |
+| Strip Along y, at x<sub>ct</sub> | Where the strip along y runs | 240 mm |
+| Widest Half-Width, μ | μ<sub>x</sub> = μ<sub>y</sub>: each strip is 2μ wide where its shape reaches ±1 | 10 mm |
+| Terms of F̂(x), R | The terms of F̂(x), eq. 6.11 | 4 |
+| Terms of F̂(y), S | The terms of F̂(y), eq. 6.17 | 3 |
+
+Equation 6.22 asks the strips' summed charge to be the volume displacement of each of the
+first R + S modes, so R + S is also the number of modes the strips are shaped for - seven for
+Figure 6.4, as in the thesis. The thesis does not say how it split them between R and S; 4 and
+3 are this app's choice. Each strip must lie on the plate: its axis more than μ from either
+edge. A line in red says when it does not. **Restore Figure 6.4 Values** puts them all back.
+What you type is kept.
+
+The graphs:
+
+- **Shape of the Strip Along x** and **Along y** (Figures 6.4a and b) - each strip's shape F̂,
+  drawn as its outline ±F̂ along the plate. Equation 6.22 fixes the shapes but not their size,
+  so they are scaled together until the wider strip reaches ±1. Where F̂ is negative the film is
+  laid the other way up; the cursor marks it (+) or (−).
+- **Sensor Signal and Volume Displacement** (Figure 6.4c) - the strips' charge worked out across
+  their real width (equations 6.13 and 6.18), given as the volume it stands for (equation 6.21),
+  beside the plate's volume displacement (equation 6.7), per volt. Where the two curves lie on
+  each other the strips are a volume displacement sensor; where they part, they are not.
+
+The status line lists the modes the strips are shaped for.
+
+How this differs from the thesis:
+
+- The thesis shaped the strips from **measured** mode shapes, and compared their signal with
+  the **measured** volume displacement. The app has no measurements, so both come from the
+  P.A.E.P. model.
+- The thesis gives the film's e<sub>zx</sub> (0.05 N/(V·m), Table 3.4) but not e<sub>zy</sub>,
+  across each strip; it is taken equal to e<sub>zx</sub>.
+
+The result is not the thesis's curve. With the P.A.E.P. modes, Figure 6.4's strips follow the
+volume displacement closely at its resonances and within a factor of two between them, up to
+about 420 Hz; the thesis found its strips, shaped from measured modes, did not.
+Equation 6.22 is sensitive to the mode shapes it is given, and measured ones differ from the
+model's: on the real plate the (2,2) mode comes before the (3,1) mode.
 
 ## Light and dark
 

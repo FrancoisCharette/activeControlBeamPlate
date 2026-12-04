@@ -9,7 +9,9 @@ reaches the graph.
 
 A graph of several curves names them in a legend and tells them apart twice,
 by colour and by line - solid, dotted, dashed, as the thesis draws them - so
-no one needs the colours to read it. The colours after the accent are a pair
+no one needs the colours to read it. An `outline` is the exception: its curves
+are the edges of one shape, a PVDF strip's (Figure 6.4), drawn alike and
+not named. The colours after the accent are a pair
 per theme, checked to stay apart for colour-blind readers.
 
 The colours come from the application's palette, not the widget's, and follow
@@ -115,17 +117,20 @@ class LineChartView(QChartView):
         logarithmicX: bool = False,
         decades: int = maximumDecades,
         parent: QWidget | None = None,
+        outline: bool = False,
     ) -> None:
         """`readout(x, y1, y2, ...)` labels the cursor; `curveNames` are the legend's.
 
         `logarithmic` is the vertical axis's scale, `logarithmicX` the horizontal one's
         (Figure 4.2's non-dimensional frequency); `decades` the most a logarithmic
-        vertical axis spans. Axis titles and `title` may hold HTML, for sub- and superscripts.
+        vertical axis spans; `outline`, the curves are one shape's edges. Axis titles and
+        `title` may hold HTML, for sub- and superscripts.
         """
         if not 1 <= len(curveNames) <= maximumCurves:
             raise ValueError(f"A graph draws 1 to {maximumCurves} curves.")
         chart = QChart()
-        chart.legend().setVisible(len(curveNames) > 1)
+        self.outline = outline
+        chart.legend().setVisible(len(curveNames) > 1 and not outline)
         chart.legend().setAlignment(Qt.AlignmentFlag.AlignTop)
         chart.setBackgroundVisible(False)
         chart.setPlotAreaBackgroundVisible(False)
@@ -280,7 +285,7 @@ class LineChartView(QChartView):
         for marker in self.chart().legend().markers(series):
             marker.setVisible(shown)
         self.chart().legend().setVisible(
-            sum(other.isVisible() for other in self.seriesList) > 1)
+            not self.outline and sum(other.isVisible() for other in self.seriesList) > 1)
 
     def shownNames(self) -> list[str]:
         """The names of the curves drawn, as the legend lists them."""
@@ -343,7 +348,11 @@ class LineChartView(QChartView):
         page = palette.color(QPalette.ColorRole.Window)
         ink = palette.color(QPalette.ColorRole.WindowText)
         colours = curveColours(page)[: len(self.seriesList)]
-        for series, colour, style in zip(self.seriesList, colours, lineStyles, strict=False):
+        styles = lineStyles
+        if self.outline:
+            colours = colours[:1] * len(self.seriesList)
+            styles = lineStyles[:1] * len(self.seriesList)
+        for series, colour, style in zip(self.seriesList, colours, styles, strict=False):
             pen = QPen(colour)
             pen.setWidthF(1.6)
             pen.setStyle(style)

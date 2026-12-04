@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QButtonGroup,
     QDoubleSpinBox,
@@ -62,6 +62,10 @@ frequencyFields = (
 
 
 class PlateActuationView(ReportingView):
+    # The plate and how it is driven, and what stops them being used, each time either
+    # changes: Plate > Sensing > Volume Displacement works on them too.
+    inputsChanged = Signal(object, list)
+
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.configuration: PlateConfiguration = plateConfigurationService.loadConfiguration()
@@ -184,8 +188,16 @@ class PlateActuationView(ReportingView):
         self.problemLabel.setVisible(bool(problems))
         # The response is of the whole plate, so the Parameters tab's problems stop it too.
         plateProblems = plateConfigurationService.problemsWith(self.configuration)
-        self.responseBox.request(PlateInputs(self.configuration, actuation),
-                                 problems + plateProblems)
+        inputs = PlateInputs(self.configuration, actuation)
+        self.responseBox.request(inputs, problems + plateProblems)
+        self.inputsChanged.emit(inputs, problems + plateProblems)
+
+    def currentInputs(self) -> tuple[PlateInputs, list[str]]:
+        """The plate and its actuation as the tabs hold them, and their problems."""
+        actuation = self.actuation()
+        problems = (plateActuationService.problemsWith(actuation)
+                    + plateConfigurationService.problemsWith(self.configuration))
+        return PlateInputs(self.configuration, actuation), problems
 
     def onEdited(self, *_args: object) -> None:
         self.applyActuation(self.actuation())

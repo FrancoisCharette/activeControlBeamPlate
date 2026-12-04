@@ -102,8 +102,17 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
 - **Plate > Sensing** has two tabs. **Schematic** shows Figure 6.3, the plate's two PVDF
   strips shaped to measure its volume displacement, rendered and themed like the other figures,
   with a key under it to the symbols of their equations (y<sub>ct</sub>, x<sub>ct</sub>,
-  2μ<sub>x</sub>, 2μ<sub>y</sub>, F̂(x), F̂(y); eqs. 6.11-6.17). **Volume Displacement** has no
-  content yet, and says so.
+  2μ<sub>x</sub>, 2μ<sub>y</sub>, F̂(x), F̂(y); eqs. 6.11-6.17). **Volume Displacement**
+  recreates Figure 6.4: the strips shaped by eq. 6.22 for the first R + S modes of Table 5.3's
+  clamped plate (or the configured one), each drawn as its outline ±F̂, and below, the strips'
+  signal worked out across their real width (eqs. 6.13 + 6.18) beside the plate's volume
+  displacement, 100 to 500 Hz, secondary actuator. x<sub>ct</sub>, y<sub>ct</sub>, μ, R and S
+  (4 and 3 by default) are inputs. The thesis used measured modes and a measured volume
+  displacement; here both are the P.A.E.P. model's, whose first seven natural frequencies
+  match Table 5.4's within 0.5 %, and the film's e<sub>zy</sub> is taken equal to its
+  e<sub>zx</sub>. With these modes Figure 6.4's strips follow the volume displacement within
+  a factor of two up to about 420 Hz, and closely at its resonances, where the thesis's
+  measured ones do not.
 - Plate > Active Control has no content yet, and says so.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
@@ -171,6 +180,7 @@ runs without windows, and skips the few tests that need a real light / dark swit
 | `beam/supports/<spring>/real`, `.../imag` | The six end springs, real and imaginary parts, one pair per field of `BeamSupports` | When one is changed |
 | `plate/<path>` | The Plate > Parameters values, one key per number of `PlateConfiguration` by its path (`plate/primaryActuator/positionX`, `plate/supports/edgeXNegative/transverse/real`) | When one is changed |
 | `plateActuation/<field>` | The Plate > Actuation values: `actuator` by name, the voltage, the band and the terms as numbers | When one is changed |
+| `plateVolumeSensor/<field>` | The Plate > Sensing > Volume Displacement values: `plate` by name, x<sub>ct</sub>, y<sub>ct</sub>, μ, R and S as numbers | When one is changed |
 | `window/openTabs` | The open tab of every tab control, as JSON: `{"": "Plate", "Beam": "Actuation", ...}` | When the window closes |
 
 A tab control's key is the titles of the tabs above it, joined with `/` (`""` for Beam / Plate,
@@ -206,7 +216,7 @@ MainWindow
         ├── PlateActuationView     Figures 5.2 and 5.3: static model and P.A.E.P.
         ├── PlateSensingView       Schematic | Volume Displacement
         │   ├── PlateSensorSchematicView    Figure 6.3: the two PVDF strips and their symbols
-        │   └── PlateVolumeDisplacementView empty for now
+        │   └── PlateVolumeDisplacementView Figure 6.4: the strips' shapes and their signal
         └── PlateActiveControlView empty for now
 ```
 
@@ -309,7 +319,7 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/widgets/polarPressureView.py` | Levels over a quarter circle above a baffled beam, drawn with its ends, with a cursor |
 | | `src/activeControlBeamPlate/ui/widgets/responsiveGrid.py` | Widgets two by two when there is room, one above another when not |
 | | `src/activeControlBeamPlate/ui/beam/beamPvdfOutputBox.py` | Its Sensor Output group: the two films' voltages (Figure 3.9) and the volume displacement they read (Figure 3.12) |
-| | `src/activeControlBeamPlate/ui/widgets/lineChartView.py` | A line graph of one to five curves, any of them left out, on a log or a linear scale, in the window's colours (QtCharts) |
+| | `src/activeControlBeamPlate/ui/widgets/lineChartView.py` | A line graph of one to five curves, any of them left out, on a log or a linear scale, in the window's colours (QtCharts); or the outline of one shape, its edges drawn alike |
 | | `src/activeControlBeamPlate/ui/widgets/chartCursor.py` | Its cursor: a line, a dot on each curve and a label with the values |
 | | `src/activeControlBeamPlate/ui/beam/beamMaterialsBox.py` | The Materials group of Beam > Parameters |
 | | `src/activeControlBeamPlate/ui/beam/beamSupportsBox.py` | The End Supports group of Beam > Parameters |
@@ -324,7 +334,8 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/plate/plateActuationView.py` | Plate > Actuation: the driven actuator, the voltage and the band |
 | | `src/activeControlBeamPlate/ui/plate/plateSensingView.py` | Plate > Sensing: Schematic and Volume Displacement |
 | | `src/activeControlBeamPlate/ui/plate/plateSensorSchematicView.py` | Its Schematic tab: Figure 6.3 and the key to its symbols |
-| | `src/activeControlBeamPlate/ui/plate/plateVolumeDisplacementView.py` | Its Volume Displacement tab, empty for now |
+| | `src/activeControlBeamPlate/ui/plate/plateVolumeDisplacementView.py` | Its Volume Displacement tab: the Plate popup and the strips' inputs |
+| | `src/activeControlBeamPlate/ui/plate/plateVolumeSensorBox.py` | Its group: the two strips' shapes and their signal against the volume displacement (Figure 6.4) |
 | | `src/activeControlBeamPlate/ui/plate/plateResponseBox.py` | Its group: the two graphs of Figures 5.2 and 5.3, P and Q |
 | | `src/activeControlBeamPlate/ui/widgets/reportingView.py` | Base for a page that reports status and failures |
 | | `src/activeControlBeamPlate/ui/dialogs/` | About and error dialogs |
@@ -360,6 +371,9 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/services/paepModel.py` | The P.A.E.P. model: eq. 5.10 assembled with Legendre polynomials and solved through its modes; the energies are in its docstring |
 | | `src/activeControlBeamPlate/services/staticPlateModel.py` | The static model of Kim et al. (eqs. 5.15-5.17): a simply supported plate, a sum over its modes |
 | | `src/activeControlBeamPlate/services/plateResponseService.py` | Both models' mean square velocity and volume displacement over the band (Figures 5.2 and 5.3) |
+| | `src/activeControlBeamPlate/models/plateVolumeSensor.py` | `PlateVolumeSensor`, `SensorPlate` and `PvdfFilm`: the strips Plate > Sensing > Volume Displacement shapes |
+| | `src/activeControlBeamPlate/services/plateStripSensor.py` | The strips' design (eq. 6.22) on P.A.E.P. modes, and their real charge (eqs. 6.13, 6.18) |
+| | `src/activeControlBeamPlate/services/plateVolumeSensorService.py` | Table 5.3's clamped plate, the strips' checks and settings, and Figure 6.4 over the band |
 | | `src/activeControlBeamPlate/services/flatValues.py` | Nested dataclasses as flat `a/b/c` keys and back: one name for a setting and its input |
 | | `src/activeControlBeamPlate/services/windowStateService.py` | Saves and loads the window's position and open tabs |
 | | `src/activeControlBeamPlate/services/` | Business logic (no Qt widgets) |

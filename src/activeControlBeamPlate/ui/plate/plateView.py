@@ -33,3 +33,6 @@ class PlateView(TabbedView):
         parameters = self.configurationView.parametersView
         self.actuationView.setConfiguration(parameters.configuration())
         parameters.configurationChanged.connect(self.actuationView.setConfiguration)
+        # Sensing > Volume Displacement can use that plate, driven as Actuation says.
+        self.actuationView.inputsChanged.connect(self.sensingView.setInputs)
+        self.sensingView.setInputs(*self.actuationView.currentInputs())

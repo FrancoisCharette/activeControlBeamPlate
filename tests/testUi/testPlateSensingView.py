@@ -80,17 +80,6 @@ def testAMissingImageSaysWhereItShouldBe(qtbot, monkeypatch, tmp_path) -> None:
     assert "gone.png" in view.figure.text()
 
 
-def testVolumeDisplacementSaysItIsStillEmpty(qtbot) -> None:
-    plate, sensing = newSensing(qtbot)
-    plate.show()
-    plate.tabs.setCurrentWidget(sensing)
-    sensing.tabs.setCurrentWidget(sensing.volumeDisplacementView)
-
-    label = sensing.volumeDisplacementView.emptyLabel
-    assert label.isVisible()
-    assert "volume displacement" in label.text().lower()
-
-
 def testTheOpenTabIsPartOfTheWindowsState(qtbot) -> None:
     plate = PlateView()
     qtbot.addWidget(plate)
