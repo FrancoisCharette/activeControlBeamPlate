@@ -1,6 +1,6 @@
 """The Volume Displacement Control group on Plate > Active Control > Acoustic Radiation.
 
-Figures 7.1 and 7.2, side by side when there is room (ResponsiveGrid):
+Figures 7.1 and 7.2, one above the other at any width, as the thesis prints them:
 
 - the plate's first five modes' radiation efficiencies over the
   non-dimensional frequency k₀L_x, on log scales, each named (m, n) by its
@@ -25,7 +25,6 @@ from activeControlBeamPlate.services.plateActiveControlService import (
 )
 from activeControlBeamPlate.ui.beam.beamActiveControlBox import powerReadout
 from activeControlBeamPlate.ui.widgets.lineChartView import LineChartView
-from activeControlBeamPlate.ui.widgets.responsiveGrid import ResponsiveGrid
 from activeControlBeamPlate.ui.widgets.workBox import WorkBox
 
 controlNames = ("Before Control", "After Control")
@@ -74,8 +73,9 @@ class PlateControlBox(WorkBox):
             decades=12,  # as Figure 7.2: control's gain at low frequency is at the bottom
         )
         self.charts = (self.efficiencyChart, self.powerChart)
-        self.chartGrid = ResponsiveGrid(self.charts)
-        layout.addWidget(self.chartGrid, 1)
+        for chart in self.charts:
+            chart.setMinimumHeight(420)  # full width, so tall enough to read the decades
+            layout.addWidget(chart, 1)
         captionLabel = QLabel(caption)
         captionLabel.setWordWrap(True)
         captionLabel.setForegroundRole(QPalette.ColorRole.PlaceholderText)

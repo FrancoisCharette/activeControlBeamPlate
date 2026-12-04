@@ -99,3 +99,15 @@ def testAProblemOnActuationBlocksOnlyTheConfiguredPlate(qtbot) -> None:
     qtbot.waitUntil(lambda: view.controlBox.statusLabel.text() == blockedText, timeout=5_000)
     view.plateBox.setCurrentIndex(view.plateBox.findData(ControlPlate.table53))
     waitForCurves(qtbot, view)
+
+
+def testTheGraphsStandOneAboveTheOtherEvenWhenWide(qtbot) -> None:
+    plate = shownPlate(qtbot)
+    plate.resize(1800, 1200)
+    box = plate.activeControlView.acousticRadiationView.controlBox
+    qtbot.wait(50)
+
+    efficiency, power = box.efficiencyChart.geometry(), box.powerChart.geometry()
+    assert power.top() >= efficiency.bottom()
+    assert power.left() == efficiency.left()
+    assert power.width() == efficiency.width()

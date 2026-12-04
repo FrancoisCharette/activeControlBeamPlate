@@ -744,8 +744,7 @@ actuator cancels the plate's volume displacement while a primary one excites it 
   graphs, and says so.
 
 The graphs are worked out the first time the tab is shown - a few seconds' work - and again
-when the plate changes. Side by side when the window is wide enough, one above the other when it
-is not:
+when the plate changes. The two graphs stand one above the other, as the thesis prints them:
 
 - **Modal Radiation Efficiencies** (Figure 7.1) - how well each of the plate's first five modes
   radiates sound, against k₀L<sub>x</sub>, the plate's length in acoustic wavenumbers. Each mode
