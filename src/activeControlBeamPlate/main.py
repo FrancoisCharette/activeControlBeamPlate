@@ -1,4 +1,11 @@
-"""Application entry point — wiring only."""
+"""Application entry point — wiring only.
+
+The order here is deliberate. Qt is ready after about 0.2 s, while importing
+the main window takes 0.3 s more and building and painting its tabs 0.9 s -
+longer from a cold disk. So the splash goes up first and the window is
+imported afterwards: importing it at module scope would spend the whole wait
+before `main` runs, and leave nothing to put on screen.
+"""
 
 from __future__ import annotations
 
@@ -9,7 +16,7 @@ from PySide6.QtWidgets import QApplication
 
 from activeControlBeamPlate import appConfig
 from activeControlBeamPlate.services import themeService
-from activeControlBeamPlate.ui.mainWindow import MainWindow
+from activeControlBeamPlate.ui import splashScreen
 
 
 def setAppIdentity(app: QApplication) -> None:
@@ -40,8 +47,17 @@ def main() -> int:
     # Follows Windows unless the user picked an override under Help > Theme.
     themeService.applyTheme(themeService.loadTheme())
 
+    # Up now, while Qt is the only thing loaded, and covering the import
+    # below - which is where the wait is.
+    splash = splashScreen.makeSplash()
+    splashScreen.report(splash, "Loading the beam and plate models...")
+
+    from activeControlBeamPlate.ui.mainWindow import MainWindow
+
+    splashScreen.report(splash, "Building the tabs...")
     mainWindow = MainWindow()
     mainWindow.show()
+    splashScreen.finish(splash, mainWindow)
 
     return app.exec()
 

@@ -4,6 +4,11 @@ Active Control Beam & Plate is the companion app of a Ph.D. thesis on the active
 beams and plates. It is being built one configuration at a time; this page describes what is in
 it today.
 
+## Starting the app
+
+The app shows a splash screen with its name while it loads; the line along its bottom says what
+it is doing. It closes by itself as the window appears.
+
 ## Beam and Plate
 
 The window is divided by the structure being studied. Click **Beam** or **Plate** at the top to

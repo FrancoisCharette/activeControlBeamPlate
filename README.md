@@ -292,6 +292,18 @@ That is the whole step. Nothing is registered anywhere else, and the main window
 - **The empty state.** A view with no pages shows its `emptyText` instead of an empty frame, and
   swaps to the tabs when the first page is added.
 
+## Startup
+
+Starting takes a second or two, and longer the first time after a restart, while Windows reads
+the models and Qt from disk. A splash screen covers the wait: `main.py` puts it up before it
+imports the main window, reports each step on it (loading the models, building the tabs) and
+takes it down as the window appears. It is a frameless window of our own
+(`ui/splashScreen.py`), the same as 26structuralVibration's, rather than Qt's `QSplashScreen`,
+which was slow to appear there. It carries the app's icon and name.
+
+Set `ACTIVE_CONTROL_BEAM_PLATE_NO_SPLASH=1` to start straight into the window, with no splash
+screen.
+
 ## App icon
 
 The icon is the thesis in one picture: a beam bent in its first mode on two supports, with an
@@ -317,7 +329,8 @@ A test fails if the drawing was changed and the icon not redrawn.
 
 | Layer | Folder | Purpose |
 |-------|--------|---------|
-| Entry | `src/activeControlBeamPlate/main.py` | Start `QApplication`, show main window |
+| Entry | `src/activeControlBeamPlate/main.py` | Start `QApplication`, put up the splash, then import and show the main window |
+| | `src/activeControlBeamPlate/ui/splashScreen.py` | The splash screen shown while the app loads |
 | Config | `src/activeControlBeamPlate/appConfig.py` | Paths, defaults, app metadata |
 | UI | `src/activeControlBeamPlate/ui/mainWindow.py` | Menus, status bar, hosts the Beam / Plate switch |
 | | `src/activeControlBeamPlate/ui/structureTabsView.py` | The Beam / Plate switch |

@@ -42,6 +42,8 @@ plateSchematicImage = resourcesDir / "plateSchematic.png"
 plateSensorSchematicImage = resourcesDir / "plateSensorSchematic.png"
 # Drawn by tools/makeIcons.py. The app runs without one if it is missing.
 iconFile = resourcesDir / "activeControlBeamPlate.ico"
+# Set this to 1 to start straight into the window, with no splash screen.
+noSplashEnvVar = "ACTIVE_CONTROL_BEAM_PLATE_NO_SPLASH"
 # Windows groups taskbar buttons by this ID. Without one, a window started by
 # pythonw.exe is filed under Python and shows Python's icon, not this app's.
 appUserModelId = f"{organizationName}.ActiveControlBeamPlate"
