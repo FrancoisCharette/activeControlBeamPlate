@@ -170,10 +170,12 @@ jobs:
           # actually wrote. --generate-notes lists merged pull requests, and
           # on a repository that does not use them it produces a release body
           # holding one link and nothing else.
-          notes=$(git tag -l --format='%(contents:body)' "$tag")
-          if [ -z "$(echo "$notes" | tr -d '[:space:]')" ]; then
-            notes=$(git tag -l --format='%(contents)' "$tag")
-          fi
+          #
+          # The whole message: git calls its first paragraph the subject, but
+          # in release notes it is the opening paragraph, not a title - the
+          # release is titled below. Subject and body rather than %(contents),
+          # which would also carry a signed tag's signature.
+          notes=$(git tag -l --format='%(contents:subject)%0a%0a%(contents:body)' "$tag")
 
           if gh release view "$tag" --repo "${{ github.repository }}" > /dev/null 2>&1; then
             gh release upload "$tag" "${files[@]}" --repo "${{ github.repository }}" --clobber
