@@ -57,14 +57,12 @@ def testAChildTabAddedUnderASecondLevelTabIsHighlighted(qtbot) -> None:
     qtbot.addWidget(view)
     view.show()
     view.tabs.setCurrentWidget(view.plateView)
-    activeControl = view.plateView.activeControlView
-    view.plateView.tabs.setCurrentWidget(activeControl)
-    control = activeControl.structureViewsView
-    activeControl.tabs.setCurrentWidget(control)
+    control = view.plateView.activeControlView
+    view.plateView.tabs.setCurrentWidget(control)
 
     control.addPage("Sample Controller", QWidget())
 
-    assert control.pageTitles() == ["Sample Controller"]
+    assert control.pageTitles() == ["Acoustic Radiation", "Structure Views", "Sample Controller"]
     assert control.tabs.isVisible()
     assert not control.emptyLabel.isVisible()
     assert isinstance(control.tabs, FullWidthTabWidget)

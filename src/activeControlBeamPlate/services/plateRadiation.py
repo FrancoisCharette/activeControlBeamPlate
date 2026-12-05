@@ -89,6 +89,20 @@ class PlateRadiator:
                 result[part] = scale * (np.abs(spectrum) ** 2 @ self.weights)
         return results
 
+    def planePressure(self, frequency: float, coefficients: np.ndarray, angles: np.ndarray,
+                      distance: float) -> np.ndarray:
+        """|p| in Pa, its amplitude, at `distance` in the plane x = 0 through the middle.
+
+        `angles` are θ in radians from the normal z, toward y > 0. The far field of
+        the Rayleigh integral: p = ρ₀ ω² w̄(0, k₀ sin θ) / (2π R), as for the beam.
+        """
+        omega = 2 * np.pi * frequency
+        ky = omega / self.air.soundSpeed * np.sin(np.asarray(angles, dtype=float))
+        model = self.model
+        grid = np.asarray(coefficients).reshape(model.xAxis.count, model.yAxis.count)
+        spectrum = self.yTable.at(ky) @ (self.xTable.at(np.zeros(1))[0] @ grid)
+        return self.air.density * omega**2 * np.abs(spectrum) / (2 * np.pi * distance)
+
     def efficiencyOf(self, power: np.ndarray, meanSquare: np.ndarray) -> np.ndarray:
         """σ, eq. 4.14 for the plate: Π / (ρ₀ c₀ L_x L_y ⟨ẇ²⟩)."""
         air, model = self.air, self.model

@@ -122,7 +122,18 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
   (2,2). The power is the far field integrated over the half-space (`plateRadiation`) rather
   than Berry's 12-term series (eq. 7.1); both figures come out as the thesis's: about 20 dB less
   power below 200 Hz off resonance, 55 dB at the (1,1) mode, and a rise near 465 Hz where the
-  secondary lacks authority. **Structure Views** has no content yet, and says so.
+  secondary lacks authority.
+- **Plate > Active Control > Structure Views** recreates Figures 7.16 to 7.31 from the model: the
+  plate at one frequency, before control and with the secondary cancelling the volume
+  displacement - a table of mean square velocity, volume displacement and pseudo-power in the
+  half plane x = 0 (eqs. 7.6-7.7), the pressure over a half circle in that plane at 1.2 m, and
+  the transverse displacement as contour maps with the actuators outlined. **Thesis Example**
+  jumps to any of section 7.5's frequencies - the model's 125, 140, 165, 246, 275, 322, 375 and
+  419 Hz (Figures 7.16-7.23) and the measured 139, 320 and 425 Hz (Figures 7.25, 7.29, 7.31).
+  The measured figures cannot be recreated, only the model at their frequencies. At 125 Hz the
+  table comes within 1 dB of Figure 7.16's (24.4 dB less pseudo-power in the thesis, 23.5 here);
+  the thesis gives neither its microphones' distance nor its pseudo-power's normalization, so its
+  absolute levels differ.
 - The app reopens as it was left: the window's position and size (maximised included), and the
   open tab at every level - each structure keeps its own sub-tab. See *Where settings live*.
 - Every tab control, at any depth, is highlighted the way 26wagerBook's are: the tabs share the
@@ -190,6 +201,7 @@ runs without windows, and skips the few tests that need a real light / dark swit
 | `plate/<path>` | The Plate > Parameters values, one key per number of `PlateConfiguration` by its path (`plate/primaryActuator/positionX`, `plate/supports/edgeXNegative/transverse/real`) | When one is changed |
 | `plateActuation/<field>` | The Plate > Actuation values: `actuator` by name, the voltage, the band and the terms as numbers | When one is changed |
 | `plateActiveControl/plate` | The plate Plate > Active Control > Acoustic Radiation shows, by name | When it is changed |
+| `plateStructureView/plate`, `.../frequency` | The plate and frequency Plate > Active Control > Structure Views shows | When either is changed |
 | `plateVolumeSensor/<field>` | The Plate > Sensing > Volume Displacement values: `plate` by name, x<sub>ct</sub>, y<sub>ct</sub>, μ, R and S as numbers | When one is changed |
 | `window/openTabs` | The open tab of every tab control, as JSON: `{"": "Plate", "Beam": "Actuation", ...}` | When the window closes |
 
@@ -229,7 +241,7 @@ MainWindow
         │   └── PlateVolumeDisplacementView Figure 6.4: the strips' shapes and their signal
         └── PlateActiveControlView Acoustic Radiation | Structure Views
             ├── PlateAcousticRadiationView  Figures 7.1 and 7.2: radiation, before and after control
-            └── PlateStructureViewsView     empty for now
+            └── PlateStructureViewsView     Figures 7.16 to 7.31: the plate at one frequency
 ```
 
 Every view under Beam and Plate is a `TabbedView` with its own file in `ui/beam/` or
@@ -328,7 +340,8 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/beam/beamActiveControlBox.py` | Its group: efficiencies, power, velocity, volume displacements (Figures 4.2-4.6), two by two or stacked |
 | | `src/activeControlBeamPlate/ui/beam/beamSideView.py` | The Side View tab: its Beam, Frequency and Thesis Example popups; works out only once shown |
 | | `src/activeControlBeamPlate/ui/beam/beamSideViewBox.py` | Its group: the table of levels, the pressure and the deflection (Figures 4.17-4.22) |
-| | `src/activeControlBeamPlate/ui/widgets/polarPressureView.py` | Levels over a quarter circle above a baffled beam, drawn with its ends, with a cursor |
+| | `src/activeControlBeamPlate/ui/widgets/polarPressureView.py` | Levels over a quarter circle above a baffled beam, or a half circle above a plate, drawn with its ends, with a cursor |
+| | `src/activeControlBeamPlate/ui/widgets/contourMapView.py` | A field over a rectangle as filled contour bands about zero, with a scale, outlines and a cursor |
 | | `src/activeControlBeamPlate/ui/widgets/responsiveGrid.py` | Widgets two by two when there is room, one above another when not |
 | | `src/activeControlBeamPlate/ui/beam/beamPvdfOutputBox.py` | Its Sensor Output group: the two films' voltages (Figure 3.9) and the volume displacement they read (Figure 3.12) |
 | | `src/activeControlBeamPlate/ui/widgets/lineChartView.py` | A line graph of one to five curves, any of them left out, on a log or a linear scale, in the window's colours (QtCharts); or the outline of one shape, its edges drawn alike |
@@ -350,7 +363,8 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/ui/plate/plateActiveControlView.py` | Plate > Active Control: Acoustic Radiation and Structure Views |
 | | `src/activeControlBeamPlate/ui/plate/plateAcousticRadiationView.py` | Its Acoustic Radiation tab: its Plate popup; works out only once shown |
 | | `src/activeControlBeamPlate/ui/plate/plateControlBox.py` | Its group: modal radiation efficiencies and radiated power before and after control (Figures 7.1 and 7.2) |
-| | `src/activeControlBeamPlate/ui/plate/plateStructureViewsView.py` | Its Structure Views tab: empty for now, and says so |
+| | `src/activeControlBeamPlate/ui/plate/plateStructureViewsView.py` | Its Structure Views tab: the Plate, Frequency and Thesis Example popups; works out only once shown |
+| | `src/activeControlBeamPlate/ui/plate/plateStructureViewBox.py` | Its group: the levels, the pressure over a half circle and the displacement maps (Figures 7.16-7.31) |
 | | `src/activeControlBeamPlate/ui/plate/plateVolumeSensorBox.py` | Its group: the two strips' shapes and their signal against the volume displacement (Figure 6.4) |
 | | `src/activeControlBeamPlate/ui/plate/plateResponseBox.py` | Its group: the two graphs of Figures 5.2 and 5.3, P and Q |
 | | `src/activeControlBeamPlate/ui/widgets/reportingView.py` | Base for a page that reports status and failures |
@@ -391,7 +405,10 @@ A test fails if the drawing was changed and the icon not redrawn.
 | | `src/activeControlBeamPlate/services/plateStripSensor.py` | The strips' design (eq. 6.22) on P.A.E.P. modes, and their real charge (eqs. 6.13, 6.18) |
 | | `src/activeControlBeamPlate/services/plateVolumeSensorService.py` | Table 5.3's clamped plate, the strips' checks and settings, and Figure 6.4 over the band |
 | | `src/activeControlBeamPlate/models/plateActiveControl.py` | `ControlPlate` and `PlateControlChoice`: which plate Plate > Active Control > Acoustic Radiation shows |
-| | `src/activeControlBeamPlate/services/plateRadiation.py` | The power a baffled plate radiates and its radiation efficiency (section 7.2), from tabulated transforms of the Legendre polynomials |
+| | `src/activeControlBeamPlate/services/plateRadiation.py` | The power a baffled plate radiates, its far-field pressure in the plane x = 0 and its radiation efficiency (section 7.2), from tabulated transforms of the Legendre polynomials |
+| | `src/activeControlBeamPlate/models/plateStructureView.py` | `PlateExample`, section 7.5's frequencies and figures, and `PlateStructureChoice` |
+| | `src/activeControlBeamPlate/services/plateStructureViewService.py` | One frequency before and after control: the displacement maps, the pressure in the plane x = 0 and the levels (section 7.5) |
+| | `src/activeControlBeamPlate/services/contourLines.py` | Contour levels about zero and their lines by marching squares |
 | | `src/activeControlBeamPlate/services/plateActiveControlService.py` | The secondary voltage that cancels the volume displacement (section 7.3), Figures 7.1 and 7.2, and the choice's settings |
 | | `src/activeControlBeamPlate/services/flatValues.py` | Nested dataclasses as flat `a/b/c` keys and back: one name for a setting and its input |
 | | `src/activeControlBeamPlate/services/windowStateService.py` | Saves and loads the window's position and open tabs |

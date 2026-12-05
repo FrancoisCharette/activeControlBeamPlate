@@ -19,7 +19,7 @@ Under each structure is a second row of tabs, marked the same way:
 | **Sensing** | How its response is measured |
 | **Active Control** | How its sound is controlled. Under Beam, through its volume displacement, in two tabs of its own: **Acoustic Radiation** and **Side View**; under Plate, **Acoustic Radiation** and **Structure Views** |
 
-A page with no content yet says so - Plate > Active Control > Structure Views, for now. As the thesis's configurations are added, more pages may carry a further row
+A page with no content yet says so. As the thesis's configurations are added, more pages may carry a further row
 of tabs of their own, as Configuration does. Reading down the rows of open
 tabs tells you where you are: the structure, then the part of the study, then the detail.
 
@@ -595,7 +595,7 @@ of zero, a Poisson's ratio outside -1 to 0.5.
 
 Plate > Active Control has two tabs, **Acoustic Radiation** - the sound the plate radiates
 before and after control, *Active control of the plate's volume displacement* below - and
-**Structure Views** - the controlled plate itself, which has no content yet and says so.
+**Structure Views** - the plate and the sound over it at one frequency, *Structure Views* below.
 
 ## Driving the plate
 
@@ -770,6 +770,52 @@ How this differs from the thesis:
   200 Hz, more than 50 dB at the (1,1) mode, little above 200 Hz, and a rise near 465 Hz where
   the secondary actuator lacks the authority to cancel the volume displacement.
 - The thesis does not say which air it used; air at 20 °C is taken (1.21 kg/m³, 343 m/s).
+
+### Structure Views
+
+**Plate > Active Control > Structure Views** is section 7.5: the plate at one frequency, before
+control and with the secondary actuator cancelling its volume displacement, as Beam > Active
+Control > Side View shows the beam.
+
+| Input | What it is |
+|-------|------------|
+| Plate | **Table 5.3, Clamped** - section 7.5's plate, 12 × 12 terms - or **As on Configuration and Actuation**, with the terms on Actuation |
+| Frequency | Where it is worked out, 1 to 2000 Hz |
+| Thesis Example | One of section 7.5's frequencies: sets Table 5.3's plate and that frequency |
+
+The thesis shows the model's results at 125, 140, 165, 246, 275, 322, 375 and 419 Hz (Figures 7.16
+to 7.23) and its measurements at 125, 139, 165, 246, 275, 320, 375 and 425 Hz (Figures 7.24 to
+7.31) - the three resonances fall a little apart, as the model's natural frequencies differ from
+the plate's. **Thesis Example** lists them all. The app has no measurements: at a measured
+figure's frequency it shows the model's result, to set beside the thesis's measurement.
+
+What is shown, as in the thesis:
+
+- **The table** - the mean square velocity (dB re 1 m²/s²), the volume displacement (dB re 1 m³;
+  the thesis's tables call it volume velocity) and the pseudo-power radiated over the half plane
+  x = 0 (equations 7.6 and 7.7), before control, after it and the difference. After control the
+  volume displacement is −∞: control cancels it exactly.
+- **Pressure in the Plane x = 0** - the sound pressure level (dB re 20 µPa) over a half circle
+  across the plate's width, from θ = −90° to 90° about the normal, the plate between two infinite
+  baffles. Before control at low frequency the plate radiates the same everywhere, like a
+  monopole; after it, two lobes with nothing along the normal. The cursor reads both levels at
+  any angle.
+- **Transverse Displacement Before Control** and **After Control** - the plate seen from the
+  front, x along its length from the left and y up its width, as the primary's voltage peaks.
+  Bands deepen toward the tabs' colour below zero and toward orange above it; the band about zero
+  - nodal lines, clamped edges - is the page's colour. Each map has its own scale, to its right.
+  The actuators are dashed: P the primary, S the secondary. The cursor reads the displacement at
+  any point.
+
+How this differs from the thesis:
+
+- The thesis gives neither its microphones' distance from the plate nor how it normalizes the
+  pseudo-power. The pressure is worked out at 1.2 m, the beam's distance, and the pseudo-power so
+  that a pressure the same at every angle gives its own level. The levels therefore differ from
+  the thesis's, but the reductions agree: at 125 Hz, 4.8 dB less mean square velocity (thesis
+  5.5) and 23.5 dB less pseudo-power (24.4); at 165 Hz, 1.9 and 13.6 dB (1.5 and 12.6).
+- The thesis draws its maps in grey with a label on each contour; here they are in colour, with a
+  scale beside each.
 
 ## Light and dark
 

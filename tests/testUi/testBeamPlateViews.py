@@ -22,7 +22,6 @@ from activeControlBeamPlate.ui.plate.plateSensingView import PlateSensingView
 from activeControlBeamPlate.ui.plate.plateView import PlateView
 from activeControlBeamPlate.ui.widgets.fullWidthTabWidget import FullWidthTabWidget
 from activeControlBeamPlate.ui.widgets.reportingView import ReportingView
-from activeControlBeamPlate.ui.widgets.tabbedView import TabbedView
 
 structures = [
     pytest.param(
@@ -62,26 +61,6 @@ def testItsTabControlIsHighlighted(qtbot, viewClass, name: str, pageClasses) -> 
     assert isinstance(view.tabs, FullWidthTabWidget)
     assert all(isinstance(control, FullWidthTabWidget)
                for control in view.findChildren(QTabWidget))
-
-
-@pytest.mark.parametrize(("viewClass", "name", "pageClasses"), structures)
-def testThePagesStillToComeSayTheyAreEmptyAndCanTakeChildTabs(
-    qtbot, viewClass, name: str, pageClasses
-) -> None:
-    """Plate > Active Control > Structure Views - the others have their own tests."""
-    view = viewClass()
-    qtbot.addWidget(view)
-    view.show()
-
-    control = view.activeControlView
-    pending = [] if viewClass is BeamView else [control.structureViewsView]
-    view.tabs.setCurrentWidget(control)
-    for page in pending:
-        control.tabs.setCurrentWidget(page)
-        assert isinstance(page, TabbedView)
-        assert page.pageTitles() == []
-        assert page.emptyLabel.isVisible()
-        assert name in page.emptyLabel.text().lower()
 
 
 @pytest.mark.parametrize(("viewClass", "name", "pageClasses"), structures)

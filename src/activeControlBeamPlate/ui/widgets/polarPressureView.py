@@ -1,11 +1,13 @@
-"""Sound pressure levels over a quarter circle above a baffled beam (Figures 4.17 to 4.22).
+"""Sound pressure levels over a quarter or half circle above a baffled structure.
 
-The beam lies along the bottom between two infinite baffles, held at its
-ends as the thesis draws them - a hatched wall where it is clamped, a small
-triangle where it is pinned. Over it, a quarter circle: θ runs from 0° along
-the normal (straight up) to 90° along the beam toward its right end, and the
-distance from the beam's middle is the level, in dB, rings every 10 dB over
-80 dB below the highest whole ten. A level below that is drawn at the middle.
+The structure lies along the bottom between two infinite baffles, held at
+its ends as the thesis draws them - a hatched wall where it is clamped, a
+small triangle where it is pinned. Over it, a quarter circle for the beam
+(Figures 4.17 to 4.22): θ runs from 0° along the normal (straight up) to 90°
+along the beam toward its right end. For the plate (Figures 7.16 to 7.23), a
+half circle (`halfCircle`) from -90° on the left to 90° on the right. The
+distance from the middle is the level, in dB, rings every 10 dB over 80 dB
+below the highest whole ten. A level below that is drawn at the middle.
 
 Each curve is drawn as the line graphs draw theirs - the tabs' accent then
 orange, solid then dotted - with a dot every 10°, as the thesis marks them.
@@ -41,10 +43,14 @@ def scaleTop(levels: Sequence[np.ndarray]) -> float:
 
 class PolarPressureView(QWidget):
     def __init__(self, curveNames: Sequence[str], title: str = "",
-                 parent: QWidget | None = None) -> None:
+                 parent: QWidget | None = None, halfCircle: bool = False,
+                 spanLabel: str = "Lₓ") -> None:
         super().__init__(parent)
         self.curveNames = tuple(curveNames)
         self.title = title
+        self.halfCircle = halfCircle
+        self.lowestAngle = -90.0 if halfCircle else 0.0
+        self.spanLabel = spanLabel  # under the structure: the side seen
         self.angles = np.empty(0)  # degrees
         self.levels: list[np.ndarray] = []
         self.ends = ("free", "free")
@@ -92,7 +98,7 @@ class PolarPressureView(QWidget):
     # ------------------------------------------------------------ geometry ----
 
     def frame(self) -> tuple[QPointF, float]:
-        """The beam's middle, where the quarter circle is centred, and the circle's radius."""
+        """The structure's middle, where the circle is centred, and the circle's radius."""
         lineHeight = self.fontMetrics().height()
         titleSpace = 2.2 * lineHeight
         baffleSpace = 3.4 * lineHeight
@@ -140,8 +146,9 @@ class PolarPressureView(QWidget):
         rings = int(span // ringStep)
         for ring in range(1, rings + 1):
             r = radius * ring / rings
-            painter.drawArc(QRectF(origin.x() - r, origin.y() - r, 2 * r, 2 * r), 0, 90 * 16)
-        for spoke in np.arange(0.0, 90.0 + 1e-9, spokeStep):
+            painter.drawArc(QRectF(origin.x() - r, origin.y() - r, 2 * r, 2 * r), 0,
+                            int(90 - self.lowestAngle) * 16)
+        for spoke in np.arange(self.lowestAngle, 90.0 + 1e-9, spokeStep):
             painter.drawLine(origin, self.pointAt(origin, radius, spoke, self.top))
         painter.setPen(ink)
         lineHeight = self.fontMetrics().height()
@@ -183,7 +190,7 @@ class PolarPressureView(QWidget):
         label = QRectF(origin.x() - 1.5 * lineHeight, y - lineHeight / 2, 3 * lineHeight,
                        lineHeight)
         painter.fillRect(label, page)
-        painter.drawText(label, Qt.AlignmentFlag.AlignCenter, "Lₓ")
+        painter.drawText(label, Qt.AlignmentFlag.AlignCenter, self.spanLabel)
 
     def paintEnd(self, painter: QPainter, x: float, y: float, thickness: float, end: str,
                  side: int, ink: QColor) -> None:
@@ -267,14 +274,16 @@ class PolarPressureView(QWidget):
         painter.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
 
     def moveCursorTo(self, position: QPointF) -> bool:
-        """Show the cursor along the angle nearest `position`; not off the quarter circle."""
+        """Show the cursor along the angle nearest `position`; not off the circle drawn."""
         origin, radius = self.frame()
         dx, dy = position.x() - origin.x(), origin.y() - position.y()
-        if not self.angles.size or dx < -2 or dy < -2 or math.hypot(dx, dy) > radius * 1.05:
+        left = -2 if not self.halfCircle else -radius * 1.05
+        if not self.angles.size or dx < left or dy < -2 or math.hypot(dx, dy) > radius * 1.05:
             self.cursorIndex = None
             self.update()
             return False
-        angle = math.degrees(math.atan2(max(dx, 0.0), max(dy, 0.0)))
+        sideways = dx if self.halfCircle else max(dx, 0.0)
+        angle = math.degrees(math.atan2(sideways, max(dy, 0.0)))
         self.cursorIndex = int(np.argmin(np.abs(self.angles - angle)))
         self.update()
         return True

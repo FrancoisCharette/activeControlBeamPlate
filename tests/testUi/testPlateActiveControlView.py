@@ -25,20 +25,6 @@ def testItHasAcousticRadiationThenStructureViews(qtbot) -> None:
     assert not control.emptyLabel.isVisibleTo(control)
 
 
-def testStructureViewsSaysItIsStillToCome(qtbot) -> None:
-    plate = PlateView()
-    qtbot.addWidget(plate)
-    plate.show()
-    control = plate.activeControlView
-    plate.tabs.setCurrentWidget(control)
-
-    control.tabs.setCurrentWidget(control.structureViewsView)
-
-    label = control.structureViewsView.emptyLabel
-    assert label.isVisible()
-    assert "structure views" in label.text().lower()
-
-
 def testTheOpenTabIsPartOfTheWindowsState(qtbot) -> None:
     plate = PlateView()
     qtbot.addWidget(plate)
