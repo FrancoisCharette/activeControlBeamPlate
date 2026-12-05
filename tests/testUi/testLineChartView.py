@@ -42,8 +42,13 @@ def testNoMoreThanEightDecadesAreShown(qtbot) -> None:
     assert chart.yAxis.min() == 1e-12 and chart.yAxis.max() == 1e-4
 
 
-def testDecadesTooCloseForTheirLabelsAreLabelledEveryOtherOne(qtbot) -> None:
-    """Twelve decades in a short graph: Qt would print each label as "..."."""
+def testDecadesTooCloseForTheirLabelsAreLabelledEveryOtherOne(qtbot, qapp) -> None:
+    """Twelve decades in a short graph: Qt would print each label as "...".
+
+    It turns on the labels' real font size, which the offscreen plugin does not
+    report, so this skips there and runs under a plain `pytest`."""
+    if qapp.platformName() == "offscreen":
+        pytest.skip("the offscreen platform does not measure text as Windows does")
     chart = LineChartView("Frequency (Hz)", "Value", decades=12)
     qtbot.addWidget(chart)
     chart.resize(500, 320)

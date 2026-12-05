@@ -4,6 +4,19 @@ Active Control Beam & Plate is the companion app of a Ph.D. thesis on the active
 beams and plates. It is being built one configuration at a time; this page describes what is in
 it today.
 
+## Installing
+
+Download the latest release from
+[github.com/FrancoisCharette/activeControlBeamPlate/releases](https://github.com/FrancoisCharette/activeControlBeamPlate/releases)
+and run `activeControlBeamPlateSetup-<version>.exe`. It installs for you alone, without asking
+for administrator rights, and adds Active Control Beam & Plate to the Start menu. If you would
+rather not install anything, unzip `ActiveControlBeamPlate-<version>-portable.zip` anywhere and
+run `ActiveControlBeamPlate.exe`.
+
+The installer is not signed, so Windows SmartScreen may warn about an unrecognised app the first
+time: choose **More info**, then **Run anyway**. Installing a newer version replaces the old
+one; your settings are kept separately and survive upgrading or uninstalling.
+
 ## Starting the app
 
 The app shows a splash screen with its name while it loads; the line along its bottom says what

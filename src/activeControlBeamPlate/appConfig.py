@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 appName = "Active Control Beam & Plate"
@@ -25,7 +26,22 @@ donateTextColour = "#1f1e1b"
 donatePressedColour = "#d9991f"
 
 projectRoot = Path(__file__).resolve().parents[2]
-resourcesDir = Path(__file__).resolve().parent / "resources"
+
+# In the standalone build (tools/buildExe.py) the package lives inside an
+# archive rather than on disk, so bundled files come from the extraction
+# directory instead. Getting this wrong is the classic "works from source, no
+# icon in the .exe" bug.
+isFrozen = bool(getattr(sys, "frozen", False))
+# What everything bundled hangs off: the extraction directory when frozen,
+# the checkout when not.
+bundleRoot = Path(getattr(sys, "_MEIPASS", projectRoot)) if isFrozen else projectRoot
+if isFrozen:
+    resourcesDir = bundleRoot / "activeControlBeamPlate" / "resources"
+else:
+    resourcesDir = Path(__file__).resolve().parent / "resources"
+# The standalone build's names. No spaces, and no "&" - which cmd reads as
+# "and then" - in the executable or its folder; people see appName.
+executableName = "ActiveControlBeamPlate"
 # Figure 2.1 of the thesis, "Diagram of the system considered" (page 21): the
 # beam with its actuator and sensor. Rendered at 600 dpi from the drawing in
 # the original PDF, so it stays sharp at any window size. Its labels are the
@@ -48,9 +64,10 @@ noSplashEnvVar = "ACTIVE_CONTROL_BEAM_PLATE_NO_SPLASH"
 # pythonw.exe is filed under Python and shows Python's icon, not this app's.
 appUserModelId = f"{organizationName}.ActiveControlBeamPlate"
 
-# Help > User Manual. The copy in the checkout is what a new app has, and it is
-# enough: the menu item works from the first run rather than being a promise.
-manualPath = projectRoot / "docs" / "manual" / "README.md"
+# Help > User Manual, the offline copy. Rooted at the bundle when frozen and at
+# the checkout otherwise, for the same reason resourcesDir is: a built app has
+# no source tree above it, and projectRoot would climb out of it.
+manualPath = bundleRoot / "docs" / "manual" / "README.md"
 # The published manual: the same file on GitHub, which renders its markdown
 # and tables where a local .md opened in an editor does not. The repo is
 # public, so this answers; the app checks that it does before opening it, and

@@ -180,11 +180,48 @@ Or just double-click **`runApp.cmd`** in the project folder.
 
 ```powershell
 pytest
-ruff check src tests
+ruff check src tests tools
 ```
 
 A plain `pytest` opens windows briefly and runs everything. Setting `QT_QPA_PLATFORM=offscreen`
 runs without windows, and skips the few tests that need a real light / dark switch.
+
+## Standalone build and releases
+
+`.github/workflows/build.yml` builds the Windows app on every push, as Strand Slip's does: it runs
+the tests (offscreen) and ruff, then `tools/buildExe.py` (PyInstaller,
+`activeControlBeamPlate.spec`, one folder), which checks that the icon, the three schematics, the
+manual and Qt Charts landed in the bundle, that Windows reads the version stamped into the .exe
+(`tools/windowsVersionInfo.py`), and then runs the built `ActiveControlBeamPlate.exe --selftest`
+(`selftest.py`). That builds the window offscreen against a scratch settings file and works out
+the beam at 100 Hz and the plate at 125 Hz, which must come within 2 dB of the thesis's
+reductions, since a windowed build has no console to say it failed. `tools/buildInstaller.py`
+then compiles a per-user Inno Setup installer (`installer/activeControlBeamPlate.iss`), and the
+bundle is also zipped as a portable copy. Both are kept as the run's artifacts.
+
+The installer needs no administrator rights, installs to `ActiveControlBeamPlate` under the
+user's programs folder (no `&` in the path) and keeps the settings when uninstalling.
+
+To publish a release, raise `appVersion` in `appConfig.py` (and the copies in `pyproject.toml`
+and `src/activeControlBeamPlate/__init__.py`, which a test keeps in step), commit, and push a tag:
+
+```powershell
+git tag -a v0.2.0 -m "What changed"
+git push origin v0.2.0
+```
+
+The workflow refuses a tag that differs from `appConfig.appVersion`, and attaches
+`activeControlBeamPlateSetup-<version>.exe` and `ActiveControlBeamPlate-<version>-portable.zip`
+to a GitHub Release whose notes are the tag's message. To build locally (needs Inno Setup 6:
+`winget install JRSoftware.InnoSetup`):
+
+```powershell
+pip install -e ".[build]"
+python tools/buildExe.py
+python tools/buildInstaller.py
+```
+
+Both land in `dist/`, which git ignores.
 
 ## Where settings live
 
@@ -331,6 +368,7 @@ A test fails if the drawing was changed and the icon not redrawn.
 |-------|--------|---------|
 | Entry | `src/activeControlBeamPlate/main.py` | Start `QApplication`, put up the splash, then import and show the main window |
 | | `src/activeControlBeamPlate/ui/splashScreen.py` | The splash screen shown while the app loads |
+| | `src/activeControlBeamPlate/selftest.py` | `--selftest`: what the build runs to prove the bundle starts and computes |
 | Config | `src/activeControlBeamPlate/appConfig.py` | Paths, defaults, app metadata |
 | UI | `src/activeControlBeamPlate/ui/mainWindow.py` | Menus, status bar, hosts the Beam / Plate switch |
 | | `src/activeControlBeamPlate/ui/structureTabsView.py` | The Beam / Plate switch |
@@ -429,6 +467,10 @@ A test fails if the drawing was changed and the icon not redrawn.
 | Models | `src/activeControlBeamPlate/models/` | Plain Python data types |
 
 See `AGENTS.md` for architecture and naming conventions (for you and AI agents).
+
+## License
+
+[MIT](LICENSE), copyright Charette AI Group, LLC. The installer shows it before installing.
 
 ---
 *Created from the Qt App Template.*

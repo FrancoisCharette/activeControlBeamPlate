@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 
+import pytest
 from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import QWidget
 
@@ -73,7 +74,12 @@ def testTheSplashIsCheapToPutUp(qapp) -> None:
 
 
 def testTheTitleFitsBesideTheIcon(qapp) -> None:
-    """A title wider than its space would be clipped mid-word."""
+    """A title wider than its space would be clipped mid-word.
+
+    Measured in the font Windows draws it in, which the offscreen plugin does
+    not have, so this skips there and runs under a plain `pytest`."""
+    if qapp.platformName() == "offscreen":
+        pytest.skip("the offscreen platform does not measure text as Windows does")
     needed = QFontMetrics(splashScreen.titleFont()).horizontalAdvance(appConfig.appName)
 
     assert needed <= splashScreen.splashWidth - splashScreen.titleLeft - 20
