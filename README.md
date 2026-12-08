@@ -362,6 +362,26 @@ python tools/makeIcons.py
 
 A test fails if the drawing was changed and the icon not redrawn.
 
+## Screenshots
+
+`tools/captureScreenshots.py` photographs every tab as the app draws it, for the app's section
+of [charette-ai-group.github.io/web/academicApps.html](https://charette-ai-group.github.io/web/academicApps.html):
+
+```powershell
+python tools/captureScreenshots.py                 # every tab, dark theme
+python tools/captureScreenshots.py --theme light
+python tools/captureScreenshots.py --list          # the tabs, and the file each becomes
+python tools/captureScreenshots.py beamActuation plateActuation
+```
+
+One PNG per tab lands in `dist/screenshots/<theme>/`, named after the tab's path
+(`beamActiveControlSideView.png`), 1440 px wide; all of them take about a minute and a half.
+The window is built against a throwaway settings file, so your own settings are never read or
+changed and the pictures show the thesis's configurations. It is drawn with the real Windows
+style but never appears on screen, and grows until each page stops scrolling. The tabs come from
+the window's own tab tree, so a new tab is photographed with no change to the tool. Its docstring
+has the details.
+
 ## Structure
 
 | Layer | Folder | Purpose |
