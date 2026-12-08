@@ -36,8 +36,8 @@ How, and why:
   in the screen's device pixels (2160 px at 150 % scaling): plenty for a web
   page, and less than half the weight. ``--device-pixels`` keeps them all.
 
-The website's copies were taken this way, then reduced to a 256-colour palette
-and given shorter names.
+The website's copies were taken this way and keep these names; they were then
+reduced to a 256-colour palette, so a fresh set replaces them file for file.
 """
 
 from __future__ import annotations
