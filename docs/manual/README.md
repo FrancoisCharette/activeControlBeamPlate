@@ -564,6 +564,15 @@ boundary conditions, Coupe A-A: section A-A).
 The figure has no sensor; the plate's PVDF strips are on Plate > Sensing > Schematic (see
 *The plate's sensors*).
 
+Under it is Figure 6.6, the clamped plate the thesis's experiments were done on. On the left
+is its front, (a), with the primary and secondary actuators and the PVDF strip along x; on the
+right its back, (b), with the strip along y. Each is a diagram beside a photo of the real plate
+in its frame. In the thesis the front sits above the back; here they are side by side, so the
+figure fits under Figure 5.1. The diagrams are drawn in the window's colours like the other
+figures, and the key under the caption translates their labels (Actionneur primaire: primary
+actuator, Actionneur secondaire: secondary actuator, Plaque: plate, PVDF //X, //Y: the PVDF
+strip along x, along y). The photos keep their own colours.
+
 **Plate > Configuration > Parameters** is Table 5.1 of the thesis, laid out as it is printed: a
 column each for the primary actuator, the secondary actuator and the plate.
 

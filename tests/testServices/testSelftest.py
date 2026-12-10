@@ -20,7 +20,8 @@ def testEveryBundledThingIsChecked() -> None:
     names = [name for name, _, _ in selftest.resourceChecks()]
 
     assert names == ["applicationIcon", "beamSchematic", "plateSchematic",
-                     "plateSensorSchematic", "manual"]
+                     "plateSensorSchematic", "plateSetupFrontDiagram", "plateSetupFrontPhoto",
+                     "plateSetupBackDiagram", "plateSetupBackPhoto", "manual"]
 
 
 def testACheckoutPassesItsOwnCheck() -> None:
@@ -32,6 +33,7 @@ def testACheckoutPassesItsOwnCheck() -> None:
     ("beamSchematicImage", "beamSchematic"),
     ("plateSchematicImage", "plateSchematic"),
     ("plateSensorSchematicImage", "plateSensorSchematic"),
+    ("plateSetupBackPhotoImage", "plateSetupBackPhoto"),
     ("manualPath", "manual"),
 ])
 def testAMissingFileIsCaught(monkeypatch, tmp_path, setting: str, name: str) -> None:

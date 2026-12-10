@@ -34,9 +34,14 @@ window is a tree of tabs, and each step adds a tab somewhere in that tree.
 
   Everything is kept as it is typed, and a line under the inputs says when the values do not
   describe a beam that can be built.
-- **Plate > Configuration > Schematic** shows Figure 5.1, the plate with its edge springs and
-  one actuator, in plan and in section A-A, rendered and themed the same way. The figure has no
-  sensor; Plate > Sensing > Schematic shows the plate's PVDF strips.
+- **Plate > Configuration > Schematic** shows Figure 5.1 at the top, the plate with its edge
+  springs and one actuator, in plan and in section A-A, rendered and themed the same way. The
+  figure has no sensor; Plate > Sensing > Schematic shows the plate's PVDF strips. Under it,
+  Figure 6.6, the clamped plate of the experiments: its front (the PVDF strip along x) and its
+  back (the strip along y), each a diagram and a photo. The thesis stacks the two halves; here
+  they sit side by side, four pictures in one row, so the figure fits under Figure 5.1. The
+  diagrams follow the theme; the photos are shown as they are. The two figures share the
+  height evenly.
 - **Plate > Configuration > Parameters** is Table 5.1 laid out as printed - the primary
   actuator, the secondary actuator and the plate side by side: dimensions, density, complex
   Young's modulus, Poisson's ratio, and for the actuators e<sub>zx</sub>, d<sub>zx</sub> and
@@ -270,7 +275,7 @@ MainWindow
     │       └── BeamSideView               Figures 4.17 to 4.22: the beam at one frequency
     └── PlateView                  Configuration | Actuation | Sensing | Active Control
         ├── PlateConfigurationView Parameters | Schematic
-        │   ├── PlateSchematicView  Figure 5.1
+        │   ├── PlateSchematicView  Figure 5.1, and Figure 6.6 under it (PlateSetupFigureView)
         │   └── PlateParametersView Table 5.1 and the edge springs
         ├── PlateActuationView     Figures 5.2 and 5.3: static model and P.A.E.P.
         ├── PlateSensingView       Schematic | Volume Displacement
@@ -425,6 +430,9 @@ has the details.
 | | `src/activeControlBeamPlate/resources/beamSchematic.png` | Figure 2.1, cropped from page 21 of `PhD thesis.pdf` at 600 dpi |
 | | `src/activeControlBeamPlate/resources/plateSchematic.png` | Figure 5.1, cropped from page 110 the same way |
 | | `src/activeControlBeamPlate/resources/plateSensorSchematic.png` | Figure 6.3, cropped from page 135 the same way |
+| | `src/activeControlBeamPlate/resources/plateSetup{Front,Back}Diagram.png` | Figure 6.6's two diagrams, cropped from page 144 of `PhD thesis_EN.pdf` at 600 dpi |
+| | `src/activeControlBeamPlate/resources/plateSetup{Front,Back}Photo.png` | Figure 6.6's two photos, the thesis's own 288-pixel scans, rendered from the page as placed: the PDF stores them upside down |
+| | `src/activeControlBeamPlate/ui/plate/plateSetupFigureView.py` | Figure 6.6 in one row under Figure 5.1: front and back, each a diagram and a photo |
 | | `src/activeControlBeamPlate/resources/activeControlBeamPlate.ico`, `.png` | The app icon, drawn by `tools/makeIcons.py` |
 | | `src/activeControlBeamPlate/ui/plate/plateParametersView.py`, `plateEdgesBox.py` | Plate > Parameters: Table 5.1 and the Edge Supports group |
 | | `src/activeControlBeamPlate/ui/plate/plateActuationView.py` | Plate > Actuation: the driven actuator, the voltage and the band |

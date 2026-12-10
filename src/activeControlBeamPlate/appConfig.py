@@ -56,6 +56,17 @@ plateSchematicImage = resourcesDir / "plateSchematic.png"
 # shaped PVDF strips on the plate, one along x at y_ct and one along y at x_ct,
 # with the symbols of eqs. 6.11 to 6.17. Rendered the same way.
 plateSensorSchematicImage = resourcesDir / "plateSensorSchematic.png"
+# Figure 6.6, "Diagrams and photos of the experimental setup of the clamped
+# plate" (page 144), shown under Figure 5.1: the front and the back of the
+# plate, each a diagram and a photo. The diagrams are rendered the same way as
+# the figures above and follow the theme; the photos are the thesis's own
+# 288-pixel scans, kept as they are. They are rendered from the page, one
+# pixel per pixel of the scan, not extracted: the PDF stores both upside down
+# and turns them the right way up only where it places them.
+plateSetupFrontDiagramImage = resourcesDir / "plateSetupFrontDiagram.png"
+plateSetupFrontPhotoImage = resourcesDir / "plateSetupFrontPhoto.png"
+plateSetupBackDiagramImage = resourcesDir / "plateSetupBackDiagram.png"
+plateSetupBackPhotoImage = resourcesDir / "plateSetupBackPhoto.png"
 # Drawn by tools/makeIcons.py. The app runs without one if it is missing.
 iconFile = resourcesDir / "activeControlBeamPlate.ico"
 # Set this to 1 to start straight into the window, with no splash screen.

@@ -39,6 +39,10 @@ def resourceChecks() -> list[tuple[str, bool, str]]:
         ("beamSchematic", appConfig.beamSchematicImage),
         ("plateSchematic", appConfig.plateSchematicImage),
         ("plateSensorSchematic", appConfig.plateSensorSchematicImage),
+        ("plateSetupFrontDiagram", appConfig.plateSetupFrontDiagramImage),
+        ("plateSetupFrontPhoto", appConfig.plateSetupFrontPhotoImage),
+        ("plateSetupBackDiagram", appConfig.plateSetupBackDiagramImage),
+        ("plateSetupBackPhoto", appConfig.plateSetupBackPhotoImage),
         ("manual", appConfig.manualPath),
     ]
     return [(name, path.is_file(), str(path)) for name, path in files]

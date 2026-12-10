@@ -53,6 +53,8 @@ expectedPayload = [
     Path("activeControlBeamPlate/resources/beamSchematic.png"),
     Path("activeControlBeamPlate/resources/plateSchematic.png"),
     Path("activeControlBeamPlate/resources/plateSensorSchematic.png"),
+    Path("activeControlBeamPlate/resources/plateSetupFrontDiagram.png"),
+    Path("activeControlBeamPlate/resources/plateSetupBackPhoto.png"),
     Path("docs/manual/README.md"),
     # Every graph is a Qt Charts view, and PySide6 ships it as a separate library.
     Path("PySide6/Qt6Charts.dll"),
