@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 appName = "Active Control Beam & Plate"
-appVersion = "0.1.0"
+appVersion = "0.2.0"
 organizationName = "Charette-AI-Group"
 
 # Help > About contents
